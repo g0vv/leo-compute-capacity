@@ -1,0 +1,58 @@
+# Reference point: SpaceX's AI1 compute satellite (Starmind constellation).
+# Every value carries its source and the date it was read. "via" marks a value read through a
+# secondary page because the primary was not reachable on 2026-12-11. Conflicts are kept, not resolved.
+
+compute:
+  system: "NVIDIA Vera Rubin NVL72, optimised for the satellite; space version 'Kyber Galaxy'"
+  composition_of_a_ground_NVL72: "72 Rubin GPUs, 36 Vera CPUs, NVLink, BlueField-4 DPUs"
+  per_satellite_gpu_count: null   # no source read states a count per AI1 satellite
+  sources:
+    - "NVIDIA newsroom, 2026-08-24 (compute of the satellite based on an optimised Vera Rubin NVL72); via en.wikipedia.org/wiki/Starmind_(satellite), read 2026-12-11"
+    - "NVIDIA press release, 2026-12-01 (Kyber Galaxy: NVL72 redesigned for space, same compute density at one third of the size); via Wikipedia and satnetfacts.com/spacex-starmind, read 2026-12-11"
+    - "The Register, 2026-08-25 (NVL72 composition); via Wikipedia"
+  note: "SpaceX's page calls the design 'chip vendor agnostic' (via satnetfacts.com)."
+
+power_kw:
+  - {average: 120, peak: 150, date: "2026-06-09", source: "SpaceX video; via Tom's Hardware headline, Notebookcheck, Aviation Week"}
+  - {average: 175, peak: 250, date: "2026-10-30 to 2026-12-06", source: "SpaceX Starmind page; via Wikipedia (retrieved 2026-10-30) and satnetfacts.com (checked 2026-12-06)"}
+solar_array:
+  power_kw: 210            # SpaceX page, via Wikipedia and satnetfacts.com
+  w_per_m2: 250            # SpaceX page, via satnetfacts.com
+  area_m2_derived: 840     # 210 kW / 250 W/m2; our arithmetic, not a SpaceX figure
+radiator:
+  area_m2:
+    - {value: 110, date: "2026-06-09", source: "SpaceX video; via Aviation Week and press"}
+    - {value: 160, date: "2026-10-30", source: "SpaceX Starmind page; via Wikipedia and satnetfacts.com"}
+  type: "deployable liquid radiator"
+  orientation: null        # no readable source states it; one press summary quotes 'knife-edge to the Sun' (unverified)
+mass:
+  kw_per_tonne: 75         # SpaceX page ("vehicle efficiency"), via satnetfacts.com
+  kg_derived: [2333, 3333] # 175 kW and 250 kW divided by 75 kW/t; our arithmetic
+dimensions_m:
+  span: [70, 75]           # 70 (June video, Aviation Week 2026-07-10); 75 (SpaceX page)
+  height: [20, 30]         # 20 (June press); 30 (SpaceX page)
+
+fcc_envelope:              # primary source, read directly
+  source: "SpaceX letter to the FCC, 2026-09-16, pp. 7-8 (ICFS attachment a81df57a93db4f10ac9c39bfa8373c08)"
+  solar_array_area_m2_max: 1500
+  radiator_area_m2_max: 200
+  bus_area_m2_max: 21
+  mass_kg_max: 4000
+  mean_tumbling_area_m2: 1129        # full satellite, shell 550 km / 30 deg
+  bus_and_radiator_mean_tumbling_area_m2: 78.1
+  area_to_mass_m2_per_kg: 0.28225
+
+orbit:
+  licensed_shells_km_deg:  # FCC DA 26-1273, 2026-11-25
+    - [550, 568, "26-32"]
+    - [565, 585, 97.7]
+    - [686, 718, 30]
+    - [707, 744, 97.2]
+    - [946, 978, 30]
+    - [967, 1002, 99.4]
+  first_satellites: "sun-synchronous (SpaceX page); altitude not stated"
+design_life_years: null    # not published
+satellites_per_launch: null
+schedule:
+  first_launch: "Q3 2027 (Musk, 2026-11-26, via Spaceflight Now through satnetfacts.com); none launched by 2026-12-11"
+  fcc_milestones: "first satellite by 2033-11-25; 10% by 2035; 50% by 2038; all by 2040"
