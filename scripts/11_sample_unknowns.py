@@ -69,7 +69,8 @@ def ceiling(job):
                      radiator_hit_uncontrolled=x["radiator_hit_uncontrolled"], radiator_attitude=x["radiator_attitude"])
     extra = dict(catalogued=x["catalogued"], catalogued_below_kg=x["catalogued_below_kg"], strip=x["strip"],
                  yield_factor=x["yield_factor"], pmd=x["pmd"], frag_spread=x["frag_spread"], atmosphere=atm,
-                 shell_km=shell, exact_jacobian=True, **rob.geometry(x["group"])(shell))
+                 shell_km=shell, exact_jacobian=True, solver="bdf" if str(atm).startswith("cycle") else "lsoda",
+                 **rob.geometry(x["group"])(shell))
     cache = {}
     holds = lambda gw: run_case(unit_kw=KW, total_gw=gw, design=design, model_cache=cache, **extra)["runaway_year"] is None
     filed = BANDS[shell]

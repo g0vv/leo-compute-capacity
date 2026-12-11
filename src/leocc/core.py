@@ -208,11 +208,21 @@ class Model:
             r_edges_m = (RE_KM + self.h_edges) * 1000.0
             coef = beta[:, None] * (np.sqrt(MU * r_edges_m) * SEC_PER_YEAR)[None, :nsh]   # m/yr per unit density
             self._cycle = (f, rho, atm[1:], coef, np.diff(self.h_edges) * 1000.0)
-            ts = np.linspace(0.0, atmosphere.PERIOD_YR, 220, endpoint=False)
-            drag = self._drag_operator(np.mean([self._rho_at(t) for t in ts], axis=0))
+            # density through one cycle as a smooth periodic curve in time. The table is linear in F10.7 between its
+            # values; taken as it is, every crossing of a table value is a kink that costs the solver a restart
+            # (ten times the work for the same answer).
+            from scipy.interpolate import CubicSpline
+            ts = np.linspace(0.0, atmosphere.PERIOD_YR, 221)
+            raw = np.array([self._rho_table(t) for t in ts])
+            raw[-1] = raw[0]
+            self._rho_spline = CubicSpline(ts, np.log(raw), bc_type="periodic")
+            drag = self._drag_operator(np.mean(raw[:-1], axis=0))
         self.L = self.L_rest + drag            # with a cycle: the mean over one cycle (used for the steady sources)
 
     def _rho_at(self, t):
+        return np.exp(self._rho_spline(float(t) % atmosphere.PERIOD_YR))
+
+    def _rho_table(self, t):
         f, rho, par = self._cycle[:3]
         x = float(np.clip(atmosphere.cycle_f107(t, *par), f[0], f[-1]))
         k = int(min(np.searchsorted(f, x, side="right") - 1, len(f) - 2))
@@ -475,7 +485,7 @@ class Model:
         return src
 
     def run(self, x0, years, fleets=None, steps_per_year=1, rtol=1e-5, atol=1e-3, tau=0.25, runaway_factor=30.0,
-            source=None, exact_jacobian=False):
+            source=None, exact_jacobian=False, solver="lsoda"):
         """Integrate. `fleets` maps an active species to target(t) -> satellites per shell; each
         fleet is launched to stay on target: planned retirements plus replacement of losses.
         `source` (from steady_source) is added every year; where it is a net loss it scales with
@@ -521,13 +531,23 @@ class Model:
             return J
 
         t_eval = np.linspace(0.0, years, int(round(years * steps_per_year)) + 1)
-        sol = solve_ivp(rhs, (0.0, float(years)), x0, method="LSODA", t_eval=t_eval, rtol=rtol, atol=atol,
-                        events=[runaway], jac=jac if exact_jacobian else None)
+        if solver == "bdf":
+            # with a solar cycle the stiff part of the system changes all the time and LSODA rebuilds its
+            # Jacobian some 250 times in 50 years; BDF with the exact Jacobian needs about 30 and gives the
+            # same populations to 0.2% (and the same runaway year to two decimals) in a quarter of the time
+            sol = solve_ivp(rhs, (0.0, float(years)), x0, method="BDF", t_eval=t_eval, rtol=1e-4, atol=atol,
+                            events=[runaway], jac=jac)
+        else:
+            sol = solve_ivp(rhs, (0.0, float(years)), x0, method="LSODA", t_eval=t_eval, rtol=rtol, atol=atol,
+                            events=[runaway], jac=jac if exact_jacobian else None)
         if sol.status < 0:
             raise RuntimeError(sol.message)
-        y = np.maximum(sol.y, 0.0)
-        launches = np.array([launch(t, y[:, k]) for k, t in enumerate(sol.t)]).T
-        res = Result(self, sol.t, y, launches)
+        ts, ys = sol.t, sol.y
+        if len(sol.t_events[0]):                 # the state at the moment the run passes the line is its last sample
+            ts = np.append(ts, sol.t_events[0][0]); ys = np.column_stack([ys, sol.y_events[0][0]])
+        y = np.maximum(ys, 0.0)
+        launches = np.array([launch(t, y[:, k]) for k, t in enumerate(ts)]).T
+        res = Result(self, ts, y, launches)
         res.runaway_year = float(sol.t_events[0][0]) if len(sol.t_events[0]) else None
         return res
 

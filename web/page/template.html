@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Marcin Gofryk">
+<meta name="theme-color" content="#000000">
+<title>How much computing can orbit hold? · Starlitics</title>
+<meta name="description" content="SpaceX has filed a million compute satellites in three layers of low orbit. A debris model, checked against two published models and the Starlink losses of 2025-2026, of how much computing power each layer holds before its debris grows by itself, and of what nobody has measured yet.">
+<link rel="canonical" href="https://starlitics.web.app/compute">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Starlitics">
+<meta property="og:title" content="How much computing can orbit hold?">
+<meta property="og:description" content="A million compute satellites are filed for three layers of low orbit. What each layer holds before its debris grows by itself, computed and shown, with everything that is not known.">
+<meta property="og:url" content="https://starlitics.web.app/compute">
+<meta property="og:image" content="https://starlitics.web.app/v4/img/og-starlitics.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M3 9 Q17 11 27 24' stroke='%23ffb347' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='24' r='3.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<style>
+  @font-face { font-family: 'Archivo'; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+    src: url(/fonts/archivo-latin-wdth-normal.woff2) format('woff2-variations'); }
+  /* Colour means one thing on the whole page: ice = working satellites and what holds; amber = dead satellites and "still growing";
+     red = debris added and "runs away"; grey = what is in orbit today; white = what SpaceX has filed.
+     Layout: a full-height scene with the question and the controls on the left, the outcome on the right, time underneath;
+     then a paper in one column with wide figures. */
+  :root {
+    color-scheme: dark;
+    --space: #000; --panel: #0b0d11; --card: rgba(9,11,15,.84); --hair: #23272e; --hair-2: #353a43;
+    --ink: #eef1f5; --dim: #9aa1ab; --faint: #5b626d;
+    --ice: #7dccf2; --dead: #ffb347; --frag: #ff8a6e; --grey: #9ea6b0;
+    --sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --top: 85px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .paper-only .stage { display: none; } .paper-only .paper { padding-top: 120px; }
+  .stage.still, .stage.still * { transition: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 100px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--space); color: var(--ink); font: 400 17px/1.6 var(--sans); font-stretch: 100%; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--hair-2); }
+  a:hover { text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+  b, strong { font-weight: 600; }
+  button { font-family: inherit; }
+
+  .top { position: fixed; inset: 0 0 auto; z-index: 30; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand site site" "sec sec live"; align-items: center; column-gap: 28px; padding: 0 32px; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+  .mark { grid-area: brand; display: inline-flex; align-items: center; min-height: 50px; font-weight: 740; font-stretch: 64%; font-size: 24px; line-height: 1; text-decoration: none; white-space: nowrap; }
+  .site-nav { grid-area: site; display: flex; gap: 20px; justify-content: flex-end; align-items: center; min-width: 0; }
+  .site-nav a, .site-nav button { font: 500 14.5px var(--sans); color: var(--dim); text-decoration: none; white-space: nowrap; background: none; border: 0; padding: 6px 0; margin: 0; cursor: pointer; }
+  .site-nav a:hover, .site-nav button:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
+  .site-nav a[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--ink); }
+  .site-nav .contact-open { color: var(--ice); }
+  .sec-nav { grid-area: sec; display: flex; gap: 22px; min-height: 34px; align-items: center; border-top: 1px solid var(--hair); font-size: 13.5px; overflow-x: auto; scrollbar-width: none; }
+  .sec-nav a { color: var(--dim); text-decoration: none; white-space: nowrap; }
+  .sec-nav a:hover { color: var(--ink); }
+  .top .clock { grid-area: live; min-height: 34px; border-top: 1px solid var(--hair); align-items: center; justify-content: flex-end; font-stretch: 80%; font-size: 13.5px; color: var(--dim); white-space: nowrap; display: flex; }
+
+  /* ---------- the scene */
+  .stage { position: relative; height: max(760px, 100vh); padding-top: var(--top); background: #000; overflow: hidden; }
+  .view { position: absolute; inset: var(--top) 0 0 0; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s; }
+  .stage.ready #gl { opacity: 1; } #gl:active { cursor: grabbing; }
+  .card { position: absolute; z-index: 3; top: calc(var(--top) + 16px); width: 356px; max-height: calc(100% - var(--top) - 32px); overflow-y: auto; scrollbar-width: thin; padding: 20px 20px 16px; background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 4px; }
+  .card.build { left: 16px; } .card.out { right: 16px; }
+  .kicker { margin: 0 0 12px; font: 600 10.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--dead); }
+  h1 { font-stretch: 64%; font-weight: 720; font-size: 41px; line-height: .92; margin: 0 0 10px; text-wrap: balance; }
+  .lede { color: var(--dim); margin: 0 0 14px; font-size: 14.5px; line-height: 1.42; }
+  .group { font: 600 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--dim); padding: 12px 0 0; margin: 0 0 2px; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; align-items: center; }
+  .ctl { padding: 9px 0 0; }
+  .ctl-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .num { flex: none; width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--hair-2); color: var(--dim); font: 600 11px/17px var(--sans); text-align: center; }
+  .ctl-h b { font-size: 15px; font-weight: 600; white-space: nowrap; } .ctl-h .i { margin-right: auto; }
+  .val { display: flex; align-items: baseline; gap: 8px; margin: -1px 0 4px 27px; font-size: 13px; color: var(--dim); } .val b { font-size: 19px; font-weight: 650; color: var(--ink); white-space: nowrap; }
+  .hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--dim); }
+  .i { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid var(--hair-2); background: none; color: var(--dim); font: 600 11px/16px var(--sans); cursor: pointer; }
+  .i:hover, .i[aria-expanded="true"] { color: #000; background: var(--ink); border-color: var(--ink); }
+  .seg { display: flex; gap: 5px; } .seg button { flex: 1; font: 500 12.5px/1.25 var(--sans); color: var(--dim); background: rgba(0,0,0,.35); border: 1px solid var(--hair-2); padding: 7px 4px; cursor: pointer; border-radius: 2px; }
+  .seg button b { display: block; font-weight: 600; color: inherit; font-size: 13.5px; } .seg button:hover { color: var(--ink); border-color: var(--dim); }
+  .seg button[aria-pressed="true"] { color: #000; background: var(--ink); border-color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--ice); margin: 2px 0 0; display: block; }
+  .scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); margin-top: 1px; }
+  #unit { width: 100%; height: 46px; display: block; margin-top: 2px; }
+  .ticks { position: relative; height: 9px; margin: 0 8px; } .ticks i { position: absolute; top: 0; width: 2px; height: 9px; margin-left: -1px; } .ticks .c i { background: var(--ice); } .ticks .f i { background: var(--ink); }
+  .cap-note { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; color: var(--dim); margin-top: 3px; align-items: center; }
+  .cap-note .k { display: inline-block; width: 2px; height: 11px; margin-right: 6px; vertical-align: -1px; } .cap-note .k.c { background: var(--ice); } .cap-note .k.f { background: var(--ink); } .cap-note b { color: var(--ink); }
+  .link { font: 500 12.5px var(--sans); color: var(--ice); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(125,204,242,.4); }
+
+  .out-h { display: flex; justify-content: space-between; align-items: center; font: 600 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+  .big { font-stretch: 64%; font-weight: 720; font-size: 68px; line-height: .86; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .big small { font-size: 16px; line-height: 1.2; font-weight: 500; color: var(--dim); font-stretch: 100%; }
+  .pill { display: inline-block; margin-top: 12px; font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px 4px; border-radius: 2px; }
+  .pill.ok { background: #0f2a38; color: var(--ice); } .pill.warn { background: #3a2a10; color: var(--dead); } .pill.bad { background: #3b1710; color: var(--frag); }
+  .verdict { margin: 8px 0 14px; font-size: 15px; line-height: 1.4; min-height: 2.8em; }
+  .stat { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 7px 0 6px; border-top: 1px solid var(--hair); align-items: baseline; }
+  .stat span { font-size: 14.5px; } .stat b { font-size: 17px; font-weight: 600; text-align: right; } .stat small { grid-column: 1 / -1; font-size: 12px; color: var(--dim); line-height: 1.3; }
+  .stat .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+  #byh { width: 100%; height: 132px; display: block; margin-top: 8px; }
+  .keys { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--dim); margin-top: 6px; } .keys i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }
+
+  .scene-top { position: absolute; z-index: 3; top: calc(var(--top) + 16px); left: 388px; right: 388px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+  .scene-top > * { pointer-events: auto; } .scene-top .seg button { flex: none; padding: 8px 13px; } .scene-top .seg button:not([aria-pressed="true"]) { background: rgba(0,0,0,.6); }
+  .ghost { font: 500 12.5px var(--sans); color: var(--ice); background: rgba(0,0,0,.6); border: 1px solid var(--hair-2); border-radius: 2px; padding: 8px 12px; cursor: pointer; } .ghost:hover { border-color: var(--ice); }
+  .legend { position: absolute; z-index: 2; left: 388px; right: 388px; bottom: 176px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; font-size: 12.5px; color: var(--dim); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; } .legend span { white-space: nowrap; }
+  .time { position: absolute; z-index: 3; left: 388px; right: 388px; bottom: 16px; height: 148px; padding: 12px 14px 8px 16px; display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 0 12px; background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 4px; }
+  .yr { font-stretch: 64%; font-weight: 720; font-size: 50px; line-height: .86; } .yr small { display: block; font: 600 10.5px/1 var(--sans); letter-spacing: .09em; color: var(--dim); margin-bottom: 6px; font-stretch: 100%; }
+  #play { font: 600 13px var(--sans); background: var(--ink); color: #000; border: 0; padding: 8px 0; width: 74px; border-radius: 2px; cursor: pointer; margin-top: 10px; }
+  .cap { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 12.5px; color: var(--dim); margin: 0 0 2px; line-height: 1.3; }
+  #chart { width: 100%; height: 106px; display: block; cursor: ew-resize; touch-action: none; }
+  .tag { position: absolute; z-index: 2; font-size: 12px; line-height: 1.25; color: var(--ink); pointer-events: none; white-space: nowrap; text-shadow: 0 0 6px #000, 0 0 2px #000; } .tag small { display: block; color: var(--dim); font-size: 11.5px; }
+  .tag::before { content: ""; position: absolute; left: -16px; top: 8px; width: 12px; height: 1px; background: var(--dim); }
+
+  .loader { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #071019 0, #000 46%); transition: opacity .6s; }
+  .loader.gone { opacity: 0; pointer-events: none; }
+  .lbox { width: min(320px, 80vw); text-align: center; } .lbox b { display: block; font-stretch: 64%; font-weight: 700; font-size: 26px; line-height: 1; margin-bottom: 8px; }
+  .lbox span { display: block; font-size: 13.5px; color: var(--dim); min-height: 1.5em; } .lbar { height: 2px; background: var(--hair); margin-top: 14px; overflow: hidden; } .lbar i { display: block; height: 100%; width: 3%; background: var(--ice); transition: width .25s; }
+  .orbit { width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%; border: 1px solid var(--hair-2); position: relative; animation: spin 1.6s linear infinite; } .orbit::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--ice); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader.failed .orbit, .loader.failed .lbar { display: none; } .loader.failed span { color: var(--frag); }
+
+  .pop { position: absolute; z-index: 8; padding: 12px 14px 4px; background: #14171d; border: 1px solid var(--hair-2); border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6); font-size: 13.5px; line-height: 1.45; }
+  .pop b { font-size: 14px; } .pop p { margin: 4px 0 10px; color: #c9ced6; }
+  .coach { position: absolute; inset: 0; z-index: 9; }
+  .coach-ring { position: absolute; border: 1.5px solid var(--ice); border-radius: 6px; box-shadow: 0 0 0 4000px rgba(0,0,0,.66); pointer-events: none; transition: all .3s; }
+  .coach-card { position: absolute; padding: 16px 18px 14px; background: #14171d; border: 1px solid var(--ice); border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.7); transition: left .3s, top .3s; }
+  .coach-card.fixed { position: fixed; left: 12px !important; right: 12px; bottom: 12px; top: auto !important; width: auto !important; }
+  .coach-n { font: 600 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ice); margin-bottom: 8px; }
+  .coach-card h3 { margin: 0 0 6px; font-size: 19px; font-weight: 650; font-stretch: 88%; line-height: 1.15; } .coach-card p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.45; color: #c9ced6; }
+  .coach-b { display: flex; gap: 8px; align-items: center; } .coach-b span { flex: 1; }
+  .coach-b button { font: 600 13px var(--sans); padding: 8px 14px; border-radius: 2px; cursor: pointer; border: 1px solid var(--hair-2); background: none; color: var(--ink); } #coach-next { background: var(--ink); color: #000; border-color: var(--ink); } #coach-skip { border: 0; padding-left: 0; color: var(--dim); }
+
+  /* ---------- the paper */
+  .paper { max-width: 1080px; margin: 0 auto; padding: 72px 32px 40px; }
+  .col { max-width: 44rem; }
+  .paper h2 { font-stretch: 64%; font-weight: 720; font-size: clamp(34px, 3.6vw, 48px); line-height: .95; margin: 72px 0 18px; text-wrap: balance; }
+  .paper h2 .n, .paper h3 .n { color: var(--faint); margin-right: .45em; font-variant-numeric: tabular-nums; }
+  .paper h3 { font-size: 21px; font-weight: 650; font-stretch: 88%; line-height: 1.2; margin: 36px 0 10px; }
+  .paper p, .paper li { color: #d9dde3; } .paper p { margin: 0 0 14px; } .paper ul, .paper ol { margin: 0 0 16px; padding-left: 22px; } .paper li { margin-bottom: 7px; }
+  .title { font-stretch: 64%; font-weight: 720; font-size: clamp(40px, 4.6vw, 64px); line-height: .92; margin: 0 0 18px; max-width: 16em; text-wrap: balance; }
+  .byline { font-size: 14.5px; color: var(--dim); margin: 0 0 26px; }
+  .abstract { border-left: 2px solid var(--ice); padding: 2px 0 2px 20px; margin: 0 0 8px; } .abstract p { font-size: 18.5px; line-height: 1.5; color: var(--ink); } .abstract p:last-child { margin-bottom: 0; }
+  .abstract .h { font: 600 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ice); margin-bottom: 10px; }
+  .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin: 14px 0 16px; padding: 10px 0 10px 22px; font-size: 18px; border-left: 1px solid var(--hair-2); overflow-x: auto; }
+  .eq .m { white-space: normal; line-height: 2.1; } .eq .no { color: var(--faint); font-size: 14px; } .eq i, .paper var { font-style: italic; font-family: Georgia, 'Times New Roman', serif; } .eq sub, .eq sup { font-size: .7em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .2em; } .frac span:first-child { border-bottom: 1px solid currentColor; padding: 0 .3em .1em; } .frac span:last-child { padding: .1em .3em 0; }
+  figure { margin: 26px 0 30px; } figcaption { font-size: 14.5px; line-height: 1.45; color: var(--dim); margin-top: 10px; max-width: 46rem; } figcaption b { color: var(--ink); }
+  .fig { background: var(--panel); border: 1px solid var(--hair); border-radius: 4px; padding: 16px 16px 10px; overflow-x: auto; }
+  .fig svg { display: block; width: 100%; height: auto; min-width: 640px; font-family: var(--sans); } .fig svg text { font-variant-numeric: tabular-nums; }
+  .fig-keys { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--dim); margin: 0 0 10px; } .fig-keys svg { width: 26px; height: 12px; min-width: 0; display: inline-block; vertical-align: -1px; margin-right: 6px; }
+  details.data { margin-top: 8px; font-size: 13.5px; color: var(--dim); } details.data summary { cursor: pointer; }
+  .tw { overflow-x: auto; margin: 16px 0 8px; }
+  table { border-collapse: collapse; font-size: 14.5px; min-width: 100%; } caption { caption-side: top; text-align: left; font-size: 14.5px; line-height: 1.45; color: var(--dim); padding-bottom: 8px; max-width: 46rem; } caption b { color: var(--ink); }
+  th, td { text-align: right; padding: 7px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; white-space: nowrap; } th:first-child, td:first-child { text-align: left; padding-left: 0; white-space: normal; min-width: 200px; }
+  thead th { font-weight: 600; color: var(--dim); border-bottom-color: var(--hair-2); vertical-align: bottom; white-space: normal; } td.l, th.l { text-align: left; white-space: normal; }
+  table.wrap td, table.wrap th { white-space: normal; min-width: 150px; text-align: left; }
+  details.data { max-width: 46rem; margin-bottom: 18px; }
+  tr.sub td { color: var(--dim); font-size: 13.5px; border-bottom: 0; padding-bottom: 0; padding-top: 12px; font-weight: 600; letter-spacing: .02em; }
+  .unk { counter-reset: u; list-style: none; padding: 0; } .unk > li { counter-increment: u; position: relative; padding: 14px 0 12px 46px; border-top: 1px solid var(--hair); margin: 0; }
+  .unk > li::before { content: counter(u); position: absolute; left: 0; top: 13px; font-stretch: 64%; font-weight: 720; font-size: 30px; line-height: 1; color: var(--dead); } .unk b:first-child { display: block; font-size: 18px; margin-bottom: 3px; color: var(--ink); }
+  .unk .eff { display: block; margin-top: 5px; font-size: 14.5px; color: var(--dim); }
+  .refs { font-size: 14.5px; padding-left: 26px; } .refs li { margin-bottom: 8px; color: #c9ced6; overflow-wrap: anywhere; }
+  .cite { font-size: .8em; vertical-align: .25em; color: var(--ice); text-decoration: none; padding: 0 1px; }
+  .note { font-size: 14.5px; color: var(--dim); }
+  footer { border-top: 1px solid var(--hair); margin-top: 60px; } footer .paper { padding-top: 26px; padding-bottom: 50px; } footer p { font-size: 14px; color: var(--dim); max-width: 48rem; }
+  #tip { position: fixed; z-index: 40; pointer-events: none; max-width: 280px; padding: 7px 10px; background: #14171d; border: 1px solid var(--hair-2); border-radius: 3px; font-size: 13px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+  .fig [data-tip] { cursor: default; }
+
+  @media (max-width: 1100px) {
+    .stage { height: auto; overflow: visible; display: flex; flex-direction: column; gap: 12px; padding: calc(var(--top) + 14px) 16px 18px; }
+    .card { position: static; width: auto; max-height: none; }
+    .card.build { display: contents; } .intro { order: 0; padding: 2px 2px 0; } .intro .lede { margin-bottom: 2px; }
+    .controls { order: 5; padding: 2px 16px 14px; background: var(--card); border: 1px solid var(--hair); border-radius: 4px; } .controls .group { border-top: 0; }
+    .view { order: 1; position: sticky; inset: auto; top: calc(var(--top) + 4px); z-index: 6; width: 100%; height: min(74vw, 42vh); min-height: 250px; background: #000; border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; }
+    .scene-top { order: 2; position: static; flex-wrap: wrap; } .legend { order: 3; position: static; } .card.out { order: 6; }
+    .time { order: 4; position: static; height: auto; display: block; padding: 12px 14px 10px; } .time > div:first-child { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+    .yr { display: flex; align-items: baseline; gap: 8px; font-size: 40px; } .yr small { margin: 0; } #play { margin-top: 0; } #chart { height: 124px; }
+    .split { display: grid; grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    :root { --top: 86px; }
+    .top { padding-left: 18px; padding-right: 18px; grid-template-areas: "brand live" "site site"; grid-template-columns: auto minmax(0, 1fr); }
+    .sec-nav, .top .clock { display: none; }
+    .site-nav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+    .paper { padding-left: 18px; padding-right: 18px; padding-top: 48px; } h1 { font-size: 40px; }
+    .big { font-size: 56px; } .eq { font-size: 16px; padding-left: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .orbit { animation: none; } .coach-ring, .coach-card { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/">Starlitics</a>
+  <nav class="site-nav" aria-label="Starlitics pages"><a href="/">Ride one down</a><a href="/?down=1">Coming down now</a><a href="/log">Re-entry log</a><a href="/seen">What did I see?</a><a href="/air">The air in orbit</a><a href="/sky">The sky, layer by layer</a><a href="/million">A million more</a><a href="/compute" aria-current="page">Computing in orbit</a><a href="/adopt">Adopt a satellite</a><button type="button" class="contact-open">Contact</button></nav>
+  <nav class="sec-nav" aria-label="Sections"><a href="#sim">The simulation</a><a href="#summary">Summary</a><a href="#filed">What is filed</a><a href="#model">The model</a><a href="#checks">Checks</a><a href="#results">Results</a><a href="#unknown">What we do not know</a><a href="#million">Against /million</a><a href="#refs">References</a></nav>
+  <span class="clock">Working paper · %%DATE%% · not peer reviewed</span>
+</header>
+
+<main>
+<section class="stage" id="sim" aria-label="The simulation" data-src="/compute/data.json?v=%%VER%%" data-bytes="%%BYTES%%">
+  <div class="view" id="view">
+    <canvas id="gl" role="img" aria-label="The Earth to scale with the compute satellites of the chosen fleet on the orbits SpaceX has filed, and the debris of 1 cm and more in each layer of low orbit in the year shown"></canvas>
+    <div id="tags"></div>
+    <div class="loader" id="loader" role="status"><div class="lbox"><div class="orbit"></div><b>Loading low orbit</b><span id="lmsg">Fetching the 3D engine</span><div class="lbar"><i id="lfill"></i></div></div></div>
+  </div>
+
+  <aside class="card build" id="card-build" aria-label="The question and the fleet">
+    <div class="intro">
+    <p class="kicker">FCC grant DA 26-1273 · 1,000,000 compute satellites</p>
+    <h1>How much computing can orbit hold?</h1>
+    <p class="lede">SpaceX has filed a million compute satellites for three layers of low orbit. Fill one layer, keep it full for 50 years, and see what the debris does.</p>
+    </div>
+    <div class="controls" id="controls">
+    <div class="group"><span>Build the fleet</span><button type="button" class="link" id="filed-btn">Set it as filed</button></div>
+    <div class="ctl">
+      <div class="ctl-h"><span class="num">1</span><b>Layer</b><button type="button" class="i" data-help="layer" aria-label="About the layers">i</button></div>
+      <div class="seg" id="bands"></div>
+    </div>
+    <div class="ctl">
+      <div class="ctl-h"><span class="num">2</span><b>One satellite</b><button type="button" class="i" data-help="size" aria-label="About the size of a satellite">i</button></div>
+      <div class="val"><b id="kw"></b><span id="kw-note"></span></div>
+      <input id="size" type="range" min="0" max="%%NSIZE%%" step="1" aria-label="Computing power of one satellite">
+      <div class="scale"><span>10 kW</span><span>1 MW</span></div>
+      <canvas id="unit" aria-hidden="true"></canvas>
+    </div>
+    <div class="ctl">
+      <div class="ctl-h"><span class="num">3</span><b>Power in the layer</b><button type="button" class="i" data-help="power" aria-label="About the power in the layer">i</button></div>
+      <div class="val"><b id="gw"></b><span id="gw-note"></span></div>
+      <input id="power" type="range" min="0" max="%%NPOWER%%" step="1" aria-label="Computing power kept in the layer">
+      <div class="ticks" id="ticks"></div>
+      <div class="cap-note" id="cap-note"></div>
+    </div>
+    <div class="ctl">
+      <div class="ctl-h"><span class="num">4</span><b>What nobody has measured</b><button type="button" class="i" data-help="assume" aria-label="About the unmeasured inputs">i</button></div>
+      <div class="seg" id="presets"></div>
+      <p class="hint">Nine untested inputs, all set for the fleet, in the middle, or against it.</p>
+    </div>
+    </div>
+  </aside>
+
+  <div class="scene-top"><div class="seg" id="views"><button type="button" data-v="globe">Whole Earth</button><button type="button" data-v="ride">Ride with the fleet</button></div><button type="button" class="ghost" id="tour">How to read this</button></div>
+  <div class="legend"><span><i style="background:var(--ice)"></i>working satellites</span><span><i style="background:var(--dead)"></i>dead satellites</span><span><i style="background:var(--grey)"></i>debris, as much as today</span><span><i style="background:var(--frag)"></i>debris added</span><span>1 dot = 100 objects</span><button type="button" class="i" data-help="scene" aria-label="What is drawn, and from what">i</button></div>
+
+  <div class="time" id="timebar">
+    <div><div class="yr"><small>YEAR</small><span id="yr">0</span></div><button type="button" id="play">Play</button></div>
+    <div><div class="cap"><span>Debris compared with today, one line per power; the bright one is yours. Drag to move the year.</span><button type="button" class="i" data-help="time" aria-label="About the chart">i</button></div><canvas id="chart" tabindex="0" role="slider" aria-label="Year" aria-valuemin="0" aria-valuemax="50"></canvas></div>
+  </div>
+
+  <aside class="card out" id="card-out" aria-label="What happens" aria-live="polite">
+    <div class="out-h"><span>What happens</span><button type="button" class="i" data-help="outcome" aria-label="About the outcome">i</button></div>
+    <div class="big"><span id="mult"></span><small>today's debris<br><span id="out-year"></span></small></div>
+    <span class="pill" id="pill"></span>
+    <p class="verdict" id="verdict"></p>
+    <div class="group"><span>The fleet in that year</span><button type="button" class="i" data-help="stats" aria-label="About the four counts">i</button></div>
+    <div class="stat"><span><i class="dot" style="background:var(--ice)"></i>Working satellites</span><b id="r-sats"></b></div>
+    <div class="stat"><span>Lost to debris per year</span><b id="r-kill"></b><small id="r-kill-s"></small></div>
+    <div class="stat"><span><i class="dot" style="background:var(--dead)"></i>Dead, still in orbit</span><b id="r-dead"></b><small>cannot be steered, cannot dodge</small></div>
+    <div class="stat"><span>Broken up so far</span><b id="r-brk"></b><small>each makes thousands of new pieces</small></div>
+    <div class="group" style="margin-top:6px"><span>Debris by height</span><button type="button" class="i" data-help="byh" aria-label="About debris by height">i</button></div>
+    <canvas id="byh" aria-hidden="true"></canvas>
+    <div class="keys"><span><i style="background:var(--grey)"></i>as today</span><span><i style="background:var(--frag)"></i>added</span><span><i style="background:rgba(125,204,242,.35)"></i>the fleet's layer</span><span id="byh-note"></span></div>
+  </aside>
+
+  <div class="pop" id="pop" role="tooltip" hidden></div>
+  <div class="coach" id="coach" hidden>
+    <div class="coach-ring" id="coach-ring"></div>
+    <div class="coach-card" id="coach-card" role="dialog" aria-labelledby="coach-h">
+      <div class="coach-n" id="coach-n"></div><h3 id="coach-h"></h3><p id="coach-p"></p>
+      <div class="coach-b"><button type="button" id="coach-skip">Skip</button><span></span><button type="button" id="coach-back">Back</button><button type="button" id="coach-next">Next</button></div>
+    </div>
+  </div>
+</section>
+
+<article class="paper">
+%%ARTICLE%%
+</article>
+
+<footer><div class="paper"><p>A personal project by Marcin Gofryk, with no funding and no connection to SpaceX, the FCC, NASA, ESA or NOAA. A model of possible futures, not a forecast of what SpaceX will do. The assumptions are on the page; the numbers behind every figure are in <a href="/compute/results.json">results.json</a>, and the model's code is at <a href="%%REPO%%">%%REPO_TEXT%%</a>. Rendering: three.js.</p></div></footer>
+</main>
+<div id="tip" hidden></div>
+
+<script type="module" src="/compute/hero.js?v=%%VER%%"></script>
+<script>
+// #paper shows the article alone (for prints and checks)
+if (location.hash.includes('paper')) document.documentElement.classList.add('paper-only');
+// a note for every mark of the figures
+(() => { const tip = document.getElementById('tip');
+  document.addEventListener('pointermove', (e) => { const t = e.target.closest && e.target.closest('.fig [data-tip]'); if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.getAttribute('data-tip'); tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px'; tip.style.top = (e.clientY + h + 24 > innerHeight ? e.clientY - h - 12 : e.clientY + 16) + 'px'; });
+  document.addEventListener('pointerleave', () => { tip.hidden = true; }); })();
+</script>
+<script type="module" src="/v4/contact.js"></script>
+<script src="/v4/hit.js" defer></script>
+</body>
+</html>

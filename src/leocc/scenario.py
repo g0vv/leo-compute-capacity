@@ -127,7 +127,7 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
              catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0,
              sources="steady", model_cache=None, catalogued_below_kg=CATALOGUED_BELOW_KG,
              runaway_factor=30.0, split=None, frag_spread="circular", atmosphere="vallado",
-             fleet_geometry=None, others_factor=None, others_add=None, exact_jacobian=False):
+             fleet_geometry=None, others_factor=None, others_add=None, exact_jacobian=False, solver="lsoda"):
     """Hold `total_gw` of compute in one shell with units of `unit_kw`; return yearly series.
 
     split: [(shell_km, share), ...] spreads the fleet over several shells instead of `shell_km`.
@@ -177,7 +177,8 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
         fleets["S"] = lambda t: target * (min(1.0, t / ramp_yr) if ramp_yr > 0 else 1.0)
     source = m.steady_source(x0, held=("A",)) if sources == "steady" else None
     res = m.run(x0, years, fleets=fleets, source=source, runaway_factor=runaway_factor,
-                exact_jacobian=exact_jacobian)       # same results to nine digits, about three times faster
+                exact_jacobian=exact_jacobian,       # same results to nine digits, about three times faster
+                solver=solver)                       # "bdf": for runs with a solar cycle, see core.Model.run
     return summarise(m, res, unit, n_units, k, dict(unit_kw=unit_kw, total_gw=total_gw, shell_km=shell_km,
                      life_yr=life_yr, pmd=pmd, years=years, ramp_yr=ramp_yr, v_rel_kms=v_rel_kms,
                      am_model=am_model, avoid=avoid or AVOID, plate_rule=plate_rule, catalogued=catalogued,

@@ -1,0 +1,477 @@
+{
+ "unit_kw": 175.0,
+ "shells_km": [
+  575.0,
+  725.0,
+  975.0
+ ],
+ "groups": {
+  "baseline": "",
+  "a satellite hit on the bus can still be steered down": "unmeasured",
+  "a hit on the radiator leaves the satellite uncontrolled": "unmeasured",
+  "radiator lying flat, edge-on to the debris": "unmeasured",
+  "radiator standing across the direction of flight": "unmeasured",
+  "half of the fragments under 10 kg are catalogued": "unmeasured",
+  "95% of the fragments under 10 kg are catalogued": "unmeasured",
+  "every fragment over 1 kg is catalogued": "unmeasured",
+  "a body that flies through a panel loses nothing": "unmeasured",
+  "a body that flies through a panel breaks up": "unmeasured",
+  "break-ups make 3.5 times the fragments": "unmeasured",
+  "90% of satellites brought down at the end of life": "unmeasured",
+  "99.9% of satellites brought down at the end of life": "unmeasured",
+  "the Sun quiet throughout (F10.7 = 70)": "sun",
+  "the Sun active throughout (F10.7 = 150)": "sun",
+  "the whole fleet at about 30 deg": "orbits",
+  "the whole fleet sun-synchronous": "orbits",
+  "the fleet meets itself at 15 km/s (opposed dawn-dusk planes)": "orbits",
+  "other operators build everything they hold a licence for": "others",
+  "runs away = 10 times today's fragments": "definition",
+  "runs away = 100 times today's fragments": "definition",
+  "within 200 years instead of 50": "definition",
+  "fragments thrown upward stay in the layer they were made in": "definition",
+  "panels do not slow what flies through them": "definition"
+ },
+ "ceiling_gw": {
+  "baseline": {
+   "725": {
+    "gw": 2.8284271247461903,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 11.386161424866076,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.5831844558265267,
+    "how": "bracketed"
+   }
+  },
+  "a satellite hit on the bus can still be steered down": {
+   "725": {
+    "gw": 3.929638771401391,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 12.787334676517546,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 3.49904827897833,
+    "how": "bracketed"
+   }
+  },
+  "a hit on the radiator leaves the satellite uncontrolled": {
+   "975": {
+    "gw": 0.5008466683483989,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 1.3693931405670408,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 8.275036625830221,
+    "how": "bracketed"
+   }
+  },
+  "radiator lying flat, edge-on to the debris": {
+   "575": {
+    "gw": 10.848662875382491,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.6689697151339518,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.4795510173820965,
+    "how": "bracketed"
+   }
+  },
+  "radiator standing across the direction of flight": {
+   "725": {
+    "gw": 2.939990261975908,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 11.72136015509838,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.6616235554968364,
+    "how": "bracketed"
+   }
+  },
+  "half of the fragments under 10 kg are catalogued": {
+   "575": {
+    "gw": 5.89877815817061,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 1.6616235554968364,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.255238139968575,
+    "how": "bracketed"
+   }
+  },
+  "95% of the fragments under 10 kg are catalogued": {
+   "725": {
+    "gw": 4.456106377918659,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 21.144222069130745,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.8303531300973588,
+    "how": "bracketed"
+   }
+  },
+  "every fragment over 1 kg is catalogued": {
+   "725": {
+    "gw": 4.63187092316731,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 23.067139009031994,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.7780100541260526,
+    "how": "bracketed"
+   }
+  },
+  "a body that flies through a panel loses nothing": {
+   "575": {
+    "gw": 11.49681548275598,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.8559146095200787,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.645630832174717,
+    "how": "bracketed"
+   }
+  },
+  "a body that flies through a panel breaks up": {
+   "575": {
+    "gw": 10.336537643553266,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.4702553527032083,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.0962837638791345,
+    "how": "bracketed"
+   }
+  },
+  "break-ups make 3.5 times the fragments": {
+   "575": {
+    "gw": 3.085652498830347,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 0.7890696612474628,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 0.5846667320237482,
+    "how": "bracketed"
+   }
+  },
+  "90% of satellites brought down at the end of life": {
+   "725": {
+    "gw": 1.7952892775725453,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 9.383672553882695,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 0.6136341286516938,
+    "how": "bracketed"
+   }
+  },
+  "99.9% of satellites brought down at the end of life": {
+   "725": {
+    "gw": 2.9974113061820535,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 11.608544909250861,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.9397074502854128,
+    "how": "bracketed"
+   }
+  },
+  "the Sun quiet throughout (F10.7 = 70)": {
+   "575": {
+    "gw": 4.63187092316731,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 1.5231077178217467,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.3693931405670408,
+    "how": "bracketed"
+   }
+  },
+  "the Sun active throughout (F10.7 = 150)": {
+   "575": {
+    "gw": 24.21000370125369,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 4.86135762868998,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.9025487103353398,
+    "how": "bracketed"
+   }
+  },
+  "the whole fleet at about 30 deg": {
+   "725": {
+    "gw": 4.543138734665918,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.9397074502854128,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 17.938573032851295,
+    "how": "bracketed"
+   }
+  },
+  "the whole fleet sun-synchronous": {
+   "575": {
+    "gw": 9.20391067888703,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.220953052669569,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.106937771190775,
+    "how": "bracketed"
+   }
+  },
+  "the fleet meets itself at 15 km/s (opposed dawn-dusk planes)": {
+   "575": {
+    "gw": 11.060548458338891,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.7210974483375883,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.4795510173820965,
+    "how": "bracketed"
+   }
+  },
+  "other operators build everything they hold a licence for": {
+   "575": {
+    "gw": 11.060548458338891,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.5528555835636504,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.801204200339995,
+    "how": "bracketed"
+   }
+  },
+  "runs away = 10 times today's fragments": {
+   "575": {
+    "gw": 10.436991149534046,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 2.5429775306768447,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.3302322551550143,
+    "how": "bracketed"
+   }
+  },
+  "runs away = 100 times today's fragments": {
+   "725": {
+    "gw": 3.02654102881797,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 11.835271772609628,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 1.7608971390102808,
+    "how": "bracketed"
+   }
+  },
+  "within 200 years instead of 50": {
+   "725": {
+    "gw": 1.423406833734484,
+    "how": "bracketed"
+   },
+   "575": {
+    "gw": 9.293356983666348,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 0.38574359606153774,
+    "how": "bracketed"
+   }
+  },
+  "fragments thrown upward stay in the layer they were made in": {
+   "575": {
+    "gw": 9.293356983666348,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 1.9585580964763776,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 0.9300775549357172,
+    "how": "bracketed"
+   }
+  },
+  "panels do not slow what flies through them": {
+   "575": {
+    "gw": 3.3989851016153425,
+    "how": "bracketed"
+   },
+   "725": {
+    "gw": 0.48652382824707835,
+    "how": "bracketed"
+   },
+   "975": {
+    "gw": 0.1438387217984875,
+    "how": "bracketed"
+   }
+  }
+ },
+ "together_share_of_own_ceilings": 0.6738255262600561,
+ "no_fleet": {
+  "held steady by constant sources (as on this page)": {
+   "years": [
+    0,
+    50,
+    100,
+    200
+   ],
+   "total": [
+    191905.6,
+    215455.0,
+    185610.3,
+    199117.90000000002
+   ],
+   "by_shell_start": [
+    619.7,
+    1072.5,
+    1837.1,
+    2826.0,
+    4105.6,
+    4733.0,
+    7596.7,
+    11486.5,
+    17884.9,
+    27405.3,
+    31911.7,
+    21713.5,
+    17111.0,
+    15969.5,
+    13692.6,
+    11940.0
+   ],
+   "by_shell_end": [
+    829.0,
+    1505.6,
+    2657.6,
+    4032.2,
+    5609.4,
+    5033.5,
+    7848.1,
+    11361.0,
+    17511.0,
+    26889.6,
+    31545.9,
+    22323.3,
+    18104.7,
+    16939.7,
+    14522.4,
+    12404.9
+   ],
+   "runaway_year": null
+  },
+  "left to itself": {
+   "years": [
+    0,
+    50,
+    100,
+    200
+   ],
+   "total": [
+    191905.6,
+    80156.4,
+    56674.5,
+    44780.600000000006
+   ],
+   "by_shell_start": [
+    619.7,
+    1072.5,
+    1837.1,
+    2826.0,
+    4105.6,
+    4733.0,
+    7596.7,
+    11486.5,
+    17884.9,
+    27405.3,
+    31911.7,
+    21713.5,
+    17111.0,
+    15969.5,
+    13692.6,
+    11940.0
+   ],
+   "by_shell_end": [
+    2.6,
+    8.0,
+    22.6,
+    58.6,
+    139.9,
+    313.3,
+    652.9,
+    1262.9,
+    2260.9,
+    3700.4,
+    5455.1,
+    7224.0,
+    8405.7,
+    7906.6,
+    4966.3,
+    2400.8
+   ],
+   "runaway_year": null
+  }
+ }
+}

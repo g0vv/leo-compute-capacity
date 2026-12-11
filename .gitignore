@@ -6,3 +6,4 @@ data/external/*.tsv
 data/external/*.pdf
 *.log
 .DS_Store
+web/quicklook.html

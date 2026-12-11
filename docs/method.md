@@ -2,7 +2,9 @@
 
 Status: 11 December 2026. The equations are verified against MOCAT-pySSEM (section 4). The
 results have been compared with two published models and with the Starlink losses of 2025-2026
-(section 5). Three inputs that decide the result have never been measured (section 8).
+(section 5). Several inputs that decide the result have never been measured (section 8).
+The published numbers are those of section 16 (https://starlitics.web.app/compute); sections 2
+to 10 describe the model and an earlier sweep with static air and even mixing.
 
 ## 1. The question
 
@@ -260,14 +262,18 @@ Ordered by how far each moves the result.
 
 ## 9. Known limits
 
-- One well-mixed shell of 50 km: no orbit planes, no direction of the debris flux. SpaceX's
-  shells are 18-37 km thick. Jing finds that full mixing overstates what plates remove.
-- Static atmosphere: no solar cycle.
+- One well-mixed shell of 50 km. SpaceX's shells are 18-37 km thick. Jing finds that full mixing
+  overstates what plates remove. Section 12 corrects the rate and the speed at which the fleet
+  meets everything else for its two filed inclinations; the fragments a fleet makes are still
+  mixed with the rest, although they would stay near the fleet's own inclination.
+- The sweep's air is a static profile equal to a fairly active Sun (section 11).
 - The fleet is always replaced, however fast it is lost.
 - Old and new fragments of one class are one population, so the catalogued share cannot differ
   between them.
 - The plate relations are used at one value each, not sampled over their ranges.
-- No explosions, no other planned constellations: the constant sources stand for all of it.
+- No explosions. Today's populations are held steady by constant sources, so a result is what
+  the fleet adds; a model that lets today's debris evolve finds it close to growing by itself
+  near 1,000 km (section 15).
 - "Runaway" means the fragment population passes 30 times today's within 50 years. Slower
   growth below that line is reported separately, not as a ceiling.
 
@@ -290,6 +296,10 @@ fixed; ceilings in GW for the shells nearest to the three filed bands.
 | Fragments thrown upward stay in the shell they were made in | 22.1 | 3.3 | 0.94 |
 | All fragments stay in the shell they were made in | 16.1 | 2.3 | 0.68 |
 | Thrown upward stay, 200 years | 20.6 | 2.1 | 0.31 |
+| Fleet meets itself at 0.7 km/s (one plane; baseline 10) | 27.3 | 5.4 | 2.4 |
+| Fleet meets itself at 15 km/s (opposed dawn-dusk planes) | 23.7 | 4.3 | 1.5 |
+| Other operators' active satellites times 2 | 24.1 | 4.6 | 1.6 |
+| Other operators' active satellites times 5 | 24.1 | 4.5 | 1.6 |
 
 - **The definition of "runs away".** At 550-600 km the ceiling is a real knee: 19 to 26 GW
   whichever line is drawn. Higher up the growth is slow and the 50-year horizon flatters it:
@@ -305,3 +315,202 @@ fixed; ceilings in GW for the shells nearest to the three filed bands.
 - **The three bands at once.** Filled together, each to the same share of its own ceiling,
   they hold 0.66 of it: fragments of one band cross the others.
   The ceilings of single shells are therefore about a third too high for the plan as a whole.
+- **The fleet against itself.** In one plane (0.7 km/s) the ceiling rises by a tenth at
+  550-600 km and by half at 950-1,000 km; with opposed planes (15 km/s) it falls by 3 to 7%.
+  Working satellites avoid each other; what counts is how hard the dead ones are hit.
+
+## 11. The Sun
+
+`scripts/12_solar_cycle.py`; air from `data/reference/nrlmsise00_orbit_mean.json` (NRLMSISE-00
+averaged round the orbit, by F10.7 and height; `src/leocc/atmosphere.py`).
+
+The sweep's static profile (Vallado, as in pySSEM) equals NRLMSISE-00 at F10.7 of
+129 to 141 between 400 and 1,000 km: a fairly active Sun, held for ever. Ceilings in GW at
+175 kW:
+
+| Air | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Static profile of the sweep | 24.5 | 4.6 | 1.6 |
+| Quiet Sun throughout, F10.7 = 70 | 5.8 | 1.7 | 1.3 |
+| Middling Sun throughout, F10.7 = 110 | 14.5 | 3.1 | 1.4 |
+| Active Sun throughout, F10.7 = 150 | 30.3 | 6.1 | 1.8 |
+| 11-year cycle between 70 and 150 | 14.2 | 3.4 | 1.5 |
+
+With the cycle the lowest shell holds 14 GW, not 24.5: debris that the air of an active
+Sun clears in a year or two stays through the quiet years. Higher up the air matters less.
+A static Sun at F10.7 = 110 gives the cycle's ceilings within 10%. The cycle is a sine squared between 70 and
+150, two years past its maximum at the start, as in late 2026; real cycles differ in height,
+and a run of weak ones would move the result towards the quiet row.
+
+## 12. Orbit planes and the direction of the flux
+
+`scripts/13_flux_geometry.py`, from GCAT (objects now in orbit: perigee, apogee,
+inclination; nodes and perigees taken as spread evenly), by the method of Kessler (1981).
+SpaceX has filed half of each band at 26-32 deg in 30 planes and half on sun-synchronous
+orbits in 2 planes per shell. Against the tracked fragments in the same shell:
+
+| Group | Shell | Density met, times even mixing | Mean speed, km/s | Speed of impacts, km/s | Rate, times the model's | Plate facing the flight | facing sideways | lying flat |
+|---|---|---|---|---|---|---|---|---|
+| 30 deg | 550-600 km | 0.70 | 9.7 | 10.8 | 0.68 | 0.71 | 0.67 | 0.007 |
+| 30 deg | 700-750 km | 0.72 | 10.0 | 10.8 | 0.72 | 0.72 | 0.66 | 0.005 |
+| 30 deg | 950-1,000 km | 0.75 | 9.7 | 10.6 | 0.73 | 0.72 | 0.64 | 0.009 |
+| sun-synchronous | 550-600 km | 1.34 | 7.9 | 12.6 | 1.07 | 0.83 | 0.41 | 0.005 |
+| sun-synchronous | 700-750 km | 1.38 | 8.2 | 12.4 | 1.13 | 0.83 | 0.40 | 0.005 |
+| sun-synchronous | 950-1,000 km | 1.36 | 8.1 | 12.1 | 1.11 | 0.83 | 0.41 | 0.010 |
+
+The plate columns are the share of a plate's one-sided area exposed to the flux; a tumbling
+plate has 0.5. They reproduce the earlier calculation on CelesTrak's catalogue (0.82, 0.41
+and 0.005 for a sun-synchronous satellite; 0.71 and 0.67 at 30 deg), which is where
+`RADIATOR_EXPOSURE` (1.64 and 0.03, relative to tumbling) comes from. For the 30 deg group
+the facing-the-flight value would be 1.42, and there a plate facing sideways is no safer
+than a tumbling one (1.3 against 1). Objects of 1 to 10 cm are in no public catalogue and
+are taken to follow the tracked fragments.
+
+A satellite at 30 deg never leaves the tropics, where steep orbits spend the least time: it
+meets 0.7 of the mixed density, at about the model's speed. A sun-synchronous one crosses the
+poles, where steep orbits converge: 1.35 times the density, and its impacts come at 12 to 13
+km/s, so a lighter fragment is enough to break it up. Ceilings in GW at 175 kW
+(`fleet_geometry` in `run_case`; rows of `results/robustness.json`):
+
+| Fleet | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Even mixing at 10 km/s (the sweep) | 24.5 | 4.6 | 1.6 |
+| All at 30 deg | 30.8 | 5.9 | 2.1 |
+| All sun-synchronous | 15.6 | 2.9 | 1.2 |
+| Half and half (mean of the two sets of factors) | 19.2 | 3.6 | 1.7 |
+
+Not closed: the fragments of the fleet's own break-ups keep the fleet's inclination, so a
+fleet meets its own debris more often than the mixed shell says; the model has no inclination
+families. Nodes: two opposed dawn-dusk planes meet head-on (section 10 gives the fleet
+against itself at 15 km/s); the filing does not say whether both directions are used.
+
+With the Sun at F10.7 = 110 and the half-and-half factors together, the shell at 550-600 km
+holds 11.5 GW of 175 kW units, the one at 700-750 km 2.6 GW and the one at 950-1,000 km 1.5 GW
+(`results/size_trend_with_cycle_and_geometry.json`).
+
+The trend with size depends on height. Ceilings in GW for units of 10 kW, 175 kW and 1 MW:
+
+| | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Sun at F10.7 = 110, half-and-half orbits | 7.1 / 11.5 / 25.4 | 1.8 / 2.6 / 3.2 | 1.2 / 1.5 / 1.1 |
+| The sweep's settings | 11.3 / 24.5 / 47.0 | 2.4 / 4.6 / 5.1 | 1.2 / 1.6 / 1.1 |
+
+Larger units let the shell hold more at 550-600 km, less clearly at 700-750 km, and not at
+950-1,000 km, where a unit of 1 MW holds less than one of 175 kW in both rows. The sweep by
+size (`scripts/03_unit_size_sweep.py`) was made at 550-600 km only.
+
+## 13. Other operators
+
+`scripts/14_other_constellations.py`; `data/reference/other_constellations_2026-12.json` lists
+what is licensed, filed or announced for 300-1,100 km (a survey of public sources made on
+2026-12-11; each row names the authority and how well its number is confirmed; not re-read
+line by line since). Satellites are added to today's active ones over ten years, each taken
+as one of today's typical active satellites (575 kg, the cross-section of a Starlink's bus,
+five years of service, 99% brought down), which understates the large compute satellites
+among the filings. Ceilings in GW at 175 kW:
+
+| Other operators | Satellites added | 50 years with no compute fleet | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|---|---|
+| As today | 0 | fragments x1.00 | 24.5 | 4.6 | 1.6 |
+| What a regulator has licensed, less what already flies | 34,963 | fragments x1.06 | 24.1 | 4.6 | 1.6 |
+| The same and the applications pending at the FCC | 385,437 | runs away in year 45 | none | none | none |
+| Everything on paper (with ITU filings, programmes, announcements) | 1,009,690 | runs away in year 26 | none | none | none |
+
+What is licensed today changes the ceilings by a few per cent. The pending applications
+(most of them other compute constellations, 30,000 or more satellites in every shell from
+600 to 900 km) would by themselves take the model past the runaway line, with one in a
+hundred of their satellites left dead in orbit: for Starmind there is then nothing left to
+hold. "Everything on paper" is a bound, not a forecast: most ITU filings are never built.
+
+## 14. The unmeasured inputs, sampled together
+
+`scripts/11_sample_unknowns.py`: 120 draws per band (Latin hypercube, fixed seed) over the inputs
+of section 8 and the choices of section 10, each over its whole range of ignorance, taken as
+flat: bus hit ends control 0-1; radiator hit ends control 0-1; radiator edge-on, tumbling or
+face-on; catalogued share 0.5-0.95; all fragments above 1 or above 10 kg catalogued; share
+stripped by a panel 0.001-1 (log); fragments per break-up 1-3.5 times the NASA model;
+disposal 90-99.9%; fragments thrown upward moved or kept; satellite of the 30 deg or of the
+sun-synchronous group (section 12). Air: the 11-year cycle of section 11.
+The percentiles describe the spread over these ranges. They are not probabilities.
+
+| | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Ceiling, 5th percentile of draws, GW | 1.8 | 0.31 | 0.11 |
+| Median | 5.0 | 0.82 | 0.28 |
+| 95th percentile | 12.6 | 2.4 | 0.79 |
+| Lowest and highest draw | 1.2 - 17.1 | 0.25 - 3.8 | 0.07 - 2.2 |
+| Power filed by SpaceX per 50 km, at 175 kW | 35.0 | 74.6 | 78.7 |
+| Draws in which the filed power fits | 0 of 120 | 0 of 120 | 0 of 120 |
+
+What moves the ceiling most (rank correlation with it):
+- 550-600 km: fragments per break-up (-0.60), which filed group the satellite is in (-0.47), the mass above which every fragment is catalogued (-0.47), how the radiator is flown (-0.26).
+- 700-750 km: which filed group the satellite is in (-0.58), fragments per break-up (-0.52), how the radiator is flown (-0.37), the mass above which every fragment is catalogued (-0.28).
+- 950-1,000 km: which filed group the satellite is in (-0.49), how the radiator is flown (-0.46), whether a hit on the radiator ends control (-0.35), fragments per break-up (-0.35).
+
+## 15. Against the model of the /million page
+
+The Starlitics page /million answers "How many can each shell hold?" with an older model
+by the same author. `docs/compare-million.md` puts the two side by side. With the Sun
+matched they agree within a factor of about three at 550-600 km. At 700-750 km they differ
+by a factor of 2 to 18, depending on the horizon and on which ended satellites stay in
+orbit. At 950-1,000 km they differ by two to three orders of magnitude: there the page lets
+today's debris evolve and finds it close to growing by itself, and this model holds it
+steady.
+
+## 16. The published baseline
+
+The page https://starlitics.web.app/compute and its interactive figure use one baseline for everything
+(`src/leocc/page.py`, scripts 16 to 18): the Sun as the 11-year cycle of section 11, the fleet
+on the filed orbits (half and half, section 12), and for the unmeasured inputs the baseline
+values of section 7. Runs with a cycle are integrated with BDF and the exact Jacobian
+(`solver="bdf"`), which gives the populations of the default solver to 0.2% in a quarter of
+the time. Ceilings in GW per 50 km layer, 175 kW per satellite unless said otherwise:
+
+| | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Baseline | 11.4 | 2.8 | 1.6 |
+| Every unmeasured input at its unkind end | 1.0 | 0.17 | 0.07 |
+| Every unmeasured input at its kind end | 46.2 | 15.7 | 12.4 |
+| 120 mixes of the unmeasured inputs, 5th - 95th percentile | 1.8 - 12.6 | 0.31 - 2.4 | 0.11 - 0.79 |
+| the same, median | 5.0 | 0.82 | 0.28 |
+| Filed by SpaceX per 50 km of height, at 175 kW | 35.0 | 74.6 | 78.7 |
+| Mixes in which the filed fleet fits | 0 of 120 | 0 of 120 | 0 of 120 |
+| Baseline with units of 10 kW / 175 kW / 1 MW | 7.1 / 11.4 / 21.6 | 2.0 / 2.8 / 3.6 | 1.2 / 1.6 / 1.1 |
+
+One thing changed at a time from that baseline (`scripts/17_page_tables.py`):
+
+| One change | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Baseline | 11.4 | 2.8 | 1.6 |
+| A satellite hit on the bus can still be steered down | 12.8 | 3.9 | 3.5 |
+| A hit on the radiator leaves the satellite uncontrolled | 8.3 | 1.4 | 0.50 |
+| Radiator lying flat, edge-on to the debris | 10.8 | 2.7 | 1.5 |
+| Radiator standing across the direction of flight | 11.7 | 2.9 | 1.7 |
+| Half of the fragments under 10 kg are catalogued | 5.9 | 1.7 | 1.3 |
+| 95% of the fragments under 10 kg are catalogued | 21.1 | 4.5 | 1.8 |
+| Every fragment over 1 kg is catalogued | 23.1 | 4.6 | 1.8 |
+| A body that flies through a panel loses nothing | 11.5 | 2.9 | 1.6 |
+| A body that flies through a panel breaks up | 10.3 | 2.5 | 1.1 |
+| Break-ups make 3.5 times the fragments | 3.1 | 0.79 | 0.58 |
+| 90% of satellites brought down at the end of life | 9.4 | 1.8 | 0.61 |
+| 99.9% of satellites brought down at the end of life | 11.6 | 3.0 | 1.9 |
+| The Sun quiet throughout (F10.7 = 70) | 4.6 | 1.5 | 1.4 |
+| The Sun active throughout (F10.7 = 150) | 24.2 | 4.9 | 1.9 |
+| The whole fleet at about 30 deg | 17.9 | 4.5 | 1.9 |
+| The whole fleet sun-synchronous | 9.2 | 2.2 | 1.1 |
+| The fleet meets itself at 15 km/s (opposed dawn-dusk planes) | 11.1 | 2.7 | 1.5 |
+| Other operators build everything they hold a licence for | 11.1 | 2.8 | 1.6 |
+| Runs away = 10 times today's fragments | 10.4 | 2.5 | 1.3 |
+| Runs away = 100 times today's fragments | 11.8 | 3.0 | 1.8 |
+| Within 200 years instead of 50 | 9.3 | 1.4 | 0.39 |
+| Fragments thrown upward stay in the layer they were made in | 9.3 | 2.0 | 0.93 |
+| Panels do not slow what flies through them | 3.4 | 0.49 | 0.14 |
+
+The three bands filled at once hold 0.67 of their separate ceilings. Share of the
+fleet lost to debris each year at 175 kW (`scripts/18_page_extras.py`), radiator edge-on to
+the debris / tumbling / across the flight: 0.11% / 0.47% / 0.70% ; 0.40% / 1.68% / 2.51% ; 0.38% / 1.56% / 2.29%
+for the three layers.
+
+The sweep by unit size of `scripts/03` (results in the README's last table) was run before
+sections 11 and 12, with static air and even mixing. Its ceilings at 550-600 km are about
+twice those above; its shapes hold, its numbers are superseded.

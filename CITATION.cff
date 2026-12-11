@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "Work in progress; no result here has been validated. If you use the code, please cite it as below."
+message: "Working paper, not peer reviewed (https://starlitics.web.app/compute). If you use the code or the results, please cite as below."
 title: "leo-compute-capacity: unit size of compute satellites against the debris capacity of low Earth orbit"
 authors:
   - family-names: Gofryk
     given-names: Marcin
 date-released: 2026-12-11
-version: 0.0.1
+version: 0.1.0
 license: MIT
 references:
   - type: software
