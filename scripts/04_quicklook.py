@@ -76,7 +76,7 @@ def plan():
     d = load("plan_against_ceiling.json")
     if not d:
         return []
-    num = lambda v: f"{v:,.0f}" if v >= 10 else (f"{v:.1f}" if v >= 1 else f"{v:.2f}")
+    num = lambda v: f"{v:,.0f}" if v >= 100 else (f"{v:.1f}" if v >= 1 else f"{v:.2f}")
     return [[r["band"], f"{r['satellites']:,}", num(r["planned_gw"])] +
             [num(r["ceiling_gw"][k]["gw"]) for k in ("baseline", "favourable", "adverse")] for r in d["rows"]]
 
