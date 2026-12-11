@@ -1,0 +1,349 @@
+"""Source-sink model of the populations of low Earth orbit, per altitude shell.
+
+The equations are those of MOCAT-pySSEM (MIT ARCLab): objects of each species in each shell
+collide at the kinetic rate, break up after the NASA Standard Breakup Model, sink through the
+shells by drag and are retired at the end of their life. They are written here in numpy so
+that a scenario takes seconds, gives the same answer every time, and can be swept.
+
+Two rule sets decide what a collision does:
+
+`rules="pyssem"` reproduces pySSEM exactly (every object is a sphere, every hit removes both
+objects). It exists to be checked against pySSEM (tests/test_against_pyssem.py).
+
+`rules="components"` is the one used for results. Differences from pySSEM, each deliberate:
+  1. A satellite is a compact body plus thin plates (solar array, radiator). A hit on the body
+     uses the whole mass, as in the standard model. A hit on a plate involves only the plate
+     material in the path of the impactor (`plate_rule`: "thin", "shatter", "none", "thick").
+  2. An object that survives a hit stays in orbit: a cratered derelict remains, an active
+     satellite that is disabled becomes a derelict. (pySSEM deletes both objects.)
+  3. Collisions between two objects of the same species are counted once per pair (N^2/2).
+  4. Fragments are produced at the rate of the shell where the collision happens, and the
+     speed bins that move them between shells are centred (pySSEM uses the destination shell's
+     rate and bins shifted half a shell upward).
+  5. One relative speed (default 10 km/s) for both the collision rate and the impact energy
+     (pySSEM: orbital speed for the rate, 10 km/s for the energy).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import math
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+from .sbm import FragmentTables, collision_mass
+
+SEC_PER_YEAR = 365.25 * 24 * 3600
+MU = 3.986004418e14          # m3/s2
+RE_KM = 6378.1366
+TRACKABLE_DIAMETER_M = 0.10
+
+
+def density_vallado(h_km):
+    """Static exponential atmosphere, Vallado (2013) Table 8-4, as coded in pySSEM. kg/m3."""
+    h = np.asarray(h_km, dtype=float)
+    h0 = np.array([0, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 180, 200, 250, 300, 350,
+                   400, 450, 500, 600, 700, 800, 900, 1000], dtype=float)
+    p0 = np.array([1.225, 3.899e-2, 1.774e-2, 3.972e-3, 1.057e-3, 3.206e-4, 8.770e-5, 1.905e-5, 3.396e-6, 5.297e-7,
+                   9.661e-8, 2.438e-8, 8.484e-9, 3.845e-9, 2.070e-9, 5.464e-10, 2.789e-10, 7.248e-11, 2.418e-11,
+                   9.518e-12, 3.725e-12, 1.585e-12, 6.967e-13, 1.454e-13, 3.614e-14, 1.170e-14, 5.245e-15, 3.019e-15])
+    sh = np.array([7.249, 6.349, 6.682, 7.554, 8.382, 7.714, 6.549, 5.799, 5.382, 5.877, 7.263, 9.473, 12.636,
+                   16.149, 22.523, 29.740, 37.105, 45.546, 53.628, 53.298, 58.515, 60.828, 63.822, 71.835, 88.667,
+                   124.64, 181.05, 268.00])
+    k = np.searchsorted(np.concatenate([h0, [np.inf]]), h, side="right") - 1
+    return p0[k] * np.exp((h0[k] - h) / sh[k])
+
+
+@dataclass
+class Obj:
+    """One species. Lengths in metres, masses in kg, times in years."""
+    name: str
+    mass: float
+    radius: float                       # radius of a circle with the object's mean cross-section
+    body_radius: float | None = None    # compact part; None means the whole object is compact
+    plate_kg_m2: float = 0.0            # plate material met per m2 of impactor cross-section
+    plate_mass: float = 0.0             # all plate material of the object
+    plate_lethal_share: float = 0.0     # share of plate hits by untrackable debris that end the satellite
+    active: bool = False
+    maneuverable: bool = False
+    life: float | None = None           # years in service
+    pmd: float = 0.0                    # share removed from orbit at the end of life
+    alpha: float = 1.0                  # share of collisions with trackable inert objects not avoided
+    alpha_active: float = 1.0           # the same against another manoeuvring satellite (multiplied)
+    derelict: str | None = None         # species a dead satellite of this kind becomes
+    drag: bool = True
+    cd: float = 2.2
+    frag_class: bool = False            # receives fragments
+    trackable: bool | None = None       # default: diameter of 10 cm or more
+    catalogued: float = 1.0             # share of a trackable species that is in the catalogue and can be avoided
+    group: str = ""                     # label for reporting
+
+    def __post_init__(self):
+        if self.body_radius is None:
+            self.body_radius = self.radius
+        if self.trackable is None:
+            self.trackable = 2 * self.radius >= TRACKABLE_DIAMETER_M
+
+    @property
+    def has_plates(self):
+        return self.body_radius < self.radius and self.plate_kg_m2 > 0
+
+    @property
+    def beta(self):
+        return self.cd * math.pi * self.radius ** 2 / self.mass
+
+
+@dataclass
+class Event:
+    i: int
+    j: int
+    k_rate: np.ndarray                 # per year, multiplies N_i * N_j in each shell
+    local: dict                        # species index -> objects gained (+) or lost (-) per event
+    frag: tuple | None                 # (SBM mass parameter, largest fragment size in m)
+    kind: str                          # "body" or "plate"
+    catastrophic: bool
+    plate_owner: int | None = None
+
+
+class Model:
+    def __init__(self, objs, h_edges_km, frag_edges_kg=None, rules="components", v_rel_kms=10.0,
+                 lc_m=0.01, am_model="mixture", v_rate_kms=None, dv_energy_kms=None, plate_rule="thin"):
+        self.objs = list(objs)
+        self.plate_rule = plate_rule
+        self.names = [o.name for o in self.objs]
+        self.idx = {n: i for i, n in enumerate(self.names)}
+        self.rules = rules
+        self.h_edges = np.asarray(h_edges_km, dtype=float)
+        self.n_shells = len(self.h_edges) - 1
+        self.h_mid = 0.5 * (self.h_edges[:-1] + self.h_edges[1:])
+        r_edges_km = RE_KM + self.h_edges
+        self.volume_km3 = 4.0 / 3.0 * math.pi * np.diff(r_edges_km ** 3)
+        self.v_energy = float(dv_energy_kms if dv_energy_kms is not None else v_rel_kms)
+        self.v_rate = (np.full(self.n_shells, float(v_rel_kms)) if v_rate_kms is None
+                       else np.asarray(v_rate_kms, dtype=float))
+        ns, nsh = len(self.objs), self.n_shells
+        self.n_state = ns * nsh
+
+        # fragment classes, ascending in mass
+        self.frag_idx = sorted((i for i, o in enumerate(self.objs) if o.frag_class), key=lambda i: self.objs[i].mass)
+        masses = [self.objs[i].mass for i in self.frag_idx]
+        if frag_edges_kg is None:      # pySSEM's rule: midpoints between neighbouring masses
+            frag_edges_kg = [0.0] + [0.5 * (a + b) for a, b in zip(masses[:-1], masses[1:])] + [100000.0]
+        self.frag_edges = np.asarray(frag_edges_kg, dtype=float)
+        pys = rules == "pyssem"
+        dv_bin = abs(np.median(np.diff(np.sqrt(398600.4418 / (6378.1 + self.h_edges)) * 1000.0)))
+        self.tables = FragmentTables(self.frag_edges, lc=lc_m, dv_bin_ms=dv_bin, n_offsets=nsh - 1,
+                                     shift=0.5 if pys else 0.0, am_model=am_model)
+
+        self._build_linear()
+        self.events = []
+        for i in range(ns):
+            for j in range(i, ns):
+                self.events.extend(self._events_pyssem(i, j) if pys else self._events_components(i, j))
+        self._assemble()
+
+    # -- drag and retirement: linear in the populations --------------------------------------
+    def _build_linear(self):
+        ns, nsh = len(self.objs), self.n_shells
+        L = np.zeros((self.n_state, self.n_state))
+        r_edges_m = (RE_KM + self.h_edges) * 1000.0
+        rho = density_vallado(self.h_edges)
+        dh_m = np.diff(self.h_edges) * 1000.0
+        for s, o in enumerate(self.objs):
+            if o.drag:
+                sink = o.beta * np.sqrt(MU * r_edges_m) * SEC_PER_YEAR * rho    # m/yr through each edge
+                for k in range(nsh):
+                    L[s * nsh + k, s * nsh + k] -= sink[k] / dh_m[k]
+                    if k < nsh - 1:
+                        L[s * nsh + k, s * nsh + k + 1] += sink[k + 1] / dh_m[k]
+            if o.active and o.life:
+                for k in range(nsh):
+                    L[s * nsh + k, s * nsh + k] -= 1.0 / o.life
+                    if o.derelict is not None:
+                        d = self.idx[o.derelict]
+                        L[d * nsh + k, s * nsh + k] += (1.0 - o.pmd) / o.life
+        self.L = L
+
+    # -- collision rules ---------------------------------------------------------------------
+    def _avoid(self, a, b):
+        if a.maneuverable and b.maneuverable:
+            return a.alpha_active * b.alpha_active
+        if a.maneuverable and b.trackable:
+            return 1.0 - b.catalogued * (1.0 - a.alpha)
+        if b.maneuverable and a.trackable:
+            return 1.0 - a.catalogued * (1.0 - b.alpha)
+        return 1.0
+
+    def _rate(self, reach_m2, g):
+        """Events per year per pair of objects in each shell, for a cross-section in m2."""
+        return g * (reach_m2 * 1e-6) * self.v_rate * SEC_PER_YEAR / self.volume_km3
+
+    def _events_pyssem(self, i, j):
+        a, b = self.objs[i], self.objs[j]
+        g = self._avoid(a, b)
+        k = self._rate(math.pi * (a.radius + b.radius) ** 2, g)
+        m_param, cat = collision_mass(a.mass, b.mass, self.v_energy)
+        heavier = a if a.mass >= b.mass else b
+        local = {i: -2.0} if i == j else {i: -1.0, j: -1.0}
+        return [Event(i, j, k, local, (m_param, min(1.0, 2 * heavier.radius)), "body", cat)]
+
+    def _disable(self, local, s, share):
+        """An active satellite of species s is disabled with probability `share`."""
+        o = self.objs[s]
+        if o.active and share > 0:
+            local[s] = local.get(s, 0.0) - share
+            if o.derelict is not None:
+                d = self.idx[o.derelict]
+                local[d] = local.get(d, 0.0) + share
+
+    def _events_components(self, i, j):
+        a, b = self.objs[i], self.objs[j]
+        g = self._avoid(a, b)
+        v = self.v_energy
+        out = []
+        # body on body: the standard collision, with whole masses
+        same = 0.5 if i == j else 1.0
+        k = same * self._rate(math.pi * (a.body_radius + b.body_radius) ** 2, g)
+        m_param, cat = collision_mass(a.mass, b.mass, v)
+        heavier, lighter = ((i, j) if a.mass >= b.mass else (j, i))
+        local = {}
+        if cat:
+            local[i] = local.get(i, 0.0) - 1.0
+            local[j] = local.get(j, 0.0) - 1.0
+        else:
+            local[lighter] = -1.0
+            self._disable(local, heavier, 1.0)
+        out.append(Event(i, j, k, local, (m_param, min(1.0, 2 * self.objs[heavier].body_radius)), "body", cat))
+        # the body of one object through a plate of the other
+        for turn, (owner, other) in enumerate(((i, j), (j, i))):
+            if i == j and turn == 1:
+                continue                                   # same species: both roles are in one event
+            p, q = self.objs[owner], self.objs[other]
+            if not p.has_plates:
+                continue
+            ring = math.pi * ((p.radius + q.body_radius) ** 2 - (p.body_radius + q.body_radius) ** 2)
+            k = self._rate(ring, g)
+            chunk = min(p.plate_kg_m2 * math.pi * q.body_radius ** 2, p.plate_mass)
+            local = {}
+            if self.plate_rule in ("thin", "shatter"):   # impactor and the plate material in its path break up
+                m_param, cat = collision_mass(q.mass, chunk, v)
+                # "shatter": no fragment larger than 30% of the impactor (upper end of the range in Jing 2026)
+                largest = (0.3 if self.plate_rule == "shatter" else 1.0) * 2 * q.body_radius
+                frag = (m_param, min(1.0, largest))
+                if cat:
+                    local[other] = -1.0
+                else:
+                    self._disable(local, other, 1.0)
+            elif self.plate_rule == "thick":       # upper bound: the plate stops the impactor like a solid body
+                cat = False
+                frag = (min(q.mass * v ** 2, q.mass + p.plate_mass), min(1.0, 2 * q.body_radius))
+                local[other] = -1.0
+            elif self.plate_rule == "none":        # lower bound: a clean hole, nothing of 1 cm or more is made
+                cat, frag = False, None
+            else:
+                raise ValueError(self.plate_rule)
+            self._disable(local, owner, 1.0 if q.trackable else p.plate_lethal_share)
+            out.append(Event(owner, other, k, local, frag, "plate", cat, plate_owner=owner))
+        return out
+
+    # -- tensors -----------------------------------------------------------------------------
+    def _assemble(self):
+        ns, nsh, ne, nc = len(self.objs), self.n_shells, len(self.events), len(self.frag_idx)
+        self.ev_i = np.array([e.i for e in self.events])
+        self.ev_j = np.array([e.j for e in self.events])
+        self.K = np.array([e.k_rate for e in self.events])                    # [ne, nsh]
+        self.C_local = np.zeros((ns, ne))
+        self.frag_counts = np.zeros((ne, nc))                                 # per event, all destinations
+        W = np.zeros((ne, nsh, nc, nsh))                                      # [event, source, class, dest]
+        n_off = self.tables.n_offsets
+        src, dst = np.meshgrid(np.arange(nsh), np.arange(nsh), indexing="ij")
+        off = dst - src + n_off
+        for e, ev in enumerate(self.events):
+            for s, c in ev.local.items():
+                self.C_local[s, e] += c
+            if ev.frag is None:
+                continue
+            t = self.tables.table(*ev.frag)                                   # [class, offset]
+            self.frag_counts[e] = self.tables.counts(*ev.frag)
+            spread = t[:, off]                                                # [class, source, dest]
+            k = self.K[e][None, None, :] if self.rules == "pyssem" else self.K[e][None, :, None]
+            W[e] = np.transpose(spread * k, (1, 0, 2))
+        self.W = W.reshape(ne * nsh, nc * nsh)
+
+    # -- right-hand side ---------------------------------------------------------------------
+    def rates(self, y):
+        ns, nsh = len(self.objs), self.n_shells
+        n = y.reshape(ns, nsh)
+        pairs = n[self.ev_i] * n[self.ev_j]                                   # [ne, nsh]
+        d = (self.L @ y).reshape(ns, nsh)
+        d += self.C_local @ (self.K * pairs)
+        frag = (pairs.reshape(-1) @ self.W).reshape(len(self.frag_idx), nsh)
+        d[self.frag_idx] += frag
+        return d.reshape(-1)
+
+    def sl(self, name):
+        i = self.idx[name]
+        return slice(i * self.n_shells, (i + 1) * self.n_shells)
+
+    def zeros(self):
+        return np.zeros(self.n_state)
+
+    def run(self, x0, years, fleets=None, steps_per_year=1, rtol=1e-5, atol=1e-3, tau=0.25, runaway_factor=30.0):
+        """Integrate. `fleets` maps an active species to target(t) -> satellites per shell; each
+        fleet is launched to stay on target: planned retirements plus replacement of losses."""
+        fleets = fleets or {}
+        life = {n: float(self.objs[self.idx[n]].life) for n in fleets}
+
+        def launch(t, y):
+            out = np.zeros_like(y)
+            for name, target in fleets.items():
+                sl = self.sl(name)
+                tgt = np.asarray(target(t), dtype=float)
+                out[sl] = np.maximum(0.0, tgt / life[name] + (tgt - y[sl]) / tau)
+            return out
+
+        def rhs(t, y):
+            y = np.maximum(y, 0.0)
+            return self.rates(y) + launch(t, y)
+
+        x0 = np.asarray(x0, dtype=float)
+        nsh = self.n_shells
+        frag_rows = np.concatenate([np.arange(i * nsh, (i + 1) * nsh) for i in self.frag_idx])
+        cap = runaway_factor * max(x0[frag_rows].sum(), 1.0)
+
+        def runaway(t, y):                       # the run stops when fragments exceed `runaway_factor` times the start
+            return cap - y[frag_rows].sum()
+        runaway.terminal = True
+
+        t_eval = np.linspace(0.0, years, int(round(years * steps_per_year)) + 1)
+        sol = solve_ivp(rhs, (0.0, float(years)), x0, method="LSODA", t_eval=t_eval, rtol=rtol, atol=atol,
+                        events=[runaway])
+        if sol.status < 0:
+            raise RuntimeError(sol.message)
+        y = np.maximum(sol.y, 0.0)
+        launches = np.array([launch(t, y[:, k]) for k, t in enumerate(sol.t)]).T
+        res = Result(self, sol.t, y, launches)
+        res.runaway_year = float(sol.t_events[0][0]) if len(sol.t_events[0]) else None
+        return res
+
+
+class Result:
+    def __init__(self, model, t, y, launches):
+        self.m, self.t, self.y, self.launches = model, t, y, launches
+
+    def pop(self, name):
+        """Population of one species, array [shell, time]."""
+        return self.y[self.m.sl(name)]
+
+    def total(self, names):
+        return sum(self.pop(n).sum(axis=0) for n in names)
+
+    def launched(self, name):
+        return self.launches[self.m.sl(name)].sum(axis=0)
+
+    def event_rates(self):
+        """Events per year, array [event, time], summed over shells."""
+        m = self.m
+        ns, nsh = len(m.objs), m.n_shells
+        n = self.y.reshape(ns, nsh, -1)
+        return np.einsum("es,est->et", m.K, n[m.ev_i] * n[m.ev_j])

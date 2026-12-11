@@ -9,8 +9,9 @@ compute power of one satellite as the design variable and follows what a fleet o
 power does to its altitude shell, including the satellites it loses, the launches needed to keep
 it whole and the debris it leaves.
 
-> **Status (11 December 2026): early.** The engine runs end to end; no result here has been
-> checked against an independent model yet. Nothing in this repository should be quoted as a finding.
+> **Status (11 December 2026): early.** The equations are verified against MOCAT-pySSEM to
+> machine precision. The results are a first run: they are not checked against any published
+> scenario, and several inputs are assumptions. Nothing here should be quoted as a finding.
 
 ## Why the question is open
 
@@ -19,17 +20,17 @@ For communications satellites the answer is known: smaller and lighter is safer
 A compute satellite cannot. Its solar array and radiator areas follow its power, so the area
 exposed per gigawatt is the same whatever the size of the unit. What changes with unit size is:
 
-| Scales with unit size | Direction |
+| Changes with unit size | Favours |
 |---|---|
-| Fragments per breakup (NASA model: about mass^0.75) | favours small units |
-| Number of bodies that can fail and stay in orbit | favours large units, if failures are per unit |
-| Fixed mass per unit (bus, propulsion, links) | favours large units |
-| Share of the cross-section whose hit ends the satellite | depends on the body and on how the radiator is flown |
-| Launches per year to refresh the hardware | set by the lifetime, not by the size |
+| Chance that one hit ends a satellite, and how much compute dies with it | small units |
+| Dead mass left in orbit per hit | small units |
+| Compact body area per gigawatt, where break-ups start | large units |
+| Number of bodies that can fail and stay in orbit | large units |
+| Fixed mass per unit (bus, propulsion, links) | large units |
 
-Which effect wins is a calculation, and its answer depends on three inputs that are not public:
-the fixed mass per unit, the failure rate as a function of size, and the attitude of the radiator.
-They are explicit parameters here, never hidden constants.
+Which effect wins is a calculation, and its answer depends on inputs that are not public:
+the fixed mass per unit, how the body grows with power, and whether a hit on the radiator ends
+the satellite. They are explicit parameters here, never hidden constants.
 
 ## Reference point: SpaceX AI1
 
@@ -47,37 +48,38 @@ dates and unresolved conflicts, are in
 | Filed envelope | arrays < 1500 m², radiator < 200 m², bus < 21 m², < 4000 kg, mean tumbling area 1129 m² | SpaceX letter to the FCC, 16 Sep 2026 (read directly) |
 | Design life, radiator attitude, failure rate | not published | |
 
-## Method
+## Method in short
 
-**Engine.** [MOCAT-pySSEM](https://pypi.org/project/pyssem/) (MIT ARCLab, MIT licence): source-sink
-equations per altitude shell, collision rates between species, the NASA Standard Breakup Model
-with fragment spreading, drag and post-mission disposal. Used unchanged except for the three
-points below, all in [`src/leocc/engine.py`](src/leocc/engine.py).
+A source-sink model of the populations of each altitude shell, with the equations of
+[MOCAT-pySSEM](https://pypi.org/project/pyssem/) (MIT ARCLab): kinetic collision rates, the
+NASA Standard Breakup Model with fragments spread over neighbouring shells, drag, retirement.
+Full description, inputs and limits: [`docs/method.md`](docs/method.md).
 
-1. **Starting population and launches are supplied here.** pySSEM's reference launch file is
-   fetched from a shared drive that no longer serves it. Objects of 10 cm and more come from
-   GCAT (10 December 2026); objects of 1 to 10 cm from ESA's Space Environment Report 2026.
-2. **A lethal share of the cross-section.** In pySSEM any hit removes the satellite. Here a hit
-   by untrackable debris disables the satellite only if it strikes the body or the radiator,
-   and a disabled satellite stays in orbit as a derelict.
-3. **Fleets are held at their target size**, so the launches that replace losses are an output.
+- **`src/leocc/core.py`** holds the equations in numpy. A 50-year scenario takes under a second
+  and gives the same answer every time.
+- **`src/leocc/sbm.py`** integrates the breakup model instead of sampling it.
+- **`src/leocc/design.py`** turns the compute power of a unit into mass, areas, body and plates,
+  anchored on AI1.
+- **`src/leocc/scenario.py`** adds a fleet to today's orbit (GCAT catalogue of 10 December 2026;
+  1-10 cm objects from ESA's Space Environment Report 2026).
 
-**Compute layer.** [`src/leocc/design.py`](src/leocc/design.py) turns the compute power of a
-unit into mass, areas and lethal share, anchored on AI1.
-
-**Known limits.** One impact speed for all encounters; a static atmosphere (no solar cycle);
-spherical cross-sections; no orbit-plane geometry; active satellites of today are all given the
-size of a Starlink. Each is a candidate explanation whenever this model disagrees with another.
+pySSEM itself is the reference, not the engine: with `rules="pyssem"` the core reproduces
+pySSEM's derivatives to 3e-15, and the integrated fragment tables match pySSEM's random sampler
+(`tests/test_against_pyssem.py`). The rules used for results differ from pySSEM in five
+documented ways, the main one being that a satellite is a compact body inside thin plates
+rather than one sphere.
 
 ## Repository layout
 
 ```
-data/reference/   inputs kept under version control, each with its source
+data/reference/   inputs under version control, each with its source
 data/external/    downloaded catalogues (not committed; see its README)
-src/leocc/        design.py (power -> spacecraft), engine.py (pySSEM layer), scenario.py
-scripts/          numbered steps: 00 smoke test, 01 background, 02 first case
-docs/             prior work, method notes
+src/leocc/        design.py, sbm.py, core.py, scenario.py, pyssem_ref.py
+scripts/          01 background from GCAT, 02 first cases, 03 unit-size sweep, 04 quick-look page
+tests/            scaling checks; comparison with pySSEM
+docs/             method, prior work
 results/          outputs of the sweeps (JSON)
+web/              pages generated from results/
 ```
 
 ## Running
@@ -88,17 +90,22 @@ py -3.13 -m venv .venv
 # download the two GCAT files listed in data/external/README.md, then:
 .venv/Scripts/python scripts/01_build_background.py
 .venv/Scripts/python scripts/02_first_case.py
+.venv/Scripts/python scripts/03_unit_size_sweep.py      # about 15 minutes
+.venv/Scripts/python scripts/04_quicklook.py            # writes web/quicklook.html
+.venv/Scripts/python tests/test_against_pyssem.py       # needs pyssem
 ```
 
 `pyssem` is published only as development builds and needs `seaborn`, which it does not declare;
-`requirements.txt` pins both.
+`requirements.txt` pins both. Its bundled example does not run at present (the reference
+population it downloads is no longer served), which `scripts/00_smoke_pyssem.py` records.
 
 ## Roadmap
 
-1. Benchmark against one published scenario (Lewis 2026 critical sizes; Jing 2026 fleet case).
-2. Sweep unit size at fixed total power, per shell, with lifetime, fixed mass and radiator attitude as parameters.
-3. Document: the question, the method, the results with their uncertainty.
-4. Interactive page that replays the computed scenarios by configuration.
+1. Benchmark against published scenarios (Lewis 2026 critical sizes; Jing 2026 fleet case).
+2. Replace the three plate rules by one rule supported by impact tests, or show that none exists.
+3. Directional debris flux and orbit planes for the licensed Starmind shells.
+4. Document: the question, the method, the results with their uncertainty.
+5. Interactive page that replays the computed scenarios by configuration.
 
 ## Data and licences
 

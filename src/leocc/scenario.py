@@ -1,116 +1,189 @@
-"""One scenario: today's LEO plus a fleet of compute satellites held at a given total power."""
+"""One scenario: today's low Earth orbit plus a fleet of compute satellites held at a given power."""
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from .core import Model, Obj
 from .design import Design
-from .engine import Engine, active_species, debris_species, rocket_body_species
+from .sbm import FragmentTables
 
 ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT / "data" / "reference"
 
-# Debris classes (mass kg, radius m). The first two are the lethal untrackable sizes (1-10 cm).
-FRAGMENTS = [(0.00141372, 0.005), (0.03, 0.02), (0.5, 0.06), (20.0, 0.3)]
-DEAD_PAYLOAD = (300.0, 1.0)        # catalogue payloads no longer active (GCAT medians 50-900 kg)
-ROCKET_BODY = (1400.0, 2.0)        # GCAT median 1000-1600 kg
-# Today's active satellites, three quarters of them Starlinks: values ESA DISCOS gives for a
-# Starlink, as used by Lewis (2026)
-BACKGROUND_ACTIVE = {"mass_kg": 575.0, "radius_m": (36.964 / np.pi) ** 0.5, "life_yr": 5.0, "pmd": 0.99}
-SMALL_SHARE_1CM = 0.79             # share of 1-10 cm objects below 2.5 cm for N(>L) ~ L^-1.6
+H_EDGES = np.arange(300.0, 1100.0 + 1e-9, 50.0)
+# Fragment classes by mass [kg]. The first two are the untracked sizes (about 1-10 cm).
+FRAG_EDGES = [0.0, 0.005, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 1.0e9]
+TRACKED_FROM_KG = 0.05            # a fragment of 10 cm weighs about 25-90 g in the breakup model
+DEAD_PAYLOAD = (300.0, 1.0)       # catalogue payloads no longer active (GCAT medians 50-900 kg)
+ROCKET_BODY = (1400.0, 2.0)       # GCAT median 1000-1600 kg
+# Today's active satellites, three quarters of them Starlinks: mass and mean area that ESA DISCOS
+# gives for a Starlink, as used by Lewis (2026); 5-year life, 99% disposal as in Lewis (2026)
+BACKGROUND_ACTIVE = {"mass": 575.0, "radius": math.sqrt(36.964 / math.pi), "life": 5.0, "pmd": 0.99}
+AVOID = {"alpha": 0.01, "alpha_active": 0.01}   # Lewis (2026): manoeuvres leave 1% of the collision rate
+# Share of tracked-size fragments under 10 kg that is in the catalogue and can be avoided. Jing (2026)
+# brackets it at 0.50-0.95; GCAT holds 77% of the 10 cm population of ESA's MASTER reference at 300-1100 km.
+CATALOGUED = 0.8
+CATALOGUED_BELOW_KG = 10.0
+
+_cache = {}
 
 
-def background(h_edges):
-    """Today's population per shell from GCAT (10 cm and more) and ESA (1-10 cm)."""
-    tab = pd.read_csv(REF / "background_shells.csv", comment="#")
-    if not np.allclose(tab["h_lo_km"].values, h_edges[:-1]):
-        raise ValueError("background_shells.csv does not match the engine's shells; rebuild it")
-    esa = json.loads((REF / "esa_small_debris_profile_2026.json").read_text())["rows"]
-    small = np.zeros(len(h_edges) - 1)
-    for r in esa:
-        k = np.searchsorted(h_edges, r["h"], side="right") - 1
-        if 0 <= k < len(small):
-            small[k] += r["esaSmall"]
-    return tab, small
+def fragment_classes(am_model="mixture"):
+    """Mean mass, radius and share of each class among fresh fragments (1-10 cm and 10 cm+)."""
+    key = ("classes", am_model)
+    if key not in _cache:
+        t = FragmentTables(FRAG_EDGES, am_model=am_model)
+        mass, area, _ = t.class_means()
+        tracked = np.array(FRAG_EDGES[:-1]) >= TRACKED_FROM_KG
+        _, _, n_small = t.class_means(d_lo=0.01, d_hi=0.1)
+        _, _, n_large = t.class_means(d_lo=0.1, d_hi=1.0)
+        n_small, n_large = np.where(tracked, 0.0, n_small), np.where(tracked, n_large, 0.0)
+        _cache[key] = {"mass": mass, "radius": np.sqrt(area / math.pi), "tracked": tracked,
+                       "share_small": n_small / n_small.sum(), "share_large": n_large / n_large.sum()}
+    return _cache[key]
+
+
+def background():
+    """Today's population per shell: GCAT (catalogued objects) and ESA (1-10 cm)."""
+    if "bg" not in _cache:
+        tab = pd.read_csv(REF / "background_shells.csv", comment="#")
+        if not np.allclose(tab["h_lo_km"].values, H_EDGES[:-1]):
+            raise ValueError("background_shells.csv does not match the shells; rebuild it")
+        esa = json.loads((REF / "esa_small_debris_profile_2026.json").read_text())["rows"]
+        small, large = np.zeros(len(H_EDGES) - 1), np.zeros(len(H_EDGES) - 1)
+        for r in esa:
+            k = np.searchsorted(H_EDGES, r["h"], side="right") - 1
+            if 0 <= k < len(small):
+                small[k] += r["esaSmall"]
+                large[k] += r["esa10nm"]
+        _cache["bg"] = (tab, small, large)
+    return _cache["bg"]
+
+
+def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="mixture", avoid=None,
+          plate_rule="thin", catalogued=CATALOGUED):
+    """The model for one kind of compute satellite (`unit` from Design.unit; None = no fleet)."""
+    avoid = avoid or AVOID
+    fc = fragment_classes(am_model)
+    objs = []
+    if unit:
+        geom = dict(mass=unit["mass_kg"], radius=unit["radius_m"], body_radius=unit["body_radius_m"],
+                    plate_kg_m2=unit["plate_kg_m2"], plate_mass=unit["plate_mass_kg"])
+        objs.append(Obj("S", active=True, maneuverable=True, life=life_yr, pmd=pmd, derelict="D", drag=False,
+                        plate_lethal_share=unit["plate_lethal_share"], group="fleet", **avoid, **geom))
+        objs.append(Obj("D", group="fleet", **geom))
+    bg = BACKGROUND_ACTIVE
+    objs.append(Obj("A", bg["mass"], bg["radius"], active=True, maneuverable=True, life=bg["life"], pmd=bg["pmd"],
+                    derelict="AD", drag=False, group="other", **avoid))
+    objs.append(Obj("AD", bg["mass"], bg["radius"], group="other"))
+    objs.append(Obj("P", *DEAD_PAYLOAD, group="other"))
+    objs.append(Obj("B", *ROCKET_BODY, group="other"))
+    for c in range(len(FRAG_EDGES) - 1):
+        objs.append(Obj(f"F{c + 1}", float(fc["mass"][c]), float(fc["radius"][c]), frag_class=True,
+                        trackable=bool(fc["tracked"][c]), group="fragment",
+                        catalogued=catalogued if FRAG_EDGES[c + 1] <= CATALOGUED_BELOW_KG else 1.0))
+    return Model(objs, H_EDGES, frag_edges_kg=FRAG_EDGES, rules="components", v_rel_kms=v_rel_kms,
+                 am_model=am_model, plate_rule=plate_rule)
+
+
+def initial_state(m: Model, am_model="mixture"):
+    tab, small, large = background()
+    fc = fragment_classes(am_model)
+    # fragments of 10 cm and more: ESA's population less the intact objects, never below the catalogue
+    tracked = np.maximum(large - tab["n_payload"].values - tab["n_rocket"].values, tab["n_debris"].values)
+    x0 = m.zeros()
+    x0[m.sl("A")] = tab["n_active"].values
+    x0[m.sl("B")] = tab["n_rocket"].values
+    x0[m.sl("P")] = tab["n_payload"].values
+    for c in range(len(FRAG_EDGES) - 1):
+        x0[m.sl(f"F{c + 1}")] = fc["share_small"][c] * small + fc["share_large"][c] * tracked
+    return x0
 
 
 def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99, design: Design | None = None,
-             years=50, ramp_yr=5.0, alpha=0.01, alpha_active=0.001, envelope=None, engine_cache=None, quiet=True):
-    """Hold `total_gw` of compute in one shell with units of `unit_kw`; return the time series.
-
-    `envelope`: optional dict(mass_kg, mean_xs_m2, lethal_m2) to use filed numbers directly.
-    """
+             years=50, ramp_yr=5.0, v_rel_kms=10.0, am_model="mixture", avoid=None, plate_rule="thin",
+             catalogued=CATALOGUED, model_cache=None):
+    """Hold `total_gw` of compute in one shell with units of `unit_kw`; return yearly series."""
     design = design or Design()
-    u = design.unit(unit_kw)
-    if envelope:
-        u = dict(u, mass_kg=envelope["mass_kg"], mean_xs_m2=envelope["mean_xs_m2"],
-                 radius_m=(envelope["mean_xs_m2"] / np.pi) ** 0.5, lethal_m2=envelope["lethal_m2"],
-                 lethal_fraction=envelope["lethal_m2"] / envelope["mean_xs_m2"])
-    n_units = total_gw * 1e6 / unit_kw
-
-    bg = BACKGROUND_ACTIVE
-    classes = sorted(set(FRAGMENTS + [DEAD_PAYLOAD, (bg["mass_kg"], bg["radius_m"]), (u["mass_kg"], u["radius_m"])]))
-    masses = [m for m, _ in classes]
-    if len(set(masses)) != len(masses):
-        raise ValueError("two debris classes share a mass")
-    species = [
-        active_species("S", u["mass_kg"], u["radius_m"], life_yr, pmd, alpha, alpha_active),
-        active_species("A", bg["mass_kg"], bg["radius_m"], bg["life_yr"], bg["pmd"], alpha, alpha_active),
-        rocket_body_species(*ROCKET_BODY),
-        debris_species(masses, [r for _, r in classes]),
-    ]
-    key = (round(u["mass_kg"], 3), round(u["radius_m"], 4), round(u["lethal_fraction"], 5), life_yr, pmd, alpha, alpha_active)
-    if engine_cache is not None and key in engine_cache:
-        eng = engine_cache[key]
+    has_fleet = total_gw > 0
+    unit = design.unit(unit_kw) if has_fleet else None
+    key = (json.dumps(unit, sort_keys=True), life_yr, pmd, v_rel_kms, am_model, json.dumps(avoid, sort_keys=True),
+           plate_rule, catalogued)
+    if model_cache is not None and key in model_cache:
+        m = model_cache[key]
     else:
-        eng = Engine(species, lethal_fraction={"S": u["lethal_fraction"]}, quiet=quiet)
-        if engine_cache is not None:
-            engine_cache[key] = eng
-
-    def deb(mass):
-        return next(n for n in eng.names if n.startswith("N_") and abs(eng.mass[n] - mass) < 1e-9 * max(1.0, mass))
-
-    tab, small = background(eng.h_edges)
-    x0 = eng.zeros()
-    x0[eng.sl("A")] = tab["n_active"].values
-    x0[eng.sl("B")] = tab["n_rocket"].values
-    x0[eng.sl(deb(DEAD_PAYLOAD[0]))] = tab["n_payload"].values
-    x0[eng.sl(deb(0.5))] = tab["n_debris"].values
-    x0[eng.sl(deb(FRAGMENTS[0][0]))] = SMALL_SHARE_1CM * small
-    x0[eng.sl(deb(FRAGMENTS[1][0]))] = (1 - SMALL_SHARE_1CM) * small
-
-    k = int(np.searchsorted(eng.h_edges, shell_km, side="right") - 1)
-    fleet = np.zeros(eng.n_shells)
-    fleet[k] = n_units
+        m = build(unit, life_yr, pmd, v_rel_kms, am_model, avoid, plate_rule, catalogued)
+        if model_cache is not None:
+            model_cache[key] = m
+    x0 = initial_state(m, am_model)
+    tab = background()[0]
     a_now = tab["n_active"].values.astype(float)
-    res = eng.run(x0, years, fleets={
-        "S": lambda t: fleet * min(1.0, t / ramp_yr) if ramp_yr > 0 else fleet,
-        "A": lambda t: a_now,
-    })
+    fleets = {"A": lambda t: a_now}
+    n_units, k = 0.0, int(np.searchsorted(H_EDGES, shell_km, side="right") - 1)
+    if has_fleet:
+        n_units = total_gw * 1e6 / unit_kw
+        target = np.zeros(m.n_shells)
+        target[k] = n_units
+        fleets["S"] = lambda t: target * (min(1.0, t / ramp_yr) if ramp_yr > 0 else 1.0)
+    res = m.run(x0, years, fleets=fleets)
+    return summarise(m, res, unit, n_units, k, dict(unit_kw=unit_kw, total_gw=total_gw, shell_km=shell_km,
+                     life_yr=life_yr, pmd=pmd, years=years, ramp_yr=ramp_yr, v_rel_kms=v_rel_kms,
+                     am_model=am_model, avoid=avoid or AVOID, plate_rule=plate_rule, catalogued=catalogued,
+                     design=design.as_dict()))
 
-    lethal = [deb(FRAGMENTS[0][0]), deb(FRAGMENTS[1][0])]
-    trackable_frag = [deb(0.5), deb(20.0)]
-    der_s, der_a = eng.derelict_of["S"], eng.derelict_of["A"]
-    s = res.species("S").sum(axis=0)
-    launched = res.launched_per_year("S")
-    planned = fleet.sum() * np.minimum(1.0, res.t / ramp_yr) / life_yr if ramp_yr > 0 else np.full_like(res.t, fleet.sum() / life_yr)
-    return {
-        "inputs": {"unit_kw": unit_kw, "total_gw": total_gw, "shell_km": shell_km, "life_yr": life_yr, "pmd": pmd,
-                   "alpha": alpha, "alpha_active": alpha_active, "years": years, "ramp_yr": ramp_yr,
-                   "design": design.as_dict(), "envelope": envelope},
-        "unit": u, "n_units": n_units, "shell_index": k, "h_mid_km": eng.h_mid.tolist(),
-        "t": res.t.tolist(),
-        "fleet": s.tolist(),
-        "fleet_derelicts": res.species(der_s).sum(axis=0).tolist(),
-        "launched_per_year": launched.tolist(),
-        "lost_per_year": np.maximum(0.0, launched - planned).tolist(),
-        "lethal_small": res.total(lethal).tolist(),
-        "fragments_10cm": res.total(trackable_frag).tolist(),
-        "other_derelicts": (res.total([deb(DEAD_PAYLOAD[0]), der_a, "B"])).tolist(),
-        "fragments_10cm_by_shell_end": sum(res.species(n)[:, -1] for n in trackable_frag).tolist(),
-        "lethal_small_by_shell_end": sum(res.species(n)[:, -1] for n in lethal).tolist(),
-        "rewritten_pairs": eng.rewritten_pairs,
+
+def summarise(m: Model, res, unit, n_units, k, inputs):
+    names = m.names
+    track = [i for i in m.frag_idx if m.objs[i].trackable]
+    small = [i for i in m.frag_idx if not m.objs[i].trackable]
+    tcol = [m.frag_idx.index(i) for i in track]
+    scol = [m.frag_idx.index(i) for i in small]
+    rates = res.event_rates()                                       # [event, time]
+    fleet_ids = {m.idx[n] for n in ("S", "D") if n in m.idx}
+    is_fleet = np.array([(e.i in fleet_ids) or (e.j in fleet_ids) for e in m.events])
+    made_track = (rates * m.frag_counts[:, tcol].sum(axis=1)[:, None])
+    made_small = (rates * m.frag_counts[:, scol].sum(axis=1)[:, None])
+    out = {
+        "inputs": inputs, "unit": unit, "n_units": n_units, "shell_index": k, "runaway_year": res.runaway_year,
+        "h_mid_km": m.h_mid.tolist(), "t": res.t.tolist(),
+        "fragments_10cm": res.total([names[i] for i in track]).tolist(),
+        "fragments_1_10cm": res.total([names[i] for i in small]).tolist(),
+        "fragments_10cm_by_shell_end": sum(res.pop(names[i])[:, -1] for i in track).tolist(),
+        "fragments_1_10cm_by_shell_end": sum(res.pop(names[i])[:, -1] for i in small).tolist(),
+        "intact_derelicts": res.total([n for n in ("AD", "P", "B", "D") if n in m.idx]).tolist(),
+        "made_10cm_per_year_fleet": made_track[is_fleet].sum(axis=0).tolist(),
+        "made_10cm_per_year_other": made_track[~is_fleet].sum(axis=0).tolist(),
+        "made_1_10cm_per_year_fleet": made_small[is_fleet].sum(axis=0).tolist(),
+        "made_1_10cm_per_year_other": made_small[~is_fleet].sum(axis=0).tolist(),
     }
+    if unit:
+        s, d = m.idx["S"], m.idx["D"]
+        o = m.objs[s]
+        fleet = res.pop("S").sum(axis=0)
+        loss = {"small_debris": np.zeros(len(res.t)), "tracked_objects": np.zeros(len(res.t))}
+        breakups = np.zeros(len(res.t))
+        for e, ev in enumerate(m.events):
+            lost = -m.C_local[s, e]
+            if lost > 0:
+                other = ev.j if ev.i == s else ev.i
+                loss["tracked_objects" if m.objs[other].trackable else "small_debris"] += lost * rates[e]
+            if ev.kind == "body" and ev.catastrophic:
+                breakups += rates[e] * ((ev.i in (s, d)) + (ev.j in (s, d)))
+        failed = fleet * (1.0 - o.pmd) / o.life
+        launched = res.launched("S")
+        out.update({
+            "fleet": fleet.tolist(),
+            "fleet_dead_in_orbit": res.pop("D").sum(axis=0).tolist(),
+            "launched_per_year": launched.tolist(),
+            "retired_per_year": (fleet / o.life).tolist(),
+            "killed_per_year_small_debris": loss["small_debris"].tolist(),
+            "killed_per_year_tracked_objects": loss["tracked_objects"].tolist(),
+            "failed_disposal_per_year": failed.tolist(),
+            "fleet_body_breakups_per_year": breakups.tolist(),
+        })
+    return out

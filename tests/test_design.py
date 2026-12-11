@@ -19,9 +19,16 @@ def test_area_per_kw_does_not_depend_on_unit_size():
     assert abs(small["radiator_m2"] / 25.0 - large["radiator_m2"] / 1000.0) < 1e-9
 
 
-def test_flat_radiator_is_less_exposed_than_ram():
-    flat, ram = Design(attitude="flat").unit(175.0), Design(attitude="ram").unit(175.0)
-    assert flat["lethal_m2"] < Design().unit(175.0)["lethal_m2"] < ram["lethal_m2"]
+def test_radiator_attitude_orders_the_lethal_area():
+    edge, face = Design(radiator_attitude="edge_on").unit(175.0), Design(radiator_attitude="face_on").unit(175.0)
+    assert edge["lethal_m2"] < Design().unit(175.0)["lethal_m2"] < face["lethal_m2"]
+
+
+def test_body_and_plates_fill_the_cross_section():
+    u = Design().unit(175.0)
+    assert u["body_radius_m"] < u["radius_m"]
+    assert 0.0 < u["plate_lethal_share"] < 1.0
+    assert u["plate_mass_kg"] < u["mass_kg"]
 
 
 if __name__ == "__main__":

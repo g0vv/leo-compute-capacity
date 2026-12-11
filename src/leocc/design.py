@@ -2,31 +2,34 @@
 
 A communications satellite can be made small in every dimension. A compute satellite cannot:
 its solar array and radiator areas follow its power. This module turns one design choice,
-the average compute power of a unit, into the numbers a debris model needs (mass, mean
-cross-section, the share of that cross-section whose hit ends the satellite).
+the average compute power of a unit, into the numbers a debris model needs: mass, mean
+cross-section, the compact body inside it, and the plates around it.
 
-Every default is taken from a published figure for SpaceX's AI1 satellite; sources and
-dates are in data/reference/starmind_ai1.yaml. Values SpaceX has not published (the fixed
-bus mass, the body cross-section) are explicit parameters, not hidden constants.
+Defaults marked [SpaceX] are published figures for the AI1 satellite; sources and dates are
+in data/reference/starmind_ai1.yaml. Defaults marked [assumed] are not published by anyone;
+they are parameters to vary, not facts.
 """
 from dataclasses import dataclass, asdict
 import math
 
+# exposure of a flat plate to debris arriving in the horizontal plane, relative to a tumbling plate
+RADIATOR_EXPOSURE = {"tumbling": 1.0, "edge_on": 0.03, "face_on": 1.64}
+
 
 @dataclass
 class Design:
-    # --- reference point: SpaceX AI1 as on SpaceX's Starmind page (retrieved Oct-Dec 2026)
-    array_kw_per_compute_kw: float = 210.0 / 175.0   # 210 kW array for 175 kW average compute
-    array_w_per_m2: float = 250.0                    # SpaceX: 250 W/m2
-    radiator_m2_per_kw: float = 160.0 / 175.0        # 160 m2 liquid radiator for 175 kW average
-    kg_per_kw: float = 1000.0 / 75.0                 # SpaceX: "75 kW per ton" -> 13.3 kg/kW
-    # --- not published: explicit assumptions
-    bus_kg: float = 0.0            # fixed mass per unit that does not scale with power
-    body_m2: float = 21.0          # mean body cross-section of AI1 (FCC letter: < 21 m2)
-    body_ref_kw: float = 175.0     # the unit that body_m2 refers to
-    body_exponent: float = 2.0 / 3.0   # body area ~ power^(2/3) (compact body of constant density)
-    radiator_lethal: bool = True   # a 1-10 cm hit on the radiator ends the satellite
-    attitude: str = "tumbling"     # "tumbling" (as filed), "flat" (radiator horizontal), "ram"
+    array_kw_per_compute_kw: float = 210.0 / 175.0   # [SpaceX] 210 kW array for 175 kW average compute
+    array_w_per_m2: float = 250.0                    # [SpaceX]
+    radiator_m2_per_kw: float = 160.0 / 175.0        # [SpaceX] 160 m2 radiator for 175 kW average
+    kg_per_kw: float = 1000.0 / 75.0                 # [SpaceX] "75 kW per ton"
+    bus_kg: float = 0.0                # [assumed] mass per unit that does not scale with power
+    body_m2: float = 21.0              # [SpaceX, FCC letter] bus cross-section, an upper bound
+    body_ref_kw: float = 175.0         # the unit that body_m2 refers to
+    body_exponent: float = 2.0 / 3.0   # [assumed] body cross-section ~ power^exponent
+    array_kg_m2: float = 1.0           # [assumed] mass of array per m2 of array
+    radiator_kg_m2: float = 4.0        # [assumed] mass of radiator per m2 of radiator
+    radiator_lethal: bool = True       # [assumed] a hit of 1 cm or more on the radiator ends the satellite
+    radiator_attitude: str = "tumbling"   # [assumed] see RADIATOR_EXPOSURE
 
     def unit(self, compute_kw: float) -> dict:
         """Physical numbers of one satellite with the given average compute power."""
@@ -35,10 +38,12 @@ class Design:
         a_body = self.body_m2 * (compute_kw / self.body_ref_kw) ** self.body_exponent
         mass = self.bus_kg + self.kg_per_kw * compute_kw
         # mean cross-section of a thin plate over all directions = half its one-sided area
-        mean_xs = 0.5 * a_array + 0.5 * a_rad + a_body
-        # exposure of the radiator plate to the (horizontal) debris flux, relative to tumbling
-        rad_exposure = {"tumbling": 1.0, "flat": 0.03, "ram": 1.64}[self.attitude]
-        lethal = a_body + (0.5 * a_rad * rad_exposure if self.radiator_lethal else 0.0)
+        xs_array = 0.5 * a_array
+        xs_rad = 0.5 * a_rad * RADIATOR_EXPOSURE[self.radiator_attitude]
+        xs_plates = xs_array + xs_rad
+        mean_xs = xs_plates + a_body
+        plate_mass = min(self.array_kg_m2 * a_array + self.radiator_kg_m2 * a_rad, 0.9 * mass)
+        lethal = a_body + (xs_rad if self.radiator_lethal else 0.0)
         return {
             "compute_kw": compute_kw,
             "mass_kg": mass,
@@ -47,6 +52,11 @@ class Design:
             "body_m2": a_body,
             "mean_xs_m2": mean_xs,
             "radius_m": math.sqrt(mean_xs / math.pi),
+            "body_radius_m": math.sqrt(a_body / math.pi),
+            "plate_mass_kg": plate_mass,
+            # plate material met by an impactor, per m2 of its own cross-section
+            "plate_kg_m2": plate_mass / xs_plates,
+            "plate_lethal_share": (xs_rad / xs_plates) if self.radiator_lethal else 0.0,
             "lethal_m2": lethal,
             "lethal_fraction": lethal / mean_xs,
             "kg_per_kw": mass / compute_kw,
@@ -60,5 +70,5 @@ if __name__ == "__main__":
     d = Design()
     for kw in (25, 50, 100, 175, 250, 500, 1000):
         u = d.unit(kw)
-        print(f"{kw:5d} kW  {u['mass_kg']:8.0f} kg  xs {u['mean_xs_m2']:7.1f} m2  r {u['radius_m']:5.2f} m  "
-              f"lethal {u['lethal_m2']:6.1f} m2 ({100 * u['lethal_fraction']:.1f}%)")
+        print(f"{kw:5d} kW  {u['mass_kg']:8.0f} kg  cross-section {u['mean_xs_m2']:7.1f} m2  body {u['body_m2']:5.1f} m2  "
+              f"lethal {u['lethal_m2']:6.1f} m2 ({100 * u['lethal_fraction']:.1f}%)  plates {u['plate_mass_kg']:6.0f} kg")
