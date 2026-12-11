@@ -10,12 +10,12 @@ power does to its altitude shell, including the satellites it loses, the launche
 it whole and the debris it leaves.
 
 > **Status (11 December 2026): early.** The equations are verified against MOCAT-pySSEM to
-> machine precision, and the break-up rate of satellite bodies agrees with Jing (2026) to within
-> the spread of both. The ceilings of power per shell are a first run and rest on assumed
-> inputs. At the density of the one published fleet scenario (Jing 2026) this model runs away
-> within years where that study finds a mild rise; the difference is traced to the fleet's dead
-> satellites and is not reconciled (docs/method.md, section 5). Nothing here should be quoted
-> as a finding.
+> machine precision. The results have been checked against two published models (Jing 2026,
+> Lewis 2026) and against the Starlink losses of 2025-2026: given Jing's assumptions the model
+> reproduces his fleet case within a factor of two, its critical constellation sizes are 1.1 to
+> 2.4 times Lewis's, and the observed losses fit if only a hit on the bus ends a satellite
+> (docs/method.md, section 5). Three inputs that decide the result have never been measured
+> (section 8), so the numbers below are scenarios, not findings.
 
 ## Why the question is open
 
@@ -45,11 +45,13 @@ dates and unresolved conflicts, are in
 
 | Quantity | Value | Source |
 |---|---|---|
-| Compute power | 175 kW average, 250 kW peak (120 / 150 kW in June 2026) | SpaceX page, via secondary pages |
-| Solar array | 210 kW at 250 W/m² | SpaceX page, via secondary pages |
-| Radiator | 160 m² deployable liquid radiator (110 m² in June 2026) | SpaceX page, via secondary pages |
-| Mass | 75 kW per tonne | SpaceX page, via secondary pages |
+| Compute power | 175 kW average, 250 kW peak (120 / 150 kW in June 2026) | SpaceX's Starmind page, read through its script file and two secondary pages |
+| Solar array | 210 kW at 250 W/m² | SpaceX's Starmind page, read through its script file and two secondary pages |
+| Radiator | 160 m² deployable liquid radiator, "redundant pumping loops" (110 m² in June 2026) | SpaceX's Starmind page, read through its script file and two secondary pages |
+| Mass | 75 kW per tonne; 3,000 kg in SpaceX's own collision table | SpaceX's page; letter to the FCC, 29 May 2026 (read directly) |
 | Filed envelope | arrays < 1500 m², radiator < 200 m², bus < 21 m², < 4000 kg, mean tumbling area 1129 m² | SpaceX letter to the FCC, 16 Sep 2026 (read directly) |
+| Orbits | 1,000,000 satellites in six groups of shells at 550-585, 686-744 and 946-1,002 km; two planes per sun-synchronous shell | letter of 29 May 2026; FCC DA 26-1273 |
+| Licence | debris plan accepted below 600 km only; a final plan is required before any satellite flies above | FCC DA 26-1273, 25 Nov 2026 (read directly) |
 | Design life, radiator attitude, failure rate | not published | |
 
 ## Method in short
@@ -62,6 +64,8 @@ Full description, inputs and limits: [`docs/method.md`](docs/method.md).
 - **`src/leocc/core.py`** holds the equations in numpy. A 50-year scenario takes under a second
   and gives the same answer every time.
 - **`src/leocc/sbm.py`** integrates the breakup model instead of sampling it.
+- **`src/leocc/crossing.py`** says what happens to an object that flies through a thin plate:
+  momentum shared with the punched-out disc, break-up, the new orbits of the pieces.
 - **`src/leocc/design.py`** turns the compute power of a unit into mass, areas, body and plates,
   anchored on AI1.
 - **`src/leocc/scenario.py`** adds a fleet to today's orbit (GCAT catalogue of 10 December 2026;
@@ -69,7 +73,7 @@ Full description, inputs and limits: [`docs/method.md`](docs/method.md).
 
 pySSEM itself is the reference, not the engine: with `rules="pyssem"` the core reproduces
 pySSEM's derivatives to 3e-15, and the integrated fragment tables match pySSEM's random sampler
-(`tests/test_against_pyssem.py`). The rules used for results differ from pySSEM in five
+(`tests/test_against_pyssem.py`). The rules used for results differ from pySSEM in six
 documented ways, the main one being that a satellite is a compact body inside thin plates
 rather than one sphere.
 
@@ -78,10 +82,11 @@ rather than one sphere.
 ```
 data/reference/   inputs under version control, each with its source
 data/external/    downloaded catalogues (not committed; see its README)
-src/leocc/        design.py, sbm.py, core.py, scenario.py, pyssem_ref.py
+src/leocc/        design.py, sbm.py, crossing.py, core.py, scenario.py, pyssem_ref.py
 scripts/          01 background from GCAT, 02 first cases, 03 unit-size sweep, 04 quick-look page,
-                  05 comparison with Jing 2026, 06 plate rule against altitude
-tests/            scaling checks; comparison with pySSEM
+                  05 comparison with Jing 2026, 07 comparison with Lewis 2026,
+                  08 check against Starlink losses
+tests/            scaling checks; plate-crossing physics; comparison with pySSEM
 docs/             method, prior work
 results/          outputs of the sweeps (JSON)
 web/              pages generated from results/
@@ -95,8 +100,9 @@ py -3.13 -m venv .venv
 # download the two GCAT files listed in data/external/README.md, then:
 .venv/Scripts/python scripts/01_build_background.py
 .venv/Scripts/python scripts/02_first_case.py
-.venv/Scripts/python scripts/03_unit_size_sweep.py      # about half an hour on 8 workers
+.venv/Scripts/python scripts/03_unit_size_sweep.py --workers 10   # about half an hour
 .venv/Scripts/python scripts/04_quicklook.py            # writes web/quicklook.html
+.venv/Scripts/python scripts/05_benchmark_jing.py       # 07 and 08 likewise
 .venv/Scripts/python tests/test_against_pyssem.py       # needs pyssem
 ```
 
@@ -104,31 +110,61 @@ py -3.13 -m venv .venv
 `requirements.txt` pins both. Its bundled example does not run at present (the reference
 population it downloads is no longer served), which `scripts/00_smoke_pyssem.py` records.
 
-## First run
+## Results of the second run
 
 `results/unit_size_sweep.json`, shown by `web/quicklook.html`: 1 GW held for 50 years in the
-550-600 km shell, units from 10 kW to 1 MW, fifteen sets of assumptions.
+550-600 km shell, units from 10 kW to 1 MW, 27 sets of assumptions. The first run (ceilings of
+2-3 GW) is withdrawn; docs/method.md, section 5.1, lists what was wrong with it.
 
-- The yearly chance that debris ends a satellite grows with its size: 0.07% for 10 kW units,
-  0.5% for a unit of AI1's size, 2.4% for 1 MW units (a hit on the radiator counted as fatal).
-- Break-ups of fleet bodies go the other way: 40 per century with 10 kW units, about 1 with AI1's.
-- The power one shell holds before debris runs away peaks at 50 kW (3.1 GW) and is 2.7 GW at
-  AI1's size. A unit of AI1's size is within 15% of the best size in 12 of the 15 sets.
-- What a small impact on a panel leaves behind moves that ceiling from 0.7 to 6 GW; altitude
-  moves it more (0.2 GW at 700-750 km).
-- What tips a shell is the fleet's own dead satellites: disabled by small debris, unable to
-  dodge, and counted as breaking up when a body crosses a panel at 10 km/s.
+Baseline, 1 GW at 550-600 km:
 
-These are outputs of an unvalidated model, listed to show what it produces.
+| One satellite | 10 kW | 175 kW (AI1) | 1 MW |
+|---|---|---|---|
+| Satellites | 100,000 | 5,714 | 1,000 |
+| Chance per year that debris ends a satellite | 0.04% | 0.46% | 2.3% |
+| Fleet bodies broken up per century | 61 | 2.4 | 0.27 |
+| Launched per year, of which to replace debris losses | 2,671 t, 5 t | 2,725 t, 61 t | 2,962 t, 310 t |
+| Most power the shell holds before debris runs away | 11 GW | 24.5 GW | 47 GW |
+
+- **Size.** Small units lose less to debris; large units break up less often and let the shell
+  hold more. The launch mass is set by the five-year replacement, not by debris. The advantage
+  of large units rests on the body growing slower than the power: if it grows in step, the
+  ceiling is flat (21-28 GW at every size).
+- **What moves the ceiling at AI1's size** (24.5 GW): fragments per break-up 3.5 times higher,
+  6.5 GW; panels that do not slow debris, 8 GW; objects meeting at 13.6 km/s, 12 GW; half of
+  the fragments under 10 kg catalogued, 13 GW; nearly all, 45 GW. Service life and the
+  radiator's attitude hardly move it.
+- **The radiator's attitude moves the losses instead:** 0.11% of satellites per year if it lies
+  edge-on to the debris, 0.69% if it stands across the direction of flight. Both fit Musk's
+  "knife-edge to the Sun".
+- **Altitude:** 7.7 GW at 650-700 km, 4.6 GW at 700-750 km, 2.0 GW at 800-850 km, 1.6 GW at
+  950-1,000 km. Higher up a dead satellite stays for decades.
+
+What SpaceX has filed, at 175 kW per satellite, against the ceiling of the nearest shell
+(`scripts/09_plan_against_ceiling.py`). "Kind" and "unkind" set every unmeasured input to one
+end at once; they are bounds.
+
+| Band | Satellites filed | Power filed | Ceiling, baseline | Every unknown kind | Every unknown unkind |
+|---|---|---|---|---|---|
+| 550-585 km | 199,880 | 35 GW | 24.5 GW | 109 GW | 1.4 GW |
+| 686-744 km | 494,610 | 87 GW | 4.6 GW | 24.5 GW | 0.23 GW |
+| 946-1,002 km | 503,630 | 88 GW | 1.6 GW | 10 GW | 0.09 GW |
+
+In this model the lowest band fits or not depending on inputs nobody has measured. The two
+upper bands exceed the ceiling 3 and 8 times over with every unknown set in their favour. The
+FCC has accepted the debris plan for the lowest band only, and Lewis (2026) finds Starmind
+above his runaway threshold. These are scenario outputs of one model with a well-mixed shell,
+not a forecast.
 
 ## Roadmap
 
-1. Reconcile the dense-fleet case with Jing 2026 (how disabled satellites are treated there,
-   relative speed inside one fleet); then benchmark against Lewis 2026 critical sizes.
-2. Replace the three plate rules by one rule supported by impact tests, or show that none exists.
-3. Directional debris flux and orbit planes for the licensed Starmind shells.
-4. Document: the question, the method, the results with their uncertainty.
-5. Interactive page that replays the computed scenarios by configuration.
+1. Catalogue completeness by fragment size, and new fragments apart from old ones.
+2. Orbit planes and the direction of the debris flux for the filed shells.
+3. The plate relations sampled over their ranges, with the spread reported; a stability
+   criterion beside the 50-year rule.
+4. Today's satellites as body and array.
+5. Document: the question, the method, the results with their uncertainty.
+6. Interactive page that replays the computed scenarios by configuration.
 
 ## Data and licences
 

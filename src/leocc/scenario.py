@@ -17,13 +17,24 @@ REF = ROOT / "data" / "reference"
 
 H_EDGES = np.arange(300.0, 1100.0 + 1e-9, 50.0)
 # Fragment classes by mass [kg]. The first two are the untracked sizes (about 1-10 cm).
-FRAG_EDGES = [0.0, 0.005, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 1.0e9]
+# The lightest piece followed weighs 1.47 g, the mass of a 1 cm object in ESA's MASTER model, which
+# is where the starting count of 1-10 cm objects comes from. A 1 cm fragment of the NASA breakup
+# model weighs 0.11 g; counting those as well would set new debris against a start that leaves them out.
+LETHAL_KG = 0.00147
+FRAG_EDGES = [LETHAL_KG, 0.005, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 1.0e9]
 TRACKED_FROM_KG = 0.05            # a fragment of 10 cm weighs about 25-90 g in the breakup model
 DEAD_PAYLOAD = (300.0, 1.0)       # catalogue payloads no longer active (GCAT medians 50-900 kg)
 ROCKET_BODY = (1400.0, 2.0)       # GCAT median 1000-1600 kg
-# Today's active satellites, three quarters of them Starlinks: mass and mean area that ESA DISCOS
-# gives for a Starlink, as used by Lewis (2026); 5-year life, 99% disposal as in Lewis (2026)
-BACKGROUND_ACTIVE = {"mass": 575.0, "radius": math.sqrt(36.964 / math.pi), "life": 5.0, "pmd": 0.99}
+# Today's active satellites, three quarters of them Starlinks: the mass ESA DISCOS gives for a Starlink,
+# as used by Lewis (2026); 5-year life, 99% disposal as in Lewis (2026). They are compact objects in the
+# model, so their size is the part where a hit counts: the bus. With the whole mean cross-section
+# (36.964 m2, mostly solar array) the model predicts 23 Starlinks lost to debris in the 17,750
+# satellite-years of 2025-2026; none was (scripts/08_check_starlink_losses.py). The bus is 9.5% of the
+# flat area of a Starlink V2 mini (11.07 of 116.03 m2).
+ACTIVE_MEAN_AREA_M2 = 36.964
+ACTIVE_BUS_SHARE = 11.07 / (11.07 + 104.96)
+BACKGROUND_ACTIVE = {"mass": 575.0, "radius": math.sqrt(ACTIVE_BUS_SHARE * ACTIVE_MEAN_AREA_M2 / math.pi),
+                     "life": 5.0, "pmd": 0.99}
 AVOID = {"alpha": 0.01, "alpha_active": 0.01}   # Lewis (2026): manoeuvres leave 1% of the collision rate
 # Share of tracked-size fragments under 10 kg that is in the catalogue and can be avoided. Jing (2026)
 # brackets it at 0.50-0.95; GCAT holds 77% of the 10 cm population of ESA's MASTER reference at 300-1100 km.
@@ -33,7 +44,7 @@ CATALOGUED_BELOW_KG = 10.0
 _cache = {}
 
 
-def fragment_classes(am_model="mixture"):
+def fragment_classes(am_model="nasa"):
     """Mean mass, radius and share of each class among fresh fragments (1-10 cm and 10 cm+)."""
     key = ("classes", am_model)
     if key not in _cache:
@@ -65,8 +76,9 @@ def background():
     return _cache["bg"]
 
 
-def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="mixture", avoid=None,
-          plate_rule="thin", catalogued=CATALOGUED):
+def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="nasa", avoid=None,
+          plate_rule="momentum", catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None,
+          yield_factor=1.0, catalogued_below_kg=CATALOGUED_BELOW_KG):
     """The model for one kind of compute satellite (`unit` from Design.unit; None = no fleet)."""
     avoid = avoid or AVOID
     fc = fragment_classes(am_model)
@@ -75,7 +87,9 @@ def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="mi
         geom = dict(mass=unit["mass_kg"], radius=unit["radius_m"], body_radius=unit["body_radius_m"],
                     plate_kg_m2=unit["plate_kg_m2"], plate_mass=unit["plate_mass_kg"])
         objs.append(Obj("S", active=True, maneuverable=True, life=life_yr, pmd=pmd, derelict="D", drag=False,
-                        plate_lethal_share=unit["plate_lethal_share"], group="fleet", **avoid, **geom))
+                        plate_lethal_share=unit["plate_lethal_share"],
+                        plate_dead_share=unit.get("plate_dead_share", 1.0),
+                        body_dead_share=unit.get("body_dead_share", 1.0), group="fleet", **avoid, **geom))
         objs.append(Obj("D", group="fleet", **geom))
     bg = BACKGROUND_ACTIVE
     objs.append(Obj("A", bg["mass"], bg["radius"], active=True, maneuverable=True, life=bg["life"], pmd=bg["pmd"],
@@ -86,12 +100,13 @@ def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="mi
     for c in range(len(FRAG_EDGES) - 1):
         objs.append(Obj(f"F{c + 1}", float(fc["mass"][c]), float(fc["radius"][c]), frag_class=True,
                         trackable=bool(fc["tracked"][c]), group="fragment",
-                        catalogued=catalogued if FRAG_EDGES[c + 1] <= CATALOGUED_BELOW_KG else 1.0))
+                        catalogued=catalogued if FRAG_EDGES[c + 1] <= catalogued_below_kg else 1.0))
     return Model(objs, H_EDGES, frag_edges_kg=FRAG_EDGES, rules="components", v_rel_kms=v_rel_kms,
-                 am_model=am_model, plate_rule=plate_rule)
+                 am_model=am_model, plate_rule=plate_rule, strip=strip, momentum=momentum,
+                 v_fleet_kms=v_fleet_kms, yield_factor=yield_factor)
 
 
-def initial_state(m: Model, am_model="mixture"):
+def initial_state(m: Model, am_model="nasa"):
     tab, small, large = background()
     fc = fragment_classes(am_model)
     # fragments of 10 cm and more: ESA's population less the intact objects, never below the catalogue
@@ -106,18 +121,24 @@ def initial_state(m: Model, am_model="mixture"):
 
 
 def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99, design: Design | None = None,
-             years=50, ramp_yr=5.0, v_rel_kms=10.0, am_model="mixture", avoid=None, plate_rule="thin",
-             catalogued=CATALOGUED, model_cache=None):
-    """Hold `total_gw` of compute in one shell with units of `unit_kw`; return yearly series."""
+             years=50, ramp_yr=5.0, v_rel_kms=10.0, am_model="nasa", avoid=None, plate_rule="momentum",
+             catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0,
+             sources="steady", model_cache=None, catalogued_below_kg=CATALOGUED_BELOW_KG):
+    """Hold `total_gw` of compute in one shell with units of `unit_kw`; return yearly series.
+
+    sources="steady": today's populations are held in balance by constant sources, as in Jing
+    (2026), so that a result is what the fleet changes, not a forecast of the environment.
+    sources="none": nothing but the modelled collisions feeds the populations."""
     design = design or Design()
     has_fleet = total_gw > 0
     unit = design.unit(unit_kw) if has_fleet else None
     key = (json.dumps(unit, sort_keys=True), life_yr, pmd, v_rel_kms, am_model, json.dumps(avoid, sort_keys=True),
-           plate_rule, catalogued)
+           plate_rule, catalogued, strip, momentum, v_fleet_kms, yield_factor, catalogued_below_kg)
     if model_cache is not None and key in model_cache:
         m = model_cache[key]
     else:
-        m = build(unit, life_yr, pmd, v_rel_kms, am_model, avoid, plate_rule, catalogued)
+        m = build(unit, life_yr, pmd, v_rel_kms, am_model, avoid, plate_rule, catalogued, strip, momentum,
+                  v_fleet_kms, yield_factor, catalogued_below_kg)
         if model_cache is not None:
             model_cache[key] = m
     x0 = initial_state(m, am_model)
@@ -130,11 +151,13 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
         target = np.zeros(m.n_shells)
         target[k] = n_units
         fleets["S"] = lambda t: target * (min(1.0, t / ramp_yr) if ramp_yr > 0 else 1.0)
-    res = m.run(x0, years, fleets=fleets)
+    source = m.steady_source(x0, held=("A",)) if sources == "steady" else None
+    res = m.run(x0, years, fleets=fleets, source=source)
     return summarise(m, res, unit, n_units, k, dict(unit_kw=unit_kw, total_gw=total_gw, shell_km=shell_km,
                      life_yr=life_yr, pmd=pmd, years=years, ramp_yr=ramp_yr, v_rel_kms=v_rel_kms,
                      am_model=am_model, avoid=avoid or AVOID, plate_rule=plate_rule, catalogued=catalogued,
-                     design=design.as_dict()))
+                     strip=strip, momentum=momentum, v_fleet_kms=v_fleet_kms, yield_factor=yield_factor,
+                     sources=sources, catalogued_below_kg=catalogued_below_kg, design=design.as_dict()))
 
 
 def summarise(m: Model, res, unit, n_units, k, inputs):
@@ -143,11 +166,13 @@ def summarise(m: Model, res, unit, n_units, k, inputs):
     small = [i for i in m.frag_idx if not m.objs[i].trackable]
     tcol = [m.frag_idx.index(i) for i in track]
     scol = [m.frag_idx.index(i) for i in small]
-    rates = res.event_rates()                                       # [event, time]
+    by_shell = res.event_rates_by_shell()                           # [event, shell, time]
+    rates = by_shell.sum(axis=1)                                    # [event, time]
     fleet_ids = {m.idx[n] for n in ("S", "D") if n in m.idx}
     is_fleet = np.array([(e.i in fleet_ids) or (e.j in fleet_ids) for e in m.events])
-    made_track = (rates * m.frag_counts[:, tcol].sum(axis=1)[:, None])
-    made_small = (rates * m.frag_counts[:, scol].sum(axis=1)[:, None])
+    # fragments that stay in orbit (those a crossing sends into re-entry are not counted as made)
+    made_track = np.einsum("est,es->et", by_shell, m.frag_kept[:, :, tcol].sum(axis=2))
+    made_small = np.einsum("est,es->et", by_shell, m.frag_kept[:, :, scol].sum(axis=2))
     out = {
         "inputs": inputs, "unit": unit, "n_units": n_units, "shell_index": k, "runaway_year": res.runaway_year,
         "h_mid_km": m.h_mid.tolist(), "t": res.t.tolist(),

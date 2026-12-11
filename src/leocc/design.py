@@ -29,7 +29,13 @@ class Design:
     array_kg_m2: float = 1.0           # [assumed] mass of array per m2 of array
     radiator_kg_m2: float = 4.0        # [assumed] mass of radiator per m2 of radiator
     radiator_lethal: bool = True       # [assumed] a hit of 1 cm or more on the radiator ends the satellite
+    radiator_hit_uncontrolled: float = 0.0   # [assumed] share of those hits that also end control of the
+                                             # satellite; the rest is taken down like any retired unit
     radiator_attitude: str = "tumbling"   # [assumed] see RADIATOR_EXPOSURE
+    body_hit_uncontrolled: float = 1.0    # [assumed] share of hits on the bus by untracked debris that leave the
+                                          # satellite uncontrolled. SpaceX states a design criterion of 1e-4 per
+                                          # satellite life for losing the ability to dispose (letter of 2026-05-29),
+                                          # which would make this share a few per cent; 1.0 is the cautious end.
 
     def unit(self, compute_kw: float) -> dict:
         """Physical numbers of one satellite with the given average compute power."""
@@ -57,6 +63,8 @@ class Design:
             # plate material met by an impactor, per m2 of its own cross-section
             "plate_kg_m2": plate_mass / xs_plates,
             "plate_lethal_share": (xs_rad / xs_plates) if self.radiator_lethal else 0.0,
+            "plate_dead_share": self.radiator_hit_uncontrolled,
+            "body_dead_share": self.body_hit_uncontrolled,
             "lethal_m2": lethal,
             "lethal_fraction": lethal / mean_xs,
             "kg_per_kw": mass / compute_kw,

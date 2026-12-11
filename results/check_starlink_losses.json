@@ -1,0 +1,23 @@
+{
+ "satellite_years": 17750.0,
+ "sudden_losses_seen": 5,
+ "attributed_to_debris": 0,
+ "mean_flux_per_m2_year_at_todays_satellites": 3.465567380180417e-05,
+ "rows": [
+  {
+   "lethal": "whole cross-section",
+   "lethal_m2": 37.3482463183044,
+   "per_10000_per_year": 12.943286414765907,
+   "expected_in_the_observed_years": 22.974333386209487,
+   "chance_of_seeing_none": 1.0528676573570345e-10
+  },
+  {
+   "lethal": "bus only, as the model takes today's satellites",
+   "lethal_m2": 3.645972973979125,
+   "per_10000_per_year": 1.263536500764144,
+   "expected_in_the_observed_years": 2.242777288856356,
+   "chance_of_seeing_none": 0.10616324855651299
+  }
+ ],
+ "largest_lethal_area_m2_allowed_at_95pct": 4.87695277470679
+}

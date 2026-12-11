@@ -15,6 +15,9 @@ compute:
 power_kw:
   - {average: 120, peak: 150, date: "2026-06-09", source: "SpaceX video; via Tom's Hardware headline, Notebookcheck, Aviation Week"}
   - {average: 175, peak: 250, date: "2026-10-30 to 2026-12-06", source: "SpaceX Starmind page; via Wikipedia (retrieved 2026-10-30) and satnetfacts.com (checked 2026-12-06)"}
+  # 2026-12-11: a research agent read the text of spacex.com/spacexsi/starmind from the site's own script file:
+  # "COMPUTE PAYLOAD: Up to 250 kW peak / 175 kW average", "Solar Array 210 kW", "Solar Power Density 250 W / m2".
+  # The 120/150 kW pair is the June 2026 reveal and is superseded. Not re-read by hand.
 solar_array:
   power_kw: 210            # SpaceX page, via Wikipedia and satnetfacts.com
   w_per_m2: 250            # SpaceX page, via satnetfacts.com
@@ -24,7 +27,21 @@ radiator:
     - {value: 110, date: "2026-06-09", source: "SpaceX video; via Aviation Week and press"}
     - {value: 160, date: "2026-10-30", source: "SpaceX Starmind page; via Wikipedia and satnetfacts.com"}
   type: "deployable liquid radiator"
-  orientation: null        # no readable source states it; one press summary quotes 'knife-edge to the Sun' (unverified)
+  # SpaceX page, as read by the research agent on 2026-12-11: "Deployable liquid radiator 160 m2", "Active fluid
+  # cooling", "Redundant pumping loops", "Integrated micrometeoroid shielding".
+  orientation_to_the_sun: "knife-edge (edge-on)"
+  heat_rejection_w_per_m2: 1400      # double-sided; per m2 of panel
+  orientation_source: >
+    Musk in SpaceX's technical update recorded at Bastrop on 2026-06-08, as summarised by Dealroom
+    (2026-06-09, read 2026-12-11: "a double-sided radiator (oriented knife-edge to the Sun, ~1,400 W/m2)")
+    and by Aviation Week (2026-07-10, search excerpt). The video itself
+    (youtube.com/watch?v=yG5Quo6xA74) was not transcribed here. Check of the figure, our arithmetic:
+    110 m2 x 1.4 kW/m2 = 154 kW against 150 kW peak in June; 160 m2 x 1.4 = 224 kW against a 210 kW array now.
+  orientation_to_the_flight_direction: null
+  # Not stated anywhere. In a dawn-dusk orbit the Sun stands roughly along the orbit normal, so a plate
+  # edge-on to the Sun can still lie flat to the horizon (edge-on to the debris as well) or stand upright
+  # across the direction of flight (fully exposed). The model runs both ("edge_on", "face_on").
+  after_a_puncture: null             # no statement found (also asked of Grok, 2026-12-11: "not found")
 mass:
   kw_per_tonne: 75         # SpaceX page ("vehicle efficiency"), via satnetfacts.com
   kg_derived: [2333, 3333] # 175 kW and 250 kW divided by 75 kW/t; our arithmetic
@@ -42,17 +59,38 @@ fcc_envelope:              # primary source, read directly
   bus_and_radiator_mean_tumbling_area_m2: 78.1
   area_to_mass_m2_per_kg: 0.28225
 
+fcc_collision_table:       # primary source, read directly on 2026-12-11
+  source: "SpaceX letter to the FCC, 2026-05-29, p. 6 (ICFS attachment 52755717cf894b1068ecb8a42f851ce9)"
+  mass_kg: 3000
+  total_area_m2: 800
+  bus_and_radiator_area_m2: 100
+  area_to_mass_m2_per_kg: 0.1333
+  passive_decay_years: {"550 km": 1.2, "568 km": 1.6, "565 km SSO": 1.5, "585 km SSO": 1.9}
+  small_debris_criterion: "probability that small debris leaves a satellite unable to complete its planned disposal: below 1e-4 over the design life (p. 4; SpaceX's own analysis with ESA DRAMA)"
+  disposal_reserve: "at least 50 m/s of delta-V; about 60 avoidance manoeuvres (p. 5)"
+  note: "SpaceX assesses collisions with the bus cross-section only and calls impacts on the arrays 'lower-consequence' (p. 6)."
+
 orbit:
-  licensed_shells_km_deg:  # FCC DA 26-1273, 2026-11-25
-    - [550, 568, "26-32"]
-    - [565, 585, 97.7]
-    - [686, 718, 30]
-    - [707, 744, 97.2]
-    - [946, 978, 30]
-    - [967, 1002, 99.4]
+  # SpaceX letter to the FCC, 2026-05-29, Table on p. 3, read directly; authorised in FCC DA 26-1273 (2026-11-25).
+  # columns: altitude range km, inclination deg, shells, planes per shell, satellites per plane, satellites
+  groups:
+    - [550, 568, "26-32", 10, 30, 333, 99900]
+    - [565, 585, 97.7, 10, 2, 4999, 99980]
+    - [686, 718, 30, 25, 30, 333, 249750]
+    - [707, 744, 97.2, 22, 2, 5565, 244860]
+    - [946, 978, 30, 25, 30, 333, 249750]
+    - [967, 1002, 99.4, 22, 2, 5770, 253880]
+  total_cap: 1000000
+  sun_synchronous_planes: "2 per shell; 'multiple dawn-dusk or dusk-dawn LTAN orbits' (letter of 2026-09-16)"
+  satellites_per_50_km_band:   # our arithmetic from the table
+    "550-600 km": 199880
+    "686-744 km": 494610
+    "946-1002 km": 503630
   first_satellites: "sun-synchronous (SpaceX page); altitude not stated"
-design_life_years: null    # not published
-satellites_per_launch: null
+design_life_years: null    # not published (the May letter says "over the design life" without a number).
+                           # Scientific American, 2026-12-02, citing analysts: "around five years" (via Grok, not re-read)
+spacex_response_to_debris_studies: "none found to Lewis 2026 or Jing 2026 (search of 2026-12-11)"
+satellites_per_launch: null    # no SpaceX figure found
 schedule:
   first_launch: "Q3 2027 (Musk, 2026-11-26, via Spaceflight Now through satnetfacts.com); none launched by 2026-12-11"
   fcc_milestones: "first satellite by 2033-11-25; 10% by 2035; 50% by 2038; all by 2040"

@@ -1,7 +1,8 @@
 """Development aid: which group of events drives the growth of debris in a dense fleet.
 
-The fleet of Jing (2026) has about 4 GW per 50 km shell (17,600 satellites of 227 kW). Each line
-switches off the fragments made by one group of events (the satellites are still lost) and reruns.
+Usage: python scripts/dev_which_mechanism.py <shell km> <GW> <years>
+The fleet of Jing (2026) has 10 GW per 50 km shell (44,000 satellites of 227 kW). Each line
+switches off everything made by one group of events (the satellites are still lost) and reruns.
 """
 import sys
 from pathlib import Path
@@ -46,7 +47,7 @@ def groups(m):
     return g
 
 
-def run(off=None, rule="thin"):
+def run(off=None, rule="momentum"):
     cache = {}
     run_case(unit_kw=kw, total_gw=0.001, shell_km=shell_km, years=1, plate_rule=rule, model_cache=cache)   # fills the cache
     m = next(iter(cache.values()))

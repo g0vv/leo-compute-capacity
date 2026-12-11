@@ -1,0 +1,31 @@
+# Starlink satellites lost in orbit, 2025-2026: what has been seen. Collected on 2026-12-10.
+# Used by scripts/08_check_starlink_losses.py as a check of the model against events.
+
+satellite_years: 17750          # active Starlinks, 2025 and 2026 to date, from McDowell's log
+sudden_losses_outside_planned_deorbit:
+  count: 5
+  satellites: [35956, 34343, 36253, 32445, 11678]
+  per_10000_per_year: 2.8       # 95% Poisson range 0.9-6.6
+losses_in_the_operating_shell: {count: 1, satellites: [34343]}
+losses_that_released_debris: {count: 2, satellites: [35956, 34343]}
+attributed_to_debris:
+  count: 0
+  note: >
+    SpaceX reports each of the five as a "suspected hardware failure". LeoLabs judged 34343 to have
+    "an internal energetic source rather than a collision", and 35956 likewise.
+
+limits_of_the_observation:
+  - >
+    A hit that damages a satellite without ending it can hide among early de-orbits (415 begun
+    between December 2025 and May 2026). SpaceX gives no reason per satellite; its report of
+    2025-12-30 says it de-orbits "ahead of potential failures, based on long-term hardware
+    reliability trends". The observation therefore limits sudden losses only.
+  - Losses were 20-40 per 10,000 per year in 2022-2023 and fell tenfold by 2024-2026 while the debris did not; that points to hardware.
+
+sources:
+  - "SpaceX half-yearly reports to the FCC, July 2021 to July 2026, ICFS attachments (api-prod.fcc.gov/icfs-attachment/exp/api/v1/<id>): bff0244acfb947505791bf252f851ce6 (July 2026), 6814a7971bca3e10379cec2de54bcb01, 8d3d3163874407909f0cc8460cbb3583, e3951b5c87aaea10f05b63d40cbb3504, 00c9c09f97de2a1046e139b0f053af35. The reports of 2023-12-29 and 2024-07-01 could not be fetched."
+  - "J. McDowell, planet4589.org/space/con/star/stats.html and log.dat (CC-BY)"
+  - "35956: theregister.com/2025/12/23/starlink_satellite_fails_debris/"
+  - "34343: theregister.com/2026/03/31/starlink_sprays_debris_into_orbit/"
+  - "J. Shell, spacedomain.substack.com/p/starlinks-first-space-debris-event"
+starlink_v2_mini_flat_areas_m2: {bus: 11.07, solar_arrays: 104.96}   # SpaceX filings, as collected on 2026-12-10

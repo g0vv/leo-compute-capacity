@@ -21,19 +21,36 @@ SIZES_KW = [10, 25, 50, 100, 175, 250, 500, 1000]
 BASE = Design()
 FAMILIES = {   # name: (design, extra arguments of run_case)
     "base":                 (BASE, {}),
+    # what a crossing strips from a satellite or rocket body: not measured by anyone
+    "strip_none":           (BASE, {"strip": 0.0}),
+    "strip_10pct":          (BASE, {"strip": 0.1}),
+    "strip_all":            (BASE, {"strip": 1.0}),
+    "strip_10pct_alone":    (BASE, {"strip": 0.1, "momentum": "stripped"}),
+    "no_slowing":           (BASE, {"plate_rule": "thin"}),
+    "bus_hit_keeps_control": (replace(BASE, body_hit_uncontrolled=0.0), {}),
+    # the radiator
+    "radiator_survives":    (replace(BASE, radiator_lethal=False), {}),
+    "radiator_uncontrolled": (replace(BASE, radiator_hit_uncontrolled=1.0), {}),
+    "radiator_edge_on":     (replace(BASE, radiator_attitude="edge_on"), {}),
+    "radiator_face_on":     (replace(BASE, radiator_attitude="face_on"), {}),
+    # the satellite
     "bus_100kg":            (replace(BASE, bus_kg=100.0), {}),
     "bus_300kg":            (replace(BASE, bus_kg=300.0), {}),
-    "radiator_survives":    (replace(BASE, radiator_lethal=False), {}),
-    "radiator_edge_on":     (replace(BASE, radiator_attitude="edge_on"), {}),
     "body_grows_with_power": (replace(BASE, body_exponent=1.0), {}),
     "life_3yr":             (BASE, {"life_yr": 3.0}),
     "life_8yr":             (BASE, {"life_yr": 8.0}),
-    "plates_shatter":       (BASE, {"plate_rule": "shatter"}),
-    "plates_clean_holes":   (BASE, {"plate_rule": "none"}),
-    "plates_stop_impactor": (BASE, {"plate_rule": "thick"}),
+    # tracking, speeds, fragment yield, the environment
     "catalogue_50":         (BASE, {"catalogued": 0.5}),
     "catalogue_95":         (BASE, {"catalogued": 0.95}),
+    "heavy_catalogued":     (BASE, {"catalogued_below_kg": 1.0}),
+    "speed_13_6":           (BASE, {"v_rel_kms": 13.6}),
+    "fleet_one_plane":      (BASE, {"v_fleet_kms": 0.7}),
+    "yield_3_5":            (BASE, {"yield_factor": 3.5}),
+    "sources_none":         (BASE, {"sources": "none"}),
+    # altitude
+    "shell_675km":          (BASE, {"shell_km": 675.0}),
     "shell_725km":          (BASE, {"shell_km": 725.0}),
+    "shell_825km":          (BASE, {"shell_km": 825.0}),
     "shell_975km":          (BASE, {"shell_km": 975.0}),
 }
 
@@ -63,7 +80,7 @@ def run_family(args):
     name, gw = args
     design, extra = FAMILIES[name]
     t0 = time.time()
-    ref = run_case(total_gw=0.0, **{k: v for k, v in extra.items() if k in ("plate_rule", "catalogued")})
+    ref = run_case(total_gw=0.0, **{k: v for k, v in extra.items() if k not in ("shell_km", "life_yr")})
     rows = []
     for kw in SIZES_KW:
         cache = {}

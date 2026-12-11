@@ -11,22 +11,77 @@ data = json.loads((ROOT / "results" / "unit_size_sweep.json").read_text())
 
 LABELS = {
     "base": "Baseline assumptions",
+    "strip_none": "A satellite or rocket body flies through a panel and loses nothing (baseline: 6% of its mass)",
+    "strip_10pct": "... and loses 59% of its mass to fragments",
+    "strip_all": "... and breaks up completely",
+    "strip_10pct_alone": "... loses 59%, and only the lost part is slowed",
+    "no_slowing": "Panels do not slow what flies through them (the first run's rule)",
+    "bus_hit_keeps_control": "A satellite hit on its body can still be steered down",
+    "radiator_survives": "Radiator survives hits by small debris",
+    "radiator_uncontrolled": "A hit on the radiator leaves the satellite out of control",
+    "radiator_edge_on": "Radiator edge-on to the Sun and lying flat (edge-on to the debris too)",
+    "radiator_face_on": "Radiator edge-on to the Sun and standing across the direction of flight",
     "bus_100kg": "Each satellite also carries 100 kg of fixed equipment",
     "bus_300kg": "Each satellite also carries 300 kg of fixed equipment",
-    "radiator_survives": "Radiator survives hits by small debris",
-    "radiator_edge_on": "Radiator flown edge-on to the debris",
     "body_grows_with_power": "Body grows in step with power (no economy of size)",
     "life_3yr": "Satellites replaced every 3 years",
     "life_8yr": "Satellites replaced every 8 years",
-    "plates_shatter": "Panels break small debris into dust",
-    "plates_clean_holes": "Small debris passes through panels and makes nothing new",
-    "plates_stop_impactor": "Panels stop debris like a solid wall (upper bound)",
-    "catalogue_50": "Only half of the 10 cm debris is tracked and can be avoided",
-    "catalogue_95": "Nearly all of the 10 cm debris is tracked and can be avoided",
+    "catalogue_50": "Only half of the fragments under 10 kg are tracked and can be avoided",
+    "catalogue_95": "Nearly all fragments under 10 kg are tracked and can be avoided",
+    "heavy_catalogued": "Every fragment over 1 kg is tracked and can be avoided",
+    "speed_13_6": "Objects meet at 13.6 km/s instead of 10",
+    "fleet_one_plane": "The fleet shares one orbit plane (its satellites meet at 0.7 km/s)",
+    "yield_3_5": "Break-ups make 3.5 times as many fragments",
+    "sources_none": "Nothing replaces today's debris as it decays",
+    "shell_675km": "Same fleet higher up, at 650-700 km",
     "shell_725km": "Same fleet higher up, at 700-750 km",
+    "shell_825km": "Same fleet higher up, at 800-850 km",
     "shell_975km": "Same fleet higher up, at 950-1,000 km",
 }
-payload = {"gw": data["gw"], "sizes": data["sizes_kw"],
+def load(name):
+    path = ROOT / "results" / name
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def checks():
+    """Rows of the table of checks: what, published or seen, this model."""
+    rows = []
+    jing = load("benchmark_jing.json")
+    if jing:
+        mine = [r for r in jing["rows"] if r["case"].startswith("as Jing") and r["case"].endswith("95%")]
+        rows.append(["Jing (2026): satellite bodies broken up in 15 years in a fleet of 88,000, at 550 / 650 / 850 / 1,000 km",
+                     " / ".join(f"{r['jing_breakups']:g}" for r in mine),
+                     " / ".join(f"{r['breakups_per_88000']:.1f}" for r in mine) + " (with his assumptions)"])
+    lewis = load("benchmark_lewis.json")
+    if lewis:
+        own = [r for r in lewis["rows"] if r["bin_km"] == 50.0 and r["v_kms"] == 10.0]
+        his = [r for r in lewis["rows"] if r["bin_km"] == 10.0 and r["v_kms"] == 7.5]
+        rows.append(["Lewis (2026): number of satellites at which a constellation alone at 700 km starts a runaway, "
+                     "Starlink-like / Kuiper-like",
+                     " / ".join(f"{r['lewis']:,}" for r in own),
+                     " / ".join(f"{r['critical_number']:,.0f}" for r in own) + "; with his settings "
+                     + " / ".join(f"{r['critical_number']:,.0f}" for r in his)])
+    star = load("check_starlink_losses.json")
+    if star:
+        bus = star["rows"][1]
+        rows.append([f"Starlinks lost to debris in 2025-2026 ({star['satellite_years']:,.0f} satellite-years)",
+                     f"{star['attributed_to_debris']} seen",
+                     f"{bus['expected_in_the_observed_years']:.1f} expected (chance of seeing none: "
+                     f"{100 * bus['chance_of_seeing_none']:.0f}%)"])
+    return rows
+
+
+def plan():
+    """Rows of the table of filed power against ceilings."""
+    d = load("plan_against_ceiling.json")
+    if not d:
+        return []
+    num = lambda v: f"{v:,.0f}" if v >= 10 else (f"{v:.1f}" if v >= 1 else f"{v:.2f}")
+    return [[r["band"], f"{r['satellites']:,}", num(r["planned_gw"])] +
+            [num(r["ceiling_gw"][k]["gw"]) for k in ("baseline", "favourable", "adverse")] for r in d["rows"]]
+
+
+payload = {"gw": data["gw"], "sizes": data["sizes_kw"], "checks": checks(), "plan": plan(),
            "families": [{"key": k, "label": LABELS.get(k, k), "rows": v["rows"]} for k, v in data["families"].items()]}
 
 PAGE = r"""<!DOCTYPE html>
@@ -70,6 +125,8 @@ th { font-weight:500; color:var(--text-secondary); text-align:right; padding:4px
 th.row { text-align:left; font-weight:400; color:var(--text-primary); min-width:220px; }
 td { text-align:right; padding:6px 6px; border-radius:3px; }
 td.best { font-weight:700; }
+th.l, td.l { text-align:left; vertical-align:top; } #checks th.row { width:46%; vertical-align:top; }
+#plan th.row { width:18%; min-width:110px; }
 .scroll { overflow-x:auto; }
 .key { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); margin:8px 0 2px; flex-wrap:wrap; }
 .key i { width:22px; height:12px; border-radius:2px; display:inline-block; }
@@ -80,9 +137,9 @@ details { margin-top:10px; } summary { cursor:pointer; color:var(--text-secondar
 <div class="viz-root"><div class="wrap">
 <h1>The same computing power, built from satellites of different size</h1>
 <p id="lede"></p>
-<p class="caveat">First run of the model, 11 December 2026. The inputs marked as assumed in the repository are not SpaceX
-figures. The ceilings (third chart and the table) disagree with the one published fleet study; see the note under the
-table. Read the shapes, not the decimals.</p>
+<p class="caveat">Second run of the model, 11 December 2026, after it was corrected and checked against two published
+models and the Starlink losses of 2025-2026 (last table). The inputs marked as assumed in the repository are not SpaceX
+figures, and three of them have never been measured by anyone. Read the shapes, not the decimals.</p>
 <div class="panels" id="panels"></div>
 <h2>Most power one 50 km shell can hold before debris runs away, in gigawatts</h2>
 <p>Each row changes one assumption. The more a cell stands out from the page, the closer that satellite size is to the
@@ -93,12 +150,19 @@ assumption.</p>
   <i style="background:var(--seq-4)"></i>85-95%<i style="background:var(--seq-5)"></i>95-100%</div>
 <div class="card scroll"><table id="heat"></table></div>
 <p class="caveat">"Runs away" means the number of fragments passes 30 times today's within 50 years, with every lost
-satellite replaced. What tips a shell in this model is the fleet's own dead satellites: one disabled by small debris can
-no longer dodge, keeps its large panels, and is counted as breaking up whenever a satellite body crosses a panel at
-10 km/s. Higher up a dead satellite stays for years instead of months, so the ceiling falls steeply with height.</p>
-<p class="caveat">This is the least certain part. Jing (2026) studies 88,000 satellites between 600 and 850 km, about
-4 GW per shell, and finds 1.4 to 1.9 times today's dangerous debris after 15 years. At that density this model runs away
-within 4 to 7 years. The two are not reconciled, so these ceilings may be far too low.</p>
+satellite replaced and today's debris held steady. Near the ceiling at 550-600 km about half of the lasting debris comes
+from satellite bodies broken up by fragments of 2 to 10 kg that are not in the catalogue, which is why fewer, larger
+satellites hold more. Higher up the fleet's own dead satellites add to it: they stay for decades instead of a year or two.
+The steps between neighbouring sizes (175 and 250 kW) come from sorting fragments into twelve classes by mass.</p>
+<h2>What SpaceX has filed, against these ceilings</h2>
+<p>Satellites per altitude band from SpaceX's letter to the FCC of 29 May 2026, counted at 175 kW each. The last two
+columns set every unmeasured input to its kind end, then to its unkind end, all at once. They are bounds, not forecasts.
+The FCC has accepted the debris plan for the lowest band only.</p>
+<div class="card scroll"><table id="plan"></table></div>
+<h2>How the model was checked</h2>
+<p>Two published models and one set of events. The two models were built independently of this one, so agreement
+within a factor of two or so checks the machinery. It does not check the inputs nobody has measured.</p>
+<div class="card scroll"><table id="checks"></table></div>
 <details><summary>Table of the three charts</summary><div class="card scroll"><table id="tv"></table></div></details>
 </div></div>
 <script>
@@ -170,6 +234,11 @@ for (const f of DATA.families) {
     return `<td class="${r.ceiling_gw === best ? "best" : ""}" style="background:var(--seq-${k});color:var(--ink-${k})">${txt}</td>`; }).join("") + "</tr>";
 }
 heat.innerHTML = h;
+document.getElementById("checks").innerHTML = "<tr><th class='row'>check</th><th class='l'>published or seen</th><th class='l'>this model</th></tr>" +
+  DATA.checks.map(c => `<tr><th class='row'>${c[0]}</th><td class='l'>${c[1]}</td><td class='l'>${c[2]}</td></tr>`).join("");
+document.getElementById("plan").innerHTML = "<tr><th class='row'>altitude band</th><th>satellites filed</th><th>power filed, GW</th>" +
+  "<th>ceiling, baseline, GW</th><th>ceiling, every unknown kind</th><th>ceiling, every unknown unkind</th></tr>" +
+  DATA.plan.map(r => `<tr><th class='row'>${r[0]}</th>` + r.slice(1).map(v => `<td>${v}</td>`).join("") + "</tr>").join("");
 const tv = document.getElementById("tv");
 tv.innerHTML = "<tr><th class='row'>one satellite, kW</th><th>satellites</th>" + PANELS.map(P => `<th>${P.title}, ${P.sub}</th>`).join("") + "</tr>" +
   base.rows.map(r => `<tr><th class='row'>${r.unit_kw}</th><td>${Math.round(r.units).toLocaleString("en")}</td>` +

@@ -1,8 +1,8 @@
 # Method
 
-Status: 11 December 2026. The equations are verified against MOCAT-pySSEM. One quantity,
-the break-up rate of satellite bodies, has been compared with a published model (section 5).
-The ceilings of power per shell have not been validated against anything.
+Status: 11 December 2026. The equations are verified against MOCAT-pySSEM (section 4). The
+results have been compared with two published models and with the Starlink losses of 2025-2026
+(section 5). Three inputs that decide the result have never been measured (section 8).
 
 ## 1. The question
 
@@ -17,29 +17,44 @@ what must be launched to keep it whole and what debris it leaves.
 
 Populations `N[s, k]` of species `s` in altitude shell `k` (16 shells of 50 km, 300-1100 km):
 
-    dN/dt = launches + drag in from above - drag out below - retirement
-            - objects lost in collisions + fragments made by collisions
+    dN/dt = sources + launches + drag in from above - drag out below - retirement
+            - objects lost in collisions + what collisions make
+
+**Species.** The fleet and its dead satellites; today's active satellites (held at today's
+numbers) and their dead; dead payloads; rocket bodies; fragments in twelve classes by mass.
 
 **Collisions.** Two species meet in a shell at the kinetic rate
-`cross-section x relative speed x N1 x N2 / shell volume`. The relative speed is 10 km/s.
-A satellite that can manoeuvre avoids 99% of collisions with catalogued objects
-(Lewis 2026: manoeuvres leave 1% of the rate). Of the fragments of tracked size under 10 kg,
-80% are taken as catalogued (Jing 2026 brackets this at 50-95%).
+`cross-section x relative speed x N1 x N2 / shell volume`. The relative speed is 10 km/s;
+satellites of the fleet can be given a speed of their own (`v_fleet_kms`), lower if they share
+one orbit plane. A satellite that can manoeuvre avoids 99% of collisions with catalogued
+objects (Lewis 2026: manoeuvres leave 1% of the rate). Of the fragments of tracked size under
+10 kg, 80% are taken as catalogued (Jing 2026 brackets this at 50-95%).
 
 **Break-up.** NASA Standard Breakup Model (Johnson et al. 2001): the number of fragments
 larger than `d` is `0.1 M^0.75 d^-1.71`; a collision is catastrophic when the lighter object
-brings 40 J per gram of the heavier one. Fragments down to 1 cm are counted, in twelve mass
-classes, and are spread over neighbouring shells by their separation speed.
-`src/leocc/sbm.py` integrates these formulas instead of sampling them.
+brings 40 J per gram of the heavier one; otherwise it craters, `M = m v^2` (v in km/s).
+`src/leocc/sbm.py` integrates these formulas instead of sampling them. Area-to-mass ratios
+follow the model's own law for each size: the small-fragment branch below 8 cm, the two-mode
+law above 11 cm, a bridge between. A fragment of 1 cm then weighs 0.11 g.
+
+**The smallest piece followed weighs 1.47 g**, an aluminium sphere of 1 cm. That is the
+1 cm object of ESA's MASTER model, from which the starting count of 1-10 cm objects comes
+(Jing 2026 uses the same threshold). Lighter pieces are made but not followed: counting them
+would set new debris against a start that leaves them out.
 
 **Drag.** `da/dt = -rho * (Cd A/m) * sqrt(mu a)`, static exponential atmosphere
 (Vallado, Table 8-4), `Cd = 2.2`. Active satellites hold their altitude.
 
 **Retirement.** Active satellites leave after their service life; 99% are removed from orbit,
-1% stay as derelicts (Lewis 2026 uses the same two figures).
+1% stay dead in orbit (Lewis 2026 uses the same two figures).
 
 **Launches.** Each fleet is launched to stay at its target size, so replacement of losses
-is an output. Today's active satellites are held at today's numbers.
+is an output.
+
+**Sources.** Constant sources hold today's populations in balance (`sources="steady"`, as in
+Jing 2026). Without them today's debris decays in the model, because nothing but the modelled
+collisions feeds it: no explosions, no launches. A result is therefore what the fleet changes,
+not a forecast of the orbit. With no fleet the fragment count ends 50 years at 1.004 times today's.
 
 **Start.** Intact objects per shell from GCAT (10 December 2026): 14,567 active satellites,
 1,196 dead payloads, 842 rocket bodies. Fragments from the MASTER reference population in
@@ -48,32 +63,49 @@ ESA's Space Environment Report 2026: about 11,000 of 10 cm or more (the GCAT cat
 
 ## 3. What a collision does (`rules="components"`)
 
-A compute satellite is a compact body inside thin plates. Its mean cross-section is split
-into the body and a ring of plates around it.
+A compute satellite is a compact body inside thin plates (array, radiator). Its mean
+cross-section is split into the body and a ring of plates around it.
 
 | What is hit | By what | Outcome |
 |---|---|---|
 | Body | object heavy enough for 40 J/g | both break up; fragments from both masses |
-| Body | lighter object | impactor destroyed, crater fragments (`M = m v^2`); an active satellite becomes a derelict |
-| Plate | any object | the impactor and the plate material in its path break up; the satellite stays |
-| Plate (radiator) | untracked object | the satellite also dies, if `radiator_lethal` |
-| Plate | tracked object, avoidance failed | the satellite also dies |
+| Body | lighter fragment | fragment destroyed, crater fragments; the satellite ends, and stays in orbit uncontrolled in a share `body_hit_uncontrolled` of cases (1.0 in the baseline) |
+| Plate | debris fragment | the fragment punches a disc out of the plate and is slowed with it; see below. If the plate is radiator (`plate_lethal_share` of plate hits), the satellite ends, under control unless `radiator_hit_uncontrolled` |
+| Plate | body of an intact object (satellite, rocket body) | the object loses a share `strip` of its mass to fragments and moves on, slowed; the satellite that owns the plate ends, uncontrolled |
 
-How large the pieces are after a plate hit is the least known part of the model. Four rules
-span it (`plate_rule`):
+**A fragment through a plate** (`plate_rule="momentum"`, `src/leocc/crossing.py`). The
+relations are those of Jing (2026, Methods and Supplementary Notes 3-4) at the middle of the
+ranges sampled there:
 
-| Rule | Largest piece after the hit | Effect of a fleet's plates on small debris |
-|---|---|---|
-| `"shatter"` | 30% of the impactor (the upper end of the range Jing 2026 samples) | removes it |
-| `"none"` | the impactor itself, unchanged; a clean hole | none |
-| `"thin"` (used for the charts) | as large as the impactor, breakup-model size distribution | multiplies it |
-| `"thick"` | the plate stops the impactor like a solid body | multiplies it most; an upper bound |
+- The fragment punches out a disc of its own size (hole factor 1: Hoerz et al. 1995 and
+  Tanaka and Tochizawa 2003 measure hole = projectile on thin sheets).
+- Fragment and disc share momentum. With `chi` = disc mass / fragment mass and
+  `beta = chi / (1 + chi)`, the common centre of mass moves at
+  `sqrt(v_circular^2 - beta (1 - beta) v_rel^2)`. For the plates of a 175 kW unit (2.96 kg/m2
+  in the path) a fragment of 1-10 cm loses 1.4-1.9 km/s at 10 km/s.
+- The fragment breaks up if the plate mass in its path exceeds `1.5 (1.436 / v)^3` of its own
+  (Piekutowski, NASA CR-4707). The largest remnant and the smaller pieces follow the same
+  tests; the disc becomes flakes.
+- Pieces spread at 100-1,500 m/s around the slowed centre of mass. Each is placed on its new
+  orbit; a perigee below 180 km counts as re-entry.
 
-No impact test known to us covers centimetre objects against arrays or radiators of this
-kind. The ceiling of power per shell follows from this choice more than from anything else.
+The outcome: nearly every fragment of 1-10 cm that crosses a plate re-enters. The plates of a
+fleet remove small debris. This is Jing's finding and the model reproduces his figures
+(`tests/test_crossing.py`).
 
-Objects without plates (rocket bodies, dead payloads, fragments, and today's active
-satellites) are compact: only the first two rows apply.
+**An intact object through a plate.** The plate in its path is about 1-3% of its mass, so it
+loses 170-370 m/s and stays in orbit lower down, or re-enters from the lowest shells. How much
+of it the crossing strips off has not been measured by anyone. `strip` is that share for a
+sheet of 0.5 kg/m2, scaled with the sheet's mass (1% in the baseline, which is 5.9% for the
+plates above; Jing scans 0 to 100%). `momentum` says whether the whole object is slowed or
+only what was stripped.
+
+Older rules are kept for comparison (`plate_rule` = `"thin"`, `"shatter"`, `"none"`,
+`"thick"`): none of them slows the impactor.
+
+Objects without plates (rocket bodies, dead payloads, fragments, today's active satellites)
+are compact: only the body rows apply. Today's active satellites are given the cross-section
+of a Starlink's bus, not of its arrays (section 5.3).
 
 ## 4. Verification against pySSEM
 
@@ -81,52 +113,86 @@ satellites) are compact: only the first two rows apply.
 
 | Check | Result |
 |---|---|
-| Derivatives of every population, random states, 6 species x 8 shells | largest difference 3e-15 of the largest derivative |
+| Derivatives of every population, random states, 6 species x 8 shells | largest difference 3e-15 of the largest derivative (5 trials) |
 | Fragments per mass class, integrated against pySSEM's sampler (40 runs) | 7453.7 against 7453.9; 813.6 against 814.3; 46.7 against 45.9 |
 | Share of fragments by shell offset | equal to three decimals |
 
-With the integrated tables pySSEM builds this case in 9 s. With its own sampler, a first case
-of 10 species and 16 shells counted down to 1 cm needed two and a half minutes for the first
-5 of its 55 pairs of species, and was stopped there.
+With the integrated tables pySSEM builds this case in 10-30 s. With its own sampler, a first
+case of 10 species and 16 shells counted down to 1 cm needed two and a half minutes for the
+first 5 of its 55 pairs of species, and was stopped there.
 
-## 5. Comparison with Jing (2026)
+## 5. Checks against published work and against events
 
-`scripts/05_benchmark_jing.py`: satellites of 227 kW with bodies of 5-20 m2, at a power low
-enough not to change their shell, 50-95% of small tracked debris catalogued.
+### 5.1 Jing (2026): a fleet of 88,000 compute satellites
 
-| | Body break-ups per satellite per year |
-|---|---|
-| Jing 2026, fleet of 88,000 between 600 and 850 km (11-26 in 15 years) | 0.8e-5 to 2.0e-5 |
-| This model, mean of the shells at 625, 725 and 825 km | 0.5e-5 to 2.3e-5 |
-| This model, single shells | 0.07e-5 (625 km, 5 m2, 95%) to 4.8e-5 (825 km, 20 m2, 50%) |
+Jing puts 20 GW (88,000 satellites of 227 kW) in a shell 100 km thick and finds 10.5 to 26.2
+break-ups of satellite bodies in 15 years and 1.4 to 1.9 times today's dangerous untracked
+debris. `scripts/05_benchmark_jing.py` runs the same density (10 GW in one 50 km shell).
 
-The two models are independent (directional MASTER-8 fluxes there, a well-mixed shell here)
-and agree on this rate to within their own spread. This is one quantity, in the regime where
-the fleet does not feed on its own debris; it says nothing about the ceilings.
+| | 550 km | 650 km | 850 km | 1,000 km |
+|---|---|---|---|---|
+| Jing: body break-ups in 15 years | 10.5 | 12.5 | 26.2 | 11.6 |
+| This model with Jing's assumptions, 95% of fragments under 10 kg catalogued | 7.3 | 8.3 | 15.4 | 12.6 |
+| same, 80% | 12.9 | 18.8 | 93.0 | 53.5 |
+| same, 50% | 39.2 | 124.9 | runaway, year 12 | runaway, year 14 |
+| This model's baseline (dead satellites allowed, 80%) | 13.9 | 23.6 | runaway, year 12 | runaway, year 12 |
+| Untracked debris in the shell after 15 years, Jing's assumptions at 95% | x1.22 | x1.28 | x1.02 | x1.19 |
 
-### Where the two part: a dense fleet
+With Jing's assumptions and a nearly complete catalogue the two models agree within a factor
+of two at every altitude. They are independent in their fluxes (directional MASTER-8 there, a
+well-mixed shell here) and share the crossing physics.
 
-Jing's fleet is 20 GW in 88,000 satellites between 600 and 850 km, about 4 GW per 50 km
-shell, and ends 15 years with 1.4 to 1.9 times today's lethal debris. Put at that density in a
-single shell, this model runs away within 4 to 7 years at 625, 725 and 825 km, under every
-plate rule except a clean hole at 625 km (17 times today's fragments of 1 cm and more after
-15 years). The two results are not reconciled.
+Jing's fleet stays tame because of two assumptions, neither of which he varies:
 
-`scripts/dev_which_mechanism.py` switches off the fragments made by one group of events at a
-time. Near the ceiling one group carries the growth: collisions of the fleet's own dead
-satellites. With their fragments off, 0.4 GW at 725 km ends 15 years at 1.3 times today's
-fragments instead of 6.4, and 3.2 GW at 575 km no longer runs away in 50 years. A satellite
-disabled by small debris cannot dodge anything, keeps the full cross-section of its plates,
-and is counted as breaking up completely whenever its body, or another body, passes through a
-plate at 10 km/s. Three inputs set how much this matters and none is measured: the share of
-hits that disable a satellite, the relative speed between satellites of one fleet (10 km/s
-here; much lower if the fleet shares one orbit plane), and whether a body that crosses a thin
-plate breaks up at all. How Jing treats disabled satellites has not been checked yet.
+1. **No satellite of the fleet ever dies in place.** He names this as a limit: "a structure
+   that fails without disposal would itself become a target that cannot avoid anything". Here
+   a hit on the bus leaves a dead satellite of three tonnes that cannot dodge. Below 600 km it
+   falls within a few years and changes little. At 850 km and above it stays for centuries;
+   after 12 years the fleet has 10,000 of them and runs away.
+2. **Every fragment the fleet makes is catalogued at once.** Here new fragments are catalogued
+   in the same share as old ones. A break-up of a three-tonne satellite makes about 150 pieces
+   of 2 kg or more, heavy enough to break up another (2.4 kg at 10 km/s). If one in five of
+   them cannot be avoided, the chain feeds itself at 850 km: 93 break-ups in 15 years instead
+   of 15, and still rising.
 
-`scripts/06_plate_rule_by_altitude.py` separates altitude from the plate rule for a unit of
-175 kW: the ceiling is 2.7 GW at 575 km, 0.22 GW at 725 km and 0.06 GW at 825 km under the
-"thin" rule, and 6.0, 0.58 and 0.18 GW with clean holes. Altitude moves it far more than the
-plate rule, because a dead satellite stays for years there instead of months.
+The earlier version of this model disagreed with Jing far more (runaway in 4 to 7 years at
+600-850 km). Five causes were found and removed: no momentum exchange at plates; a body through
+a plate counted as a complete break-up; fragments counted from 0.1 g against a start counted
+from 1.47 g, with the wrong area-to-mass law below 8 cm; no sources to hold today's population;
+and a comparison made at 4 GW per shell when Jing's density is 10 GW.
+
+### 5.2 Lewis (2026): critical size of a constellation
+
+Lewis gives the number of satellites at which a constellation alone in orbit starts a runaway
+(Kessler and Anz-Meador's criterion): at 700 km, 16,824 for a satellite like a Starlink and
+40,272 for one like a Kuiper. `scripts/07_benchmark_lewis.py` finds the size at which the
+fragment population of this model starts to grow (largest eigenvalue of the linearised
+equations turns positive).
+
+| Settings | Starlink-like | Kuiper-like |
+|---|---|---|
+| Lewis 2026 | 16,824 | 40,272 |
+| This model, Lewis's settings (10 km bins, 7.5 km/s) | 40,625 (2.4 times) | 92,097 (2.3 times) |
+| This model, its own settings (50 km shells, 10 km/s) | 19,805 (1.2 times) | 44,871 (1.1 times) |
+
+Same order, and this model is the less pessimistic of the two. The models share nothing but
+the breakup model: Lewis counts 112 lethal fragments per break-up and uses CIRA-72.
+
+### 5.3 Starlink losses, 2025-2026
+
+In 17,750 satellite-years SpaceX lost five Starlinks suddenly and attributed none to debris
+(`data/reference/starlink_losses_2025_2026.yaml`). `scripts/08_check_starlink_losses.py`:
+
+| If a hit by 1 cm or more ends a Starlink when it lands on | Losses expected | Chance of seeing none |
+|---|---|---|
+| any part of it (37 m2) | 23.0 | 0.0% |
+| the bus (3.6 m2) | 2.2 | 11% |
+
+Zero seen allows at most 4.9 m2 of lethal area per Starlink (95%). A hit on an array does not
+end a satellite; the model treats arrays that way, and today's satellites are given the bus
+cross-section. The observation cannot yet say whether every hit on a bus ends the satellite:
+2.2 expected against none seen is not a contradiction. Damage that leads to an early planned
+de-orbit is not visible in public data.
 
 ## 6. Differences from pySSEM in the rules used for results
 
@@ -137,41 +203,70 @@ plate rule, because a dead satellite stays for years there instead of months.
    centred on that shell. pySSEM takes the rate of the destination shell and bins shifted
    half a shell upward.
 4. One relative speed for rate and energy. pySSEM uses the orbital speed for the rate.
-5. The two area-to-mass modes of the breakup model are two populations (`am_model="mixture"`),
-   as in the NASA model. pySSEM adds the two random variables with weights (`"blend"`).
+5. Area-to-mass ratios follow the NASA law for each size (`am_model="nasa"`). pySSEM uses the
+   large-fragment law at all sizes and adds its two modes as random variables with weights
+   (`"blend"`); at 1 cm that makes a fragment about eight times heavier than in the NASA model.
+6. Fragments lighter than 1.47 g are not followed; constant sources hold today's populations.
 
-Two things we kept as pySSEM has them: every collision uses the spacecraft area-to-mass
+One thing is kept as pySSEM has it: every collision uses the spacecraft area-to-mass
 parameters (in pySSEM the rocket-body flag never reaches the function, because two
-arguments are passed in swapped order), and fragments below 8 cm use the large-fragment
-law extrapolated (the NASA model has a separate branch).
+arguments are passed in swapped order).
 
 ## 7. Inputs and their standing
 
 | Input | Value | Standing |
 |---|---|---|
-| Array power, array W/m2, radiator area, kW per tonne | see `data/reference/starmind_ai1.yaml` | published by SpaceX, read through secondary pages |
-| Body cross-section of AI1 | 21 m2 | SpaceX letter to the FCC (an upper bound) |
+| Power, array power, array W/m2, radiator area, kW per tonne of AI1 | 175 kW average, 210 kW, 250 W/m2, 160 m2, 75 | SpaceX's Starmind page; `data/reference/starmind_ai1.yaml` |
+| Mass and areas of AI1 in SpaceX's own collision table | 3,000 kg, 800 m2, bus and radiator 100 m2 | SpaceX letter to the FCC, 29 May 2026, read directly |
+| Body cross-section of AI1 | 21 m2 | SpaceX letter to the FCC, 16 September 2026 (an upper bound) |
 | Body cross-section against power | power^(2/3) | assumed |
 | Fixed mass per unit | 0 kg | assumed |
 | Array and radiator mass per m2 | 1 and 4 kg | assumed |
-| A hit on the radiator ends the satellite | yes | assumed |
-| Radiator attitude | tumbling average | assumed |
-| Service life, disposal success, avoidance | 5 years, 99%, 1% | Lewis 2026 |
+| A hit on the radiator ends the satellite, under control | yes | assumed; SpaceX lists "redundant pumping loops" without detail |
+| A hit on the bus leaves the satellite uncontrolled | always | assumed. Williamsen et al. 2023: 100 mg "would generally cause" failure "(including loss of control)" for most satellites. SpaceX states a design criterion of 1e-4 per satellite life for losing the ability to de-orbit |
+| Radiator attitude | tumbling average | Musk, June 2026: double-sided, "knife-edge to the Sun", about 1,400 W/m2 (through two press summaries). How it faces the direction of flight is not stated |
+| Service life, disposal success, avoidance | 5 years, 99%, 1% | Lewis 2026; SpaceX states ">99%" and no design life |
 | Catalogued share of tracked-size fragments under 10 kg | 80% | Jing 2026 gives 50-95%; GCAT / MASTER here is 77% |
-| What a plate hit leaves | four rules | assumed; see section 3 |
-| Relative speed | 10 km/s | common value; no orbit-plane geometry |
+| Share of an intact object stripped at a plate | 1% per 0.5 kg/m2 | not measured; Jing scans 0-100% |
+| Hole, break-up and flake relations at a plate | middle of Jing's ranges | measured at millimetre scale, extrapolated |
+| Relative speed | 10 km/s | common value; Jing's median for dawn-dusk targets is 13.6 |
+| Fragments per break-up | NASA model | DebriSat collected about 3.5 times the model's count at 2 mm (not like for like) |
+| Lethal mass | 1.47 g | 1 cm aluminium sphere; Williamsen 2023 puts mission-ending at about 0.1 g |
 
-## 8. Known limits
+## 8. What is not known
+
+Ordered by how far each moves the result.
+
+1. **Does a compute satellite hit on the bus stay controllable?** Decides everything above
+   800 km. The two statements found point opposite ways: simulations of a 180 kg satellite
+   say a piece of 0.1 g generally ends it, control included (Williamsen et al. 2023); SpaceX
+   states a design criterion of 1e-4 per satellite life, which pieces of 1 cm alone would
+   exceed about 45-fold in five years at 550-600 km if every hit on the bus counted. No test
+   or design data for a satellite of this kind is public.
+2. **Which share of 1-10 kg fragments is catalogued, and how fast after a break-up?** The
+   public catalogue holds at least 51-92% of MASTER's 10 cm population, depending on altitude
+   (Jing, Supplementary Note 1); no source read gives it by size.
+3. **What a thin plate strips from a satellite or rocket body that flies through it.** Never
+   tested. Jing's whole result turns on it; here it matters less because the fleet avoids
+   catalogued intact objects.
+4. **The radiator of AI1:** whether a 1 cm hole ends the satellite, and how it is flown
+   against the debris. SpaceX publishes area, "liquid", "redundant pumping loops"; Musk has
+   said it is edge-on to the Sun. In a dawn-dusk orbit that still allows a plate lying flat
+   (edge-on to the debris too) or standing across the direction of flight (fully exposed), a
+   range of about fifty in exposed area. The sweep runs both.
+5. **Orbit planes of the fleet.** SpaceX's table has two planes per sun-synchronous shell; two
+   opposed dawn-dusk planes meet head-on at 15 km/s, one plane hardly at all.
+6. **Fragment yield** of a modern satellite (DebriSat) and of a thin plate (Yi 2024, not public).
+
+## 9. Known limits
 
 - One well-mixed shell of 50 km: no orbit planes, no direction of the debris flux. SpaceX's
-  licensed shells are 18-36 km thick.
+  shells are 18-37 km thick. Jing finds that full mixing overstates what plates remove.
 - Static atmosphere: no solar cycle.
 - The fleet is always replaced, however fast it is lost.
-- Today's active satellites are compact spheres of a Starlink's mean cross-section, which
-  overstates their losses to small debris.
-- No explosions, no new debris from launches, no other planned constellations.
+- Old and new fragments of one class are one population, so the catalogued share cannot differ
+  between them.
+- The plate relations are used at one value each, not sampled over their ranges.
+- No explosions, no other planned constellations: the constant sources stand for all of it.
 - "Runaway" means the fragment population passes 30 times today's within 50 years. Slower
   growth below that line is reported separately, not as a ceiling.
-- The ceilings are set by the fleet's dead satellites (section 5) and are many times lower
-  than the one published fleet scenario implies. Until that is reconciled they are an output
-  of this model's rules, not an estimate of what a shell holds.

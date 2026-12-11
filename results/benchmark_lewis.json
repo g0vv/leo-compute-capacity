@@ -1,0 +1,93 @@
+{
+ "altitude_km": 700,
+ "rows": [
+  {
+   "bin_km": 10.0,
+   "v_kms": 7.5,
+   "satellite": "Starlink-like",
+   "mass_kg": 575.0,
+   "area_m2": 36.964,
+   "critical_number": 40624.844248196314,
+   "bracketed": true,
+   "dead_in_orbit": 710.8700632864176,
+   "lewis": 16824
+  },
+  {
+   "bin_km": 10.0,
+   "v_kms": 7.5,
+   "satellite": "Kuiper-like",
+   "mass_kg": 490.0,
+   "area_m2": 2.326,
+   "critical_number": 92097.34437515106,
+   "bracketed": true,
+   "dead_in_orbit": 21824.440076330022,
+   "lewis": 40272
+  },
+  {
+   "bin_km": 10.0,
+   "v_kms": 10.0,
+   "satellite": "Starlink-like",
+   "mass_kg": 575.0,
+   "area_m2": 36.964,
+   "critical_number": 25789.270721064117,
+   "bracketed": true,
+   "dead_in_orbit": 451.2711580526825,
+   "lewis": 16824
+  },
+  {
+   "bin_km": 10.0,
+   "v_kms": 10.0,
+   "satellite": "Kuiper-like",
+   "mass_kg": 490.0,
+   "area_m2": 2.326,
+   "critical_number": 67299.32034186574,
+   "bracketed": true,
+   "dead_in_orbit": 15948.016676744457,
+   "lewis": 40272
+  },
+  {
+   "bin_km": 50.0,
+   "v_kms": 7.5,
+   "satellite": "Starlink-like",
+   "mass_kg": 575.0,
+   "area_m2": 36.964,
+   "critical_number": 31212.59018068643,
+   "bracketed": true,
+   "dead_in_orbit": 712.8189622321103,
+   "lewis": 16824
+  },
+  {
+   "bin_km": 50.0,
+   "v_kms": 7.5,
+   "satellite": "Kuiper-like",
+   "mass_kg": 490.0,
+   "area_m2": 2.326,
+   "critical_number": 61431.381040668646,
+   "bracketed": true,
+   "dead_in_orbit": 18999.282458709844,
+   "lewis": 40272
+  },
+  {
+   "bin_km": 50.0,
+   "v_kms": 10.0,
+   "satellite": "Starlink-like",
+   "mass_kg": 575.0,
+   "area_m2": 36.964,
+   "critical_number": 19804.560463457976,
+   "bracketed": true,
+   "dead_in_orbit": 452.2875594528672,
+   "lewis": 16824
+  },
+  {
+   "bin_km": 50.0,
+   "v_kms": 10.0,
+   "satellite": "Kuiper-like",
+   "mass_kg": 490.0,
+   "area_m2": 2.326,
+   "critical_number": 44871.12202651654,
+   "bracketed": true,
+   "dead_in_orbit": 13877.583527816867,
+   "lewis": 40272
+  }
+ ]
+}

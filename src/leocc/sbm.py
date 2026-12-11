@@ -16,8 +16,11 @@ mass of the smaller object times the square of the impact speed in km/s.
 (Johnson et al. 2001, Adv. Space Res. 28, 1377; the coefficients are those in pySSEM's code.)
 
 `am_model`:
-  "mixture"  the two area-to-mass modes are two populations, as in the NASA model (default)
-  "blend"    pySSEM/MOCAT convention: one normal variable, the weighted sum of the two modes
+  "nasa"     the NASA model as published: below 8 cm one normal mode of its own (a 1 cm fragment
+             weighs about 0.1 g), above 11 cm two modes as two populations, a bridge between
+  "mixture"  the two large-fragment modes at every size, as two populations
+  "blend"    pySSEM/MOCAT convention: one normal variable, the weighted sum of the two modes,
+             at every size
 """
 from __future__ import annotations
 
@@ -42,8 +45,28 @@ def am_params(logd):
     return alpha, mu1, s1, mu2, s2
 
 
+def am_params_small(logd):
+    """Area-to-mass parameters of fragments smaller than 8 cm (Johnson et al. 2001, eq. for Lc < 8 cm)."""
+    logd = np.asarray(logd, dtype=float)
+    mu = np.where(logd <= -1.75, -0.3, np.where(logd < -1.25, -0.3 - 1.4 * (logd + 1.75), -1.0))
+    s = np.where(logd <= -3.5, 0.2, 0.2 + 0.1333 * (logd + 3.5))
+    return mu, s
+
+
+def am_median_small(d):
+    """Median area-to-mass ratio [m2/kg] of a small fragment of size d [m]."""
+    return 10.0 ** am_params_small(np.log10(d))[0]
+
+
+def area_of(d):
+    """Mean cross-section [m2] of a fragment of characteristic length d [m]."""
+    d = np.asarray(d, dtype=float)
+    return np.where(d < 0.00167, 0.540424 * d ** 2, 0.556945 * d ** 2.0047077)
+
+
 def _x_weights(logd, am_model):
     """Probability of each X_GRID cell for fragments of size d; array [n_d, n_x]."""
+    logd = np.asarray(logd, dtype=float)
     alpha, mu1, s1, mu2, s2 = (np.asarray(v)[:, None] for v in am_params(logd))
     step = X_GRID[1] - X_GRID[0]
     lo, hi = X_GRID[None, :] - step / 2, X_GRID[None, :] + step / 2
@@ -55,8 +78,15 @@ def _x_weights(logd, am_model):
         mu = alpha * mu1 + (1 - alpha) * mu2
         s = np.sqrt((alpha * s1) ** 2 + ((1 - alpha) * s2) ** 2)
         return cell(mu, s)
+    large = alpha * cell(mu1, s1) + (1 - alpha) * cell(mu2, s2)
     if am_model == "mixture":
-        return alpha * cell(mu1, s1) + (1 - alpha) * cell(mu2, s2)
+        return large
+    if am_model == "nasa":
+        mu, sd = (np.asarray(v)[:, None] for v in am_params_small(logd))
+        small = cell(mu, sd)
+        # share of the large-fragment law: 0 below 8 cm, 1 above 11 cm, linear in log size between
+        w = np.clip((logd - np.log10(0.08)) / (np.log10(0.11) - np.log10(0.08)), 0.0, 1.0)[:, None]
+        return (1.0 - w) * small + w * large
     raise ValueError(am_model)
 
 
@@ -74,7 +104,8 @@ def _speed_bins(dv_edges_ms):
 class FragmentTables:
     """Fragment counts per mass class and per shell offset, for any collision.
 
-    mass_edges   edges [kg] of the classes that receive fragments (ascending)
+    mass_edges   edges [kg] of the classes that receive fragments (ascending); fragments lighter
+                 than the first edge or heavier than the last are not followed
     lc           smallest fragment counted [m]
     dv_bin_ms    speed that moves a fragment by one shell [m/s]
     n_offsets    fragments can move up to this many shells up or down
@@ -82,7 +113,7 @@ class FragmentTables:
     """
 
     def __init__(self, mass_edges, lc=0.01, dv_bin_ms=None, n_offsets=0, shift=0.0,
-                 am_model="mixture", n_d=600):
+                 am_model="mixture", n_d=600, yield_factor=1.0):
         self.mass_edges = np.asarray(mass_edges, dtype=float)
         self.lc = float(lc)
         self.n_classes = len(self.mass_edges) - 1
@@ -90,12 +121,14 @@ class FragmentTables:
         d_edges = np.logspace(np.log10(lc), 0.0, n_d + 1)
         self.d_edges = d_edges
         d_mid = np.sqrt(d_edges[:-1] * d_edges[1:])
-        self.count_per_m = 0.1 * (d_edges[:-1] ** SIZE_EXP - d_edges[1:] ** SIZE_EXP)   # times M^0.75
+        # times M^0.75; yield_factor scales every count (3.5 = the excess found in the DebriSat test)
+        self.count_per_m = yield_factor * 0.1 * (d_edges[:-1] ** SIZE_EXP - d_edges[1:] ** SIZE_EXP)
         area = 0.556945 * d_mid ** 2.0047077
         w = _x_weights(np.log10(d_mid), am_model)                     # [n_d, n_x]
         mass = area[:, None] / 10.0 ** X_GRID[None, :]                # [n_d, n_x]
         cls = np.searchsorted(self.mass_edges, mass, side="right") - 1
         cls = np.where(mass >= self.mass_edges[-1], -1, cls)          # beyond the last edge: not counted
+        # (lighter than the first edge gives -1 as well: fragments below the lethal mass are not followed)
         if self.n_offsets:
             o = np.arange(-self.n_offsets, self.n_offsets + 2) - 0.5 - shift
             pv = _speed_bins(o * dv_bin_ms)                           # [n_x, 2*n_offsets+1]

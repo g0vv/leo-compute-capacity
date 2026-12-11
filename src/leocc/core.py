@@ -13,7 +13,10 @@ objects). It exists to be checked against pySSEM (tests/test_against_pyssem.py).
 `rules="components"` is the one used for results. Differences from pySSEM, each deliberate:
   1. A satellite is a compact body plus thin plates (solar array, radiator). A hit on the body
      uses the whole mass, as in the standard model. A hit on a plate involves only the plate
-     material in the path of the impactor (`plate_rule`: "thin", "shatter", "none", "thick").
+     material in the path of the impactor. `plate_rule="momentum"` (the default for results)
+     follows Jing (2026): the impactor shares its momentum with the disc it punches out, is
+     slowed, and mostly re-enters; see crossing.py. The older rules "thin", "shatter", "none"
+     and "thick" leave every product in the shell and are kept as bounds.
   2. An object that survives a hit stays in orbit: a cratered derelict remains, an active
      satellite that is disabled becomes a derelict. (pySSEM deletes both objects.)
   3. Collisions between two objects of the same species are counted once per pair (N^2/2).
@@ -21,7 +24,8 @@ objects). It exists to be checked against pySSEM (tests/test_against_pyssem.py).
      speed bins that move them between shells are centred (pySSEM uses the destination shell's
      rate and bins shifted half a shell upward).
   5. One relative speed (default 10 km/s) for both the collision rate and the impact energy
-     (pySSEM: orbital speed for the rate, 10 km/s for the energy).
+     (pySSEM: orbital speed for the rate, 10 km/s for the energy). Objects of group "fleet"
+     can meet each other at a speed of their own (`v_fleet_kms`), lower if they share a plane.
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from . import crossing
 from .sbm import FragmentTables, collision_mass
 
 SEC_PER_YEAR = 365.25 * 24 * 3600
@@ -63,7 +68,9 @@ class Obj:
     body_radius: float | None = None    # compact part; None means the whole object is compact
     plate_kg_m2: float = 0.0            # plate material met per m2 of impactor cross-section
     plate_mass: float = 0.0             # all plate material of the object
-    plate_lethal_share: float = 0.0     # share of plate hits by untrackable debris that end the satellite
+    plate_lethal_share: float = 0.0     # share of plate hits by debris fragments that end the satellite
+    plate_dead_share: float = 1.0       # share of those that leave it uncontrolled (the rest is disposed of)
+    body_dead_share: float = 1.0        # share of body hits by untracked debris that leave it uncontrolled
     active: bool = False
     maneuverable: bool = False
     life: float | None = None           # years in service
@@ -103,13 +110,18 @@ class Event:
     kind: str                          # "body" or "plate"
     catastrophic: bool
     plate_owner: int | None = None
+    products: list | None = None       # (species index, number, chi, expansion m/s, speed km/s); see crossing.py
 
 
 class Model:
     def __init__(self, objs, h_edges_km, frag_edges_kg=None, rules="components", v_rel_kms=10.0,
-                 lc_m=0.01, am_model="mixture", v_rate_kms=None, dv_energy_kms=None, plate_rule="thin"):
+                 lc_m=0.01, am_model="mixture", v_rate_kms=None, dv_energy_kms=None, plate_rule="thin",
+                 strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0):
         self.objs = list(objs)
         self.plate_rule = plate_rule
+        self.strip = float(strip)              # share of an intact object's mass stripped per crossing of a 0.5 kg/m2 sheet
+        self.momentum = momentum               # "whole": the object moves with what is stripped; "stripped": only that is slowed
+        self.v_fleet = None if v_fleet_kms is None else float(v_fleet_kms)
         self.names = [o.name for o in self.objs]
         self.idx = {n: i for i, n in enumerate(self.names)}
         self.rules = rules
@@ -133,7 +145,7 @@ class Model:
         pys = rules == "pyssem"
         dv_bin = abs(np.median(np.diff(np.sqrt(398600.4418 / (6378.1 + self.h_edges)) * 1000.0)))
         self.tables = FragmentTables(self.frag_edges, lc=lc_m, dv_bin_ms=dv_bin, n_offsets=nsh - 1,
-                                     shift=0.5 if pys else 0.0, am_model=am_model)
+                                     shift=0.5 if pys else 0.0, am_model=am_model, yield_factor=yield_factor)
 
         self._build_linear()
         self.events = []
@@ -174,9 +186,29 @@ class Model:
             return 1.0 - a.catalogued * (1.0 - b.alpha)
         return 1.0
 
-    def _rate(self, reach_m2, g):
+    def _rate(self, reach_m2, g, v_kms=None):
         """Events per year per pair of objects in each shell, for a cross-section in m2."""
-        return g * (reach_m2 * 1e-6) * self.v_rate * SEC_PER_YEAR / self.volume_km3
+        scale = 1.0 if v_kms is None else v_kms / self.v_energy
+        return g * scale * (reach_m2 * 1e-6) * self.v_rate * SEC_PER_YEAR / self.volume_km3
+
+    def _pair_speed(self, a, b):
+        if self.v_fleet is not None and a.group == "fleet" and b.group == "fleet":
+            return self.v_fleet
+        return self.v_energy
+
+    def _class_of(self, mass):
+        """Species index of the fragment class that holds a piece of this mass, or None."""
+        c = int(np.searchsorted(self.frag_edges, mass, side="right")) - 1
+        return self.frag_idx[c] if 0 <= c < len(self.frag_idx) else None
+
+    def _pieces(self, pieces, chi, expand, v):
+        """(mass, number) pieces -> products per fragment class."""
+        counts = {}
+        for mass, num in pieces:
+            sp = self._class_of(mass)
+            if sp is not None and num > 0:
+                counts[sp] = counts.get(sp, 0.0) + num
+        return [(sp, n, chi, expand, v) for sp, n in counts.items()]
 
     def _events_pyssem(self, i, j):
         a, b = self.objs[i], self.objs[j]
@@ -187,23 +219,55 @@ class Model:
         local = {i: -2.0} if i == j else {i: -1.0, j: -1.0}
         return [Event(i, j, k, local, (m_param, min(1.0, 2 * heavier.radius)), "body", cat)]
 
-    def _disable(self, local, s, share):
-        """An active satellite of species s is disabled with probability `share`."""
+    def _disable(self, local, s, share, dead=1.0):
+        """An active satellite of species s is lost with probability `share`; a share `dead` of
+        those stays in orbit as a derelict, the rest is taken down under control."""
         o = self.objs[s]
         if o.active and share > 0:
             local[s] = local.get(s, 0.0) - share
-            if o.derelict is not None:
+            if o.derelict is not None and dead > 0:
                 d = self.idx[o.derelict]
-                local[d] = local.get(d, 0.0) + share
+                local[d] = local.get(d, 0.0) + share * dead
+
+    def _crossing(self, owner, other, v):
+        """`other` passes through a plate of `owner` (plate_rule "momentum"): changes and products."""
+        p, q = self.objs[owner], self.objs[other]
+        local, prods = {other: -1.0}, []
+        if q.frag_class:
+            chi, breaks, pieces, flakes = crossing.fragment_crossing(q.mass, q.radius, p.plate_kg_m2, p.plate_mass, v)
+            if not breaks:
+                prods.append((other, 1.0, chi, (0.0, 0.0), v))
+            prods += self._pieces(pieces + flakes, chi, crossing.EXPAND_FRAGMENT, v)
+            # a hole the size of a fragment ends the satellite only where the plate is vital (radiator);
+            # of those, a share stays uncontrolled, the rest goes through the normal disposal
+            dead = p.plate_dead_share + (1.0 - p.plate_dead_share) * (1.0 - p.pmd)
+            self._disable(local, owner, p.plate_lethal_share, dead)
+        else:
+            chi, phi, flakes = crossing.intact_crossing(q.mass, q.body_radius, p.plate_kg_m2, p.plate_mass, self.strip)
+            stripped = phi * q.mass
+            n = self.tables.counts(stripped, min(1.0, 2 * q.body_radius))
+            made = float(sum(n[c] * self.objs[sp].mass for c, sp in enumerate(self.frag_idx)))
+            if made > stripped > 0:
+                n = n * stripped / made                                 # the fragments cannot outweigh what was stripped
+            rest = self.idx[q.derelict] if (q.active and q.derelict is not None) else (None if q.active else other)
+            chi_s, chi_rest = chi, chi
+            if self.momentum == "stripped" and stripped >= chi * q.mass:
+                chi_s, chi_rest = chi * q.mass / stripped, 0.0           # only the stripped material is slowed
+            if rest is not None and phi < 1.0:
+                prods.append((rest, 1.0 - phi, chi_rest, (0.0, 0.0), v))
+            prods += [(sp, float(n[c]), chi_s, crossing.EXPAND_STRIPPED, v) for c, sp in enumerate(self.frag_idx) if n[c] > 0]
+            prods += self._pieces(flakes, chi_s, crossing.EXPAND_STRIPPED, v)
+            self._disable(local, owner, 1.0)                             # a hole the size of a satellite body
+        return local, prods
 
     def _events_components(self, i, j):
         a, b = self.objs[i], self.objs[j]
         g = self._avoid(a, b)
-        v = self.v_energy
+        v = self._pair_speed(a, b)
         out = []
         # body on body: the standard collision, with whole masses
         same = 0.5 if i == j else 1.0
-        k = same * self._rate(math.pi * (a.body_radius + b.body_radius) ** 2, g)
+        k = same * self._rate(math.pi * (a.body_radius + b.body_radius) ** 2, g, v)
         m_param, cat = collision_mass(a.mass, b.mass, v)
         heavier, lighter = ((i, j) if a.mass >= b.mass else (j, i))
         local = {}
@@ -212,7 +276,12 @@ class Model:
             local[j] = local.get(j, 0.0) - 1.0
         else:
             local[lighter] = -1.0
-            self._disable(local, heavier, 1.0)
+            low, top = self.objs[lighter], self.objs[heavier]
+            # a piece too small to track ends the satellite; whether it also ends control is `body_dead_share`
+            dead = 1.0
+            if low.frag_class and not low.trackable:
+                dead = top.body_dead_share + (1.0 - top.body_dead_share) * (1.0 - top.pmd)
+            self._disable(local, heavier, 1.0, dead)
         out.append(Event(i, j, k, local, (m_param, min(1.0, 2 * self.objs[heavier].body_radius)), "body", cat))
         # the body of one object through a plate of the other
         for turn, (owner, other) in enumerate(((i, j), (j, i))):
@@ -222,7 +291,11 @@ class Model:
             if not p.has_plates:
                 continue
             ring = math.pi * ((p.radius + q.body_radius) ** 2 - (p.body_radius + q.body_radius) ** 2)
-            k = self._rate(ring, g)
+            k = self._rate(ring, g, v)
+            if self.plate_rule == "momentum":
+                local, prods = self._crossing(owner, other, v)
+                out.append(Event(owner, other, k, local, None, "plate", False, plate_owner=owner, products=prods))
+                continue
             chunk = min(p.plate_kg_m2 * math.pi * q.body_radius ** 2, p.plate_mass)
             local = {}
             if self.plate_rule in ("thin", "shatter"):   # impactor and the plate material in its path break up
@@ -253,22 +326,35 @@ class Model:
         self.ev_j = np.array([e.j for e in self.events])
         self.K = np.array([e.k_rate for e in self.events])                    # [ne, nsh]
         self.C_local = np.zeros((ns, ne))
-        self.frag_counts = np.zeros((ne, nc))                                 # per event, all destinations
-        W = np.zeros((ne, nsh, nc, nsh))                                      # [event, source, class, dest]
+        self.frag_counts = np.zeros((ne, nc))                                 # fragments made per event
+        self.frag_kept = np.zeros((ne, nsh, nc))                              # of those, staying in the shells, by source shell
+        W = np.zeros((ne, nsh, ns, nsh))                                      # [event, source, species, dest]
         n_off = self.tables.n_offsets
         src, dst = np.meshgrid(np.arange(nsh), np.arange(nsh), indexing="ij")
         off = dst - src + n_off
+        col = {sp: c for c, sp in enumerate(self.frag_idx)}
+        fates = {}
         for e, ev in enumerate(self.events):
             for s, c in ev.local.items():
                 self.C_local[s, e] += c
-            if ev.frag is None:
-                continue
-            t = self.tables.table(*ev.frag)                                   # [class, offset]
-            self.frag_counts[e] = self.tables.counts(*ev.frag)
-            spread = t[:, off]                                                # [class, source, dest]
-            k = self.K[e][None, None, :] if self.rules == "pyssem" else self.K[e][None, :, None]
-            W[e] = np.transpose(spread * k, (1, 0, 2))
-        self.W = W.reshape(ne * nsh, nc * nsh)
+            if ev.frag is not None:
+                t = self.tables.table(*ev.frag)                               # [class, offset]
+                self.frag_counts[e] = self.tables.counts(*ev.frag)
+                spread = t[:, off]                                            # [class, source, dest]
+                k = self.K[e][None, None, :] if self.rules == "pyssem" else self.K[e][None, :, None]
+                W[e][:, self.frag_idx, :] = np.transpose(spread * k, (1, 0, 2))
+                self.frag_kept[e] = spread.sum(axis=2).T
+            for sp, num, chi, expand, v in (ev.products or []):
+                if sp in col:
+                    self.frag_counts[e, col[sp]] += num
+                for s in range(nsh):
+                    key = (s, round(chi, 9), expand, v)
+                    if key not in fates:
+                        fates[key] = crossing.fate(self.h_mid[s], chi, v, expand, self.h_edges)
+                    W[e, s, sp, :] += self.K[e, s] * num * fates[key]
+                    if sp in col:
+                        self.frag_kept[e, s, col[sp]] += num * fates[key].sum()
+        self.W = W.reshape(ne * nsh, ns * nsh)
 
     # -- right-hand side ---------------------------------------------------------------------
     def rates(self, y):
@@ -277,8 +363,7 @@ class Model:
         pairs = n[self.ev_i] * n[self.ev_j]                                   # [ne, nsh]
         d = (self.L @ y).reshape(ns, nsh)
         d += self.C_local @ (self.K * pairs)
-        frag = (pairs.reshape(-1) @ self.W).reshape(len(self.frag_idx), nsh)
-        d[self.frag_idx] += frag
+        d += (pairs.reshape(-1) @ self.W).reshape(ns, nsh)
         return d.reshape(-1)
 
     def sl(self, name):
@@ -288,10 +373,29 @@ class Model:
     def zeros(self):
         return np.zeros(self.n_state)
 
-    def run(self, x0, years, fleets=None, steps_per_year=1, rtol=1e-5, atol=1e-3, tau=0.25, runaway_factor=30.0):
+    def steady_source(self, x0, held=()):
+        """Sources that keep the state `x0` in balance: what today's environment receives from
+        causes the model does not follow (explosions, new debris from launches) and loses to
+        ones it does not follow either. Species named in `held` are kept by launches instead."""
+        src = -self.rates(np.asarray(x0, dtype=float))
+        for name in held:
+            src[self.sl(name)] = 0.0
+        src[np.asarray(x0) <= 0] = 0.0
+        return src
+
+    def run(self, x0, years, fleets=None, steps_per_year=1, rtol=1e-5, atol=1e-3, tau=0.25, runaway_factor=30.0,
+            source=None):
         """Integrate. `fleets` maps an active species to target(t) -> satellites per shell; each
-        fleet is launched to stay on target: planned retirements plus replacement of losses."""
+        fleet is launched to stay on target: planned retirements plus replacement of losses.
+        `source` (from steady_source) is added every year; where it is a net loss it scales with
+        the population, so that it cannot take more than is there."""
         fleets = fleets or {}
+        x0 = np.asarray(x0, dtype=float)
+        if source is None:
+            gain, loss = 0.0, 0.0
+        else:
+            gain = np.maximum(source, 0.0)
+            loss = np.where(x0 > 0, np.minimum(source, 0.0) / np.where(x0 > 0, x0, 1.0), 0.0)
         life = {n: float(self.objs[self.idx[n]].life) for n in fleets}
 
         def launch(t, y):
@@ -304,9 +408,8 @@ class Model:
 
         def rhs(t, y):
             y = np.maximum(y, 0.0)
-            return self.rates(y) + launch(t, y)
+            return self.rates(y) + launch(t, y) + gain + loss * y
 
-        x0 = np.asarray(x0, dtype=float)
         nsh = self.n_shells
         frag_rows = np.concatenate([np.arange(i * nsh, (i + 1) * nsh) for i in self.frag_idx])
         cap = runaway_factor * max(x0[frag_rows].sum(), 1.0)
@@ -347,3 +450,9 @@ class Result:
         ns, nsh = len(m.objs), m.n_shells
         n = self.y.reshape(ns, nsh, -1)
         return np.einsum("es,est->et", m.K, n[m.ev_i] * n[m.ev_j])
+
+    def event_rates_by_shell(self):
+        """Events per year, array [event, shell, time]."""
+        m = self.m
+        n = self.y.reshape(len(m.objs), m.n_shells, -1)
+        return m.K[:, :, None] * n[m.ev_i] * n[m.ev_j]

@@ -1,0 +1,80 @@
+{
+ "unit_kw": 175.0,
+ "rows": [
+  {
+   "band": "550-585 km",
+   "satellites": 199880,
+   "band_km": 35.0,
+   "model_shell_km": 575.0,
+   "planned_gw": 34.979,
+   "planned_gw_per_50km": 34.979,
+   "ceiling_gw": {
+    "baseline": {
+     "gw": 24.545257525808534,
+     "bracketed": true,
+     "plan_over_ceiling": 1.4250818091120343
+    },
+    "favourable": {
+     "gw": 109.1293369823371,
+     "bracketed": true,
+     "plan_over_ceiling": 0.32052792555370746
+    },
+    "adverse": {
+     "gw": 1.404049128237444,
+     "bracketed": true,
+     "plan_over_ceiling": 24.912945919428374
+    }
+   }
+  },
+  {
+   "band": "686-744 km",
+   "satellites": 494610,
+   "band_km": 58.0,
+   "model_shell_km": 725.0,
+   "planned_gw": 86.55675,
+   "planned_gw_per_50km": 74.61788793103447,
+   "ceiling_gw": {
+    "baseline": {
+     "gw": 4.551328896874958,
+     "bracketed": true,
+     "plan_over_ceiling": 16.394747473044355
+    },
+    "favourable": {
+     "gw": 24.545257525808534,
+     "bracketed": true,
+     "plan_over_ceiling": 3.04001242816769
+    },
+    "adverse": {
+     "gw": 0.23024508768100538,
+     "bracketed": true,
+     "plan_over_ceiling": 324.0802602243325
+    }
+   }
+  },
+  {
+   "band": "946-1,002 km",
+   "satellites": 503630,
+   "band_km": 56.0,
+   "model_shell_km": 975.0,
+   "planned_gw": 88.13525,
+   "planned_gw_per_50km": 78.6921875,
+   "ceiling_gw": {
+    "baseline": {
+     "gw": 1.5876137903015783,
+     "bracketed": true,
+     "plan_over_ceiling": 49.56632902832865
+    },
+    "favourable": {
+     "gw": 10.027282229845422,
+     "bracketed": true,
+     "plan_over_ceiling": 7.847808179346828
+    },
+    "adverse": {
+     "gw": 0.09406022624881363,
+     "bracketed": true,
+     "plan_over_ceiling": 836.6149076851974
+    }
+   }
+  }
+ ]
+}
