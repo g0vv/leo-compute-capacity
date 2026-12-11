@@ -50,7 +50,8 @@ details { margin-top:10px; } summary { cursor:pointer; color:var(--text-secondar
 <h1>The same computing power, built from satellites of different size</h1>
 <p id="lede"></p>
 <p class="caveat">First run of the model, 11 December 2026. The inputs marked as assumed in the repository are not SpaceX
-figures, and the ceilings below are not checked against any other model. Read the shapes, not the decimals.</p>
+figures. The ceilings (third chart and the table) disagree with the one published fleet study; see the note under the
+table. Read the shapes, not the decimals.</p>
 <div class="panels" id="panels"></div>
 <h2>Most power one 50 km shell can hold before debris runs away, in gigawatts</h2>
 <p>Each row changes one assumption. The more a cell stands out from the page, the closer that satellite size is to the
@@ -61,8 +62,12 @@ assumption.</p>
   <i style="background:var(--seq-4)"></i>85-95%<i style="background:var(--seq-5)"></i>95-100%</div>
 <div class="card scroll"><table id="heat"></table></div>
 <p class="caveat">"Runs away" means the number of fragments passes 30 times today's within 50 years, with every lost
-satellite replaced. The model treats a shell as well mixed. From 700 km up its ceilings are ten to a hundred times lower
-than the thresholds Jing (2026) gives for single large structures; that difference is not explained yet.</p>
+satellite replaced. What tips a shell in this model is the fleet's own dead satellites: one disabled by small debris can
+no longer dodge, keeps its large panels, and is counted as breaking up whenever a satellite body crosses a panel at
+10 km/s. Higher up a dead satellite stays for years instead of months, so the ceiling falls steeply with height.</p>
+<p class="caveat">This is the least certain part. Jing (2026) studies 88,000 satellites between 600 and 850 km, about
+4 GW per shell, and finds 1.4 to 1.9 times today's dangerous debris after 15 years. At that density this model runs away
+within 4 to 7 years. The two are not reconciled, so these ceilings may be far too low.</p>
 <details><summary>Table of the three charts</summary><div class="card scroll"><table id="tv"></table></div></details>
 </div></div>
 <script>

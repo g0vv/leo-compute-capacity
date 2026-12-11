@@ -11,9 +11,11 @@ it whole and the debris it leaves.
 
 > **Status (11 December 2026): early.** The equations are verified against MOCAT-pySSEM to
 > machine precision, and the break-up rate of satellite bodies agrees with Jing (2026) to within
-> the spread of both. The ceilings of power per shell are a first run: they are not checked
-> against any other model, they rest on assumed inputs, and above 700 km they are far lower
-> than published thresholds. Nothing here should be quoted as a finding.
+> the spread of both. The ceilings of power per shell are a first run and rest on assumed
+> inputs. At the density of the one published fleet scenario (Jing 2026) this model runs away
+> within years where that study finds a mild rise; the difference is traced to the fleet's dead
+> satellites and is not reconciled (docs/method.md, section 5). Nothing here should be quoted
+> as a finding.
 
 ## Why the question is open
 
@@ -78,7 +80,7 @@ data/reference/   inputs under version control, each with its source
 data/external/    downloaded catalogues (not committed; see its README)
 src/leocc/        design.py, sbm.py, core.py, scenario.py, pyssem_ref.py
 scripts/          01 background from GCAT, 02 first cases, 03 unit-size sweep, 04 quick-look page,
-                  05 comparison with Jing 2026
+                  05 comparison with Jing 2026, 06 plate rule against altitude
 tests/            scaling checks; comparison with pySSEM
 docs/             method, prior work
 results/          outputs of the sweeps (JSON)
@@ -114,12 +116,15 @@ population it downloads is no longer served), which `scripts/00_smoke_pyssem.py`
   AI1's size. A unit of AI1's size is within 15% of the best size in 12 of the 15 sets.
 - What a small impact on a panel leaves behind moves that ceiling from 0.7 to 6 GW; altitude
   moves it more (0.2 GW at 700-750 km).
+- What tips a shell is the fleet's own dead satellites: disabled by small debris, unable to
+  dodge, and counted as breaking up when a body crosses a panel at 10 km/s.
 
 These are outputs of an unvalidated model, listed to show what it produces.
 
 ## Roadmap
 
-1. Benchmark the ceilings against published scenarios (Lewis 2026 critical sizes; Jing 2026).
+1. Reconcile the dense-fleet case with Jing 2026 (how disabled satellites are treated there,
+   relative speed inside one fleet); then benchmark against Lewis 2026 critical sizes.
 2. Replace the three plate rules by one rule supported by impact tests, or show that none exists.
 3. Directional debris flux and orbit planes for the licensed Starmind shells.
 4. Document: the question, the method, the results with their uncertainty.

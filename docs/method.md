@@ -104,6 +104,30 @@ The two models are independent (directional MASTER-8 fluxes there, a well-mixed 
 and agree on this rate to within their own spread. This is one quantity, in the regime where
 the fleet does not feed on its own debris; it says nothing about the ceilings.
 
+### Where the two part: a dense fleet
+
+Jing's fleet is 20 GW in 88,000 satellites between 600 and 850 km, about 4 GW per 50 km
+shell, and ends 15 years with 1.4 to 1.9 times today's lethal debris. Put at that density in a
+single shell, this model runs away within 4 to 7 years at 625, 725 and 825 km, under every
+plate rule except a clean hole at 625 km (17 times today's fragments of 1 cm and more after
+15 years). The two results are not reconciled.
+
+`scripts/dev_which_mechanism.py` switches off the fragments made by one group of events at a
+time. Near the ceiling one group carries the growth: collisions of the fleet's own dead
+satellites. With their fragments off, 0.4 GW at 725 km ends 15 years at 1.3 times today's
+fragments instead of 6.4, and 3.2 GW at 575 km no longer runs away in 50 years. A satellite
+disabled by small debris cannot dodge anything, keeps the full cross-section of its plates,
+and is counted as breaking up completely whenever its body, or another body, passes through a
+plate at 10 km/s. Three inputs set how much this matters and none is measured: the share of
+hits that disable a satellite, the relative speed between satellites of one fleet (10 km/s
+here; much lower if the fleet shares one orbit plane), and whether a body that crosses a thin
+plate breaks up at all. How Jing treats disabled satellites has not been checked yet.
+
+`scripts/06_plate_rule_by_altitude.py` separates altitude from the plate rule for a unit of
+175 kW: the ceiling is 2.7 GW at 575 km, 0.22 GW at 725 km and 0.06 GW at 825 km under the
+"thin" rule, and 6.0, 0.58 and 0.18 GW with clean holes. Altitude moves it far more than the
+plate rule, because a dead satellite stays for years there instead of months.
+
 ## 6. Differences from pySSEM in the rules used for results
 
 1. Body and plates, and what survives a hit (section 3). pySSEM removes both objects in
@@ -148,3 +172,6 @@ law extrapolated (the NASA model has a separate branch).
 - No explosions, no new debris from launches, no other planned constellations.
 - "Runaway" means the fragment population passes 30 times today's within 50 years. Slower
   growth below that line is reported separately, not as a ceiling.
+- The ceilings are set by the fleet's dead satellites (section 5) and are many times lower
+  than the one published fleet scenario implies. Until that is reconciled they are an output
+  of this model's rules, not an estimate of what a shell holds.

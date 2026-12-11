@@ -1,0 +1,235 @@
+{
+ "shells_km": [
+  575.0,
+  725.0,
+  825.0
+ ],
+ "rules": [
+  "thin",
+  "shatter",
+  "none"
+ ],
+ "sizes_kw": [
+  25,
+  175,
+  1000
+ ],
+ "rows": [
+  {
+   "shell_km": 575.0,
+   "plate_rule": "thin",
+   "unit_kw": 25,
+   "ceiling_gw": 2.883669225736946,
+   "ceiling_bracketed": true,
+   "seconds": 41.7625834941864
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "thin",
+   "unit_kw": 175,
+   "ceiling_gw": 2.7210974483375883,
+   "ceiling_bracketed": true,
+   "seconds": 55.42357850074768
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "thin",
+   "unit_kw": 1000,
+   "ceiling_gw": 1.645630832174717,
+   "ceiling_bracketed": true,
+   "seconds": 53.60335111618042
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "shatter",
+   "unit_kw": 25,
+   "ceiling_gw": 3.1764914357601586,
+   "ceiling_bracketed": true,
+   "seconds": 45.71307373046875
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "shatter",
+   "unit_kw": 175,
+   "ceiling_gw": 2.939990261975908,
+   "ceiling_bracketed": true,
+   "seconds": 46.578134536743164
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "shatter",
+   "unit_kw": 1000,
+   "ceiling_gw": 1.7439489315479217,
+   "ceiling_bracketed": true,
+   "seconds": 55.333380699157715
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "none",
+   "unit_kw": 25,
+   "ceiling_gw": 4.006388672421529,
+   "ceiling_bracketed": true,
+   "seconds": 48.303372383117676
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "none",
+   "unit_kw": 175,
+   "ceiling_gw": 6.013987383780397,
+   "ceiling_bracketed": true,
+   "seconds": 56.084683895111084
+  },
+  {
+   "shell_km": 575.0,
+   "plate_rule": "none",
+   "unit_kw": 1000,
+   "ceiling_gw": 5.785775981697874,
+   "ceiling_bracketed": true,
+   "seconds": 47.37461733818054
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "thin",
+   "unit_kw": 25,
+   "ceiling_gw": 0.41677390742964354,
+   "ceiling_bracketed": true,
+   "seconds": 52.55378580093384
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "thin",
+   "unit_kw": 175,
+   "ceiling_gw": 0.2201332764962285,
+   "ceiling_bracketed": true,
+   "seconds": 55.19852089881897
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "thin",
+   "unit_kw": 1000,
+   "ceiling_gw": 0.0730903586174653,
+   "ceiling_bracketed": true,
+   "seconds": 58.34404110908508
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "shatter",
+   "unit_kw": 25,
+   "ceiling_gw": 0.4503003852498503,
+   "ceiling_bracketed": true,
+   "seconds": 49.317402362823486
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "shatter",
+   "unit_kw": 175,
+   "ceiling_gw": 0.23328512375792795,
+   "ceiling_bracketed": true,
+   "seconds": 58.24349904060364
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "shatter",
+   "unit_kw": 1000,
+   "ceiling_gw": 0.07451788875846509,
+   "ceiling_bracketed": true,
+   "seconds": 50.99348735809326
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "none",
+   "unit_kw": 25,
+   "ceiling_gw": 0.6378380220115945,
+   "ceiling_bracketed": true,
+   "seconds": 54.46923494338989
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "none",
+   "unit_kw": 175,
+   "ceiling_gw": 0.5790394566700909,
+   "ceiling_bracketed": true,
+   "seconds": 65.85134935379028
+  },
+  {
+   "shell_km": 725.0,
+   "plate_rule": "none",
+   "unit_kw": 1000,
+   "ceiling_gw": 0.2619930318246411,
+   "ceiling_bracketed": true,
+   "seconds": 76.03103375434875
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "thin",
+   "unit_kw": 25,
+   "ceiling_gw": 0.16153941670481747,
+   "ceiling_bracketed": true,
+   "seconds": 77.7732720375061
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "thin",
+   "unit_kw": 175,
+   "ceiling_gw": 0.06383471860601414,
+   "ceiling_bracketed": true,
+   "seconds": 64.37805533409119
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "thin",
+   "unit_kw": 1000,
+   "ceiling_gw": 0.02,
+   "ceiling_bracketed": false,
+   "seconds": 5.421888589859009
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "shatter",
+   "unit_kw": 25,
+   "ceiling_gw": 0.1679111007960119,
+   "ceiling_bracketed": true,
+   "seconds": 74.0220136642456
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "shatter",
+   "unit_kw": 175,
+   "ceiling_gw": 0.065081476544763,
+   "ceiling_bracketed": true,
+   "seconds": 74.7366795539856
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "shatter",
+   "unit_kw": 1000,
+   "ceiling_gw": 0.02,
+   "ceiling_bracketed": false,
+   "seconds": 6.623609781265259
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "none",
+   "unit_kw": 25,
+   "ceiling_gw": 0.28306849603661405,
+   "ceiling_bracketed": true,
+   "seconds": 68.29860162734985
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "none",
+   "unit_kw": 175,
+   "ceiling_gw": 0.18141834704211796,
+   "ceiling_bracketed": true,
+   "seconds": 73.7063376903534
+  },
+  {
+   "shell_km": 825.0,
+   "plate_rule": "none",
+   "unit_kw": 1000,
+   "ceiling_gw": 0.06635258495284542,
+   "ceiling_bracketed": true,
+   "seconds": 40.56002688407898
+  }
+ ]
+}
