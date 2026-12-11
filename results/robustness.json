@@ -132,20 +132,6 @@
     "bracketed": true
    }
   },
-  "all fragments stay where they were made": {
-   "975": {
-    "gw": 0.6836442672332161,
-    "bracketed": true
-   },
-   "575": {
-    "gw": 16.106836488435327,
-    "bracketed": true
-   },
-   "725": {
-    "gw": 2.2952634334531576,
-    "bracketed": true
-   }
-  },
   "fragments thrown upward stay where they were made": {
    "575": {
     "gw": 22.091655249527477,
@@ -160,6 +146,20 @@
     "bracketed": true
    }
   },
+  "all fragments stay where they were made": {
+   "975": {
+    "gw": 0.6836442672332161,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 16.106836488435327,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 2.2952634334531576,
+    "bracketed": true
+   }
+  },
   "thrown upward stay, 200 years": {
    "975": {
     "gw": 0.31030241667880215,
@@ -171,6 +171,104 @@
    },
    "725": {
     "gw": 2.139634772863015,
+    "bracketed": true
+   }
+  },
+  "fleet at 30 deg against the catalogue's inclinations": {
+   "575": {
+    "gw": 30.836813005529258,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 5.922247590631287,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 2.102405212872696,
+    "bracketed": true
+   }
+  },
+  "sun-synchronous fleet against the catalogue's inclinations": {
+   "575": {
+    "gw": 15.551196342769737,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 2.8835961171481976,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.1780129857317077,
+    "bracketed": true
+   }
+  },
+  "half and half (mean of the two)": {
+   "575": {
+    "gw": 19.19740274866647,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 3.6227329924924105,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.7030906047807441,
+    "bracketed": true
+   }
+  },
+  "fleet meets itself at 0.7 km/s (one plane)": {
+   "575": {
+    "gw": 27.27136831547047,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 5.424634063783199,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 2.4193695243914872,
+    "bracketed": true
+   }
+  },
+  "fleet meets itself at 15 km/s (opposed dawn-dusk planes)": {
+   "575": {
+    "gw": 23.698515803631622,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 4.3178599570246545,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.4799667968811532,
+    "bracketed": true
+   }
+  },
+  "other operators' active satellites times 2": {
+   "575": {
+    "gw": 24.11817102061393,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 4.551328896874958,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.5876137903015783,
+    "bracketed": true
+   }
+  },
+  "other operators' active satellites times 5": {
+   "575": {
+    "gw": 24.11817102061393,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 4.47213595499958,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.5599893734631842,
     "bracketed": true
    }
   }

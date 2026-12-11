@@ -78,7 +78,8 @@ def background():
 
 def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="nasa", avoid=None,
           plate_rule="momentum", catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None,
-          yield_factor=1.0, catalogued_below_kg=CATALOGUED_BELOW_KG, frag_spread="circular"):
+          yield_factor=1.0, catalogued_below_kg=CATALOGUED_BELOW_KG, frag_spread="circular",
+          atmosphere="vallado", fleet_geometry=None):
     """The model for one kind of compute satellite (`unit` from Design.unit; None = no fleet)."""
     avoid = avoid or AVOID
     fc = fragment_classes(am_model)
@@ -103,7 +104,8 @@ def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="na
                         catalogued=catalogued if FRAG_EDGES[c + 1] <= catalogued_below_kg else 1.0))
     return Model(objs, H_EDGES, frag_edges_kg=FRAG_EDGES, rules="components", v_rel_kms=v_rel_kms,
                  am_model=am_model, plate_rule=plate_rule, strip=strip, momentum=momentum,
-                 v_fleet_kms=v_fleet_kms, yield_factor=yield_factor, frag_spread=frag_spread)
+                 v_fleet_kms=v_fleet_kms, yield_factor=yield_factor, frag_spread=frag_spread,
+                 atmosphere=atmosphere, fleet_geometry=fleet_geometry)
 
 
 def initial_state(m: Model, am_model="nasa"):
@@ -124,11 +126,18 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
              years=50, ramp_yr=5.0, v_rel_kms=10.0, am_model="nasa", avoid=None, plate_rule="momentum",
              catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0,
              sources="steady", model_cache=None, catalogued_below_kg=CATALOGUED_BELOW_KG,
-             runaway_factor=30.0, split=None, frag_spread="circular"):
+             runaway_factor=30.0, split=None, frag_spread="circular", atmosphere="vallado",
+             fleet_geometry=None, others_factor=None, others_add=None, exact_jacobian=False):
     """Hold `total_gw` of compute in one shell with units of `unit_kw`; return yearly series.
 
     split: [(shell_km, share), ...] spreads the fleet over several shells instead of `shell_km`.
     runaway_factor: the run stops when fragments of 1 cm and more pass this many times today's.
+    atmosphere: "vallado" (static, default), "msis:<F10.7>" or "cycle"; see atmosphere.py.
+    fleet_geometry: {"density": x, "speed": v} for the fleet against everything else; see core.Model.
+    others_factor: today's active satellites of other operators grow to this multiple (a number, or
+        one value per shell) over ten years; None keeps them as today.
+    others_add: satellites of other operators added per shell over ten years, on top of today's
+        (each taken as one of today's typical active satellites).
 
     sources="steady": today's populations are held in balance by constant sources, as in Jing
     (2026), so that a result is what the fleet changes, not a forecast of the environment.
@@ -137,18 +146,25 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
     has_fleet = total_gw > 0
     unit = design.unit(unit_kw) if has_fleet else None
     key = (json.dumps(unit, sort_keys=True), life_yr, pmd, v_rel_kms, am_model, json.dumps(avoid, sort_keys=True),
-           plate_rule, catalogued, strip, momentum, v_fleet_kms, yield_factor, catalogued_below_kg, frag_spread)
+           plate_rule, catalogued, strip, momentum, v_fleet_kms, yield_factor, catalogued_below_kg, frag_spread,
+           atmosphere, json.dumps(fleet_geometry, sort_keys=True))
     if model_cache is not None and key in model_cache:
         m = model_cache[key]
     else:
         m = build(unit, life_yr, pmd, v_rel_kms, am_model, avoid, plate_rule, catalogued, strip, momentum,
-                  v_fleet_kms, yield_factor, catalogued_below_kg, frag_spread)
+                  v_fleet_kms, yield_factor, catalogued_below_kg, frag_spread, atmosphere, fleet_geometry)
         if model_cache is not None:
             model_cache[key] = m
     x0 = initial_state(m, am_model)
     tab = background()[0]
     a_now = tab["n_active"].values.astype(float)
-    fleets = {"A": lambda t: a_now}
+    if others_factor is None and others_add is None:
+        fleets = {"A": lambda t: a_now}
+    else:
+        grown = a_now * np.asarray(1.0 if others_factor is None else others_factor, dtype=float)
+        if others_add is not None:
+            grown = grown + np.asarray(others_add, dtype=float)
+        fleets = {"A": lambda t: a_now + (grown - a_now) * min(1.0, t / 10.0)}
     n_units, k = 0.0, int(np.searchsorted(H_EDGES, shell_km, side="right") - 1)
     if has_fleet:
         n_units = total_gw * 1e6 / unit_kw
@@ -160,13 +176,17 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
             target[k] = n_units
         fleets["S"] = lambda t: target * (min(1.0, t / ramp_yr) if ramp_yr > 0 else 1.0)
     source = m.steady_source(x0, held=("A",)) if sources == "steady" else None
-    res = m.run(x0, years, fleets=fleets, source=source, runaway_factor=runaway_factor)
+    res = m.run(x0, years, fleets=fleets, source=source, runaway_factor=runaway_factor,
+                exact_jacobian=exact_jacobian)       # same results to nine digits, about three times faster
     return summarise(m, res, unit, n_units, k, dict(unit_kw=unit_kw, total_gw=total_gw, shell_km=shell_km,
                      life_yr=life_yr, pmd=pmd, years=years, ramp_yr=ramp_yr, v_rel_kms=v_rel_kms,
                      am_model=am_model, avoid=avoid or AVOID, plate_rule=plate_rule, catalogued=catalogued,
                      strip=strip, momentum=momentum, v_fleet_kms=v_fleet_kms, yield_factor=yield_factor,
                      sources=sources, catalogued_below_kg=catalogued_below_kg, runaway_factor=runaway_factor,
-                     split=split, frag_spread=frag_spread, design=design.as_dict()))
+                     split=split, frag_spread=frag_spread, atmosphere=atmosphere, fleet_geometry=fleet_geometry,
+                     others_factor=(None if others_factor is None else np.asarray(others_factor, dtype=float).tolist()),
+                     others_add=(None if others_add is None else np.asarray(others_add, dtype=float).tolist()),
+                     design=design.as_dict()))
 
 
 def summarise(m: Model, res, unit, n_units, k, inputs):
@@ -190,6 +210,8 @@ def summarise(m: Model, res, unit, n_units, k, inputs):
         "fragments_10cm_by_shell_end": sum(res.pop(names[i])[:, -1] for i in track).tolist(),
         "fragments_1_10cm_by_shell_end": sum(res.pop(names[i])[:, -1] for i in small).tolist(),
         "intact_derelicts": res.total([n for n in ("AD", "P", "B", "D") if n in m.idx]).tolist(),
+        # fragments of 1 cm and more in each shell, each year: [time][shell]
+        "fragments_by_shell": np.round(sum(res.pop(names[i]) for i in m.frag_idx).T, 1).tolist(),
         "made_10cm_per_year_fleet": made_track[is_fleet].sum(axis=0).tolist(),
         "made_10cm_per_year_other": made_track[~is_fleet].sum(axis=0).tolist(),
         "made_1_10cm_per_year_fleet": made_small[is_fleet].sum(axis=0).tolist(),

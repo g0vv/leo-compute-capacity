@@ -1,0 +1,360 @@
+{
+ "source": "GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0; currentcat Updated 2026 Dec 10 0138:39",
+ "note": "density: multiple of even mixing; plates: share of one-sided area exposed, tumbling = 0.5",
+ "model_speed_kms": 10.0,
+ "h_edges_km": [
+  300.0,
+  350.0,
+  400.0,
+  450.0,
+  500.0,
+  550.0,
+  600.0,
+  650.0,
+  700.0,
+  750.0,
+  800.0,
+  850.0,
+  900.0,
+  950.0,
+  1000.0,
+  1050.0,
+  1100.0
+ ],
+ "bands": {
+  "550-600 km": {
+   "30 deg group (29.0 deg)": {
+    "tracked fragments": {
+     "objects": 1175,
+     "density": 0.7035837451454279,
+     "speed_mean_kms": 9.734496702712265,
+     "speed_of_impacts_kms": 10.79044387315874,
+     "rate_against_model": 0.6849033647200115,
+     "plate_facing_flight": 0.708795475777489,
+     "plate_facing_sideways": 0.6681016861305443,
+     "plate_lying_flat": 0.006958712368290534
+    },
+    "dead payloads and rocket bodies": {
+     "objects": 531,
+     "density": 0.7734073613314519,
+     "speed_mean_kms": 8.406754884305265,
+     "speed_of_impacts_kms": 10.124845350118356,
+     "rate_against_model": 0.650184611243083,
+     "plate_facing_flight": 0.6665620559792682,
+     "plate_facing_sideways": 0.6977035746977946,
+     "plate_lying_flat": 0.006409124271053756
+    },
+    "active satellites of others": {
+     "objects": 803,
+     "density": 0.7401751016152166,
+     "speed_mean_kms": 8.912857363143079,
+     "speed_of_impacts_kms": 10.360208523201353,
+     "rate_against_model": 0.659707510444636,
+     "plate_facing_flight": 0.6842913372533516,
+     "plate_facing_sideways": 0.6879743155474685,
+     "plate_lying_flat": 0.00045878502785706205
+    },
+    "Starlink": {
+     "objects": 8,
+     "density": 0.6915750135330412,
+     "speed_mean_kms": 8.38791757988382,
+     "speed_of_impacts_kms": 9.008418398399165,
+     "rate_against_model": 0.5800874213822188,
+     "plate_facing_flight": 0.5946917015270305,
+     "plate_facing_sideways": 0.7838831684500074,
+     "plate_lying_flat": 0.00016552234836310744
+    }
+   },
+   "sun-synchronous group (97.7 deg)": {
+    "tracked fragments": {
+     "objects": 1175,
+     "density": 1.3447852286110336,
+     "speed_mean_kms": 7.9493479905297795,
+     "speed_of_impacts_kms": 12.571556612579482,
+     "rate_against_model": 1.0690165754753251,
+     "plate_facing_flight": 0.8263788163786824,
+     "plate_facing_sideways": 0.4106073108026949,
+     "plate_lying_flat": 0.005219449441710348
+    },
+    "dead payloads and rocket bodies": {
+     "objects": 531,
+     "density": 1.1893048274689817,
+     "speed_mean_kms": 8.397556505662104,
+     "speed_of_impacts_kms": 12.801267094478552,
+     "rate_against_model": 0.9987254491127493,
+     "plate_facing_flight": 0.8432672036781488,
+     "plate_facing_sideways": 0.3995858985492217,
+     "plate_lying_flat": 0.004074350868051168
+    },
+    "active satellites of others": {
+     "objects": 803,
+     "density": 1.1886217869566182,
+     "speed_mean_kms": 7.884696256794885,
+     "speed_of_impacts_kms": 12.881348152533635,
+     "rate_against_model": 0.9371921754361695,
+     "plate_facing_flight": 0.8510772276932003,
+     "plate_facing_sideways": 0.4156600028836622,
+     "plate_lying_flat": 0.0005456544944675955
+    },
+    "Starlink": {
+     "objects": 8,
+     "density": 0.99913185611695,
+     "speed_mean_kms": 10.703901733962264,
+     "speed_of_impacts_kms": 12.495374110522677,
+     "rate_against_model": 1.0694609207147157,
+     "plate_facing_flight": 0.8250059193888369,
+     "plate_facing_sideways": 0.41566430602219734,
+     "plate_lying_flat": 0.00012970857265004267
+    }
+   }
+  },
+  "700-750 km": {
+   "30 deg group (30.0 deg)": {
+    "tracked fragments": {
+     "objects": 3171,
+     "density": 0.7191125652831423,
+     "speed_mean_kms": 10.041693553495763,
+     "speed_of_impacts_kms": 10.775937439044865,
+     "rate_against_model": 0.7221108011041532,
+     "plate_facing_flight": 0.717662637079945,
+     "plate_facing_sideways": 0.6616666035175077,
+     "plate_lying_flat": 0.0048962153192755485
+    },
+    "dead payloads and rocket bodies": {
+     "objects": 472,
+     "density": 0.805858806700845,
+     "speed_mean_kms": 8.587440622998372,
+     "speed_of_impacts_kms": 10.171492912377236,
+     "rate_against_model": 0.6920264653063829,
+     "plate_facing_flight": 0.6769807052750888,
+     "plate_facing_sideways": 0.6899135995133245,
+     "plate_lying_flat": 0.008551728000528972
+    },
+    "active satellites of others": {
+     "objects": 81,
+     "density": 0.7942366165501139,
+     "speed_mean_kms": 9.033100308146905,
+     "speed_of_impacts_kms": 10.523913855877401,
+     "rate_against_model": 0.7174419025700389,
+     "plate_facing_flight": 0.7024707227958328,
+     "plate_facing_sideways": 0.6641549896035518,
+     "plate_lying_flat": 0.0016104543760111264
+    }
+   },
+   "sun-synchronous group (97.2 deg)": {
+    "tracked fragments": {
+     "objects": 3171,
+     "density": 1.3807228674515324,
+     "speed_mean_kms": 8.209367530249374,
+     "speed_of_impacts_kms": 12.404758775856294,
+     "rate_against_model": 1.133486147632942,
+     "plate_facing_flight": 0.826804617179246,
+     "plate_facing_sideways": 0.40319413505954743,
+     "plate_lying_flat": 0.004740406507873583
+    },
+    "dead payloads and rocket bodies": {
+     "objects": 472,
+     "density": 1.2390201901880056,
+     "speed_mean_kms": 8.426633772576775,
+     "speed_of_impacts_kms": 12.383238689516759,
+     "rate_against_model": 1.0440769379542747,
+     "plate_facing_flight": 0.8247713834671038,
+     "plate_facing_sideways": 0.4253176404752475,
+     "plate_lying_flat": 0.006136850309785417
+    },
+    "active satellites of others": {
+     "objects": 81,
+     "density": 1.2842768087884546,
+     "speed_mean_kms": 8.027947762300046,
+     "speed_of_impacts_kms": 12.454338901705054,
+     "rate_against_model": 1.0310107133287119,
+     "plate_facing_flight": 0.8315400803437183,
+     "plate_facing_sideways": 0.42149060701410385,
+     "plate_lying_flat": 0.0018052238590444143
+    }
+   }
+  },
+  "950-1000 km": {
+   "30 deg group (30.0 deg)": {
+    "tracked fragments": {
+     "objects": 2699,
+     "density": 0.7503716467322857,
+     "speed_mean_kms": 9.719159984135064,
+     "speed_of_impacts_kms": 10.58140504021776,
+     "rate_against_model": 0.7292982082149965,
+     "plate_facing_flight": 0.7182544378045537,
+     "plate_facing_sideways": 0.6428252041684033,
+     "plate_lying_flat": 0.00940975330574701
+    },
+    "dead payloads and rocket bodies": {
+     "objects": 683,
+     "density": 0.7272392502892674,
+     "speed_mean_kms": 8.963916686922868,
+     "speed_of_impacts_kms": 9.777670541670668,
+     "rate_against_model": 0.6518912051053241,
+     "plate_facing_flight": 0.6634298412492999,
+     "plate_facing_sideways": 0.7190587765218223,
+     "plate_lying_flat": 0.004829169050233938
+    },
+    "active satellites of others": {
+     "objects": 162,
+     "density": 0.789929842789314,
+     "speed_mean_kms": 8.161126859967089,
+     "speed_of_impacts_kms": 9.323740112679683,
+     "rate_against_model": 0.6446717657477451,
+     "plate_facing_flight": 0.6324427688884064,
+     "plate_facing_sideways": 0.7276044040804027,
+     "plate_lying_flat": 0.0016410968464339482
+    }
+   },
+   "sun-synchronous group (99.4 deg)": {
+    "tracked fragments": {
+     "objects": 2699,
+     "density": 1.3634618477045737,
+     "speed_mean_kms": 8.118064639065052,
+     "speed_of_impacts_kms": 12.146445241940006,
+     "rate_against_model": 1.10686714125648,
+     "plate_facing_flight": 0.8252136337862408,
+     "plate_facing_sideways": 0.4089439606000658,
+     "plate_lying_flat": 0.009568462371401609
+    },
+    "dead payloads and rocket bodies": {
+     "objects": 683,
+     "density": 1.395631941797012,
+     "speed_mean_kms": 10.591118975278212,
+     "speed_of_impacts_kms": 12.78366463898765,
+     "rate_against_model": 1.4781303941270711,
+     "plate_facing_flight": 0.8678233201349881,
+     "plate_facing_sideways": 0.31706725153412463,
+     "plate_lying_flat": 0.0025891687185019214
+    },
+    "active satellites of others": {
+     "objects": 162,
+     "density": 1.3504964158636954,
+     "speed_mean_kms": 10.910544716663901,
+     "speed_of_impacts_kms": 12.8291811476609,
+     "rate_against_model": 1.4734651534975176,
+     "plate_facing_flight": 0.8706746889902837,
+     "plate_facing_sideways": 0.32362602618719266,
+     "plate_lying_flat": 0.0009480101107499607
+    }
+   }
+  }
+ },
+ "by_shell": {
+  "30 deg": {
+   "inclination_deg": 30.0,
+   "density": [
+    0.942297043579909,
+    0.8956822892327351,
+    0.8039961399137677,
+    0.7848289693470486,
+    0.7885385092834168,
+    0.7426543832203961,
+    0.7406068798917692,
+    0.7354813354840344,
+    0.7191125652831423,
+    0.7135482548581722,
+    0.7088455943882044,
+    0.7203423622532811,
+    0.7384678879279816,
+    0.7503716467322857,
+    0.7449220171261934,
+    0.7349018280049493
+   ],
+   "speed_mean_kms": [
+    7.2779981797190345,
+    8.432400664213187,
+    8.779413755263706,
+    9.036116725969416,
+    8.985492220526302,
+    9.776892952220921,
+    9.730031969126966,
+    9.838545347060986,
+    10.041693553495763,
+    10.159753047116608,
+    10.48397415058983,
+    10.22883117486167,
+    9.811970543503396,
+    9.719159984135064,
+    9.706053729101546,
+    9.62474041195736
+   ],
+   "speed_of_impacts_kms": [
+    9.453255226265709,
+    10.469154850359663,
+    10.25173145925058,
+    10.480312256518854,
+    10.475822006571553,
+    10.800793231683858,
+    10.741204188770142,
+    10.775209516548669,
+    10.775937439044865,
+    10.812631933817038,
+    11.033891614206384,
+    10.873676266648463,
+    10.610752365315264,
+    10.58140504021776,
+    10.573738567757916,
+    10.47441727932596
+   ]
+  },
+  "sun-synchronous": {
+   "inclination_deg": 98.0,
+   "density": [
+    1.0811890402121616,
+    1.1387345657822776,
+    1.243884846171121,
+    1.2825782732138915,
+    1.307080260868149,
+    1.3783304785801236,
+    1.3780691056616503,
+    1.3927898370488776,
+    1.407398013128359,
+    1.4173738340743267,
+    1.4867724835749185,
+    1.4293611603165044,
+    1.3262722299252057,
+    1.2681888935102985,
+    1.271239436155024,
+    1.2671085130326687
+   ],
+   "speed_mean_kms": [
+    9.342962076169224,
+    8.610849796348193,
+    8.348971176546728,
+    8.286364948654217,
+    8.141172273205086,
+    7.833442289532897,
+    7.821929168730451,
+    7.688703806233856,
+    7.787708156233181,
+    7.5939054577676846,
+    7.154608297016233,
+    7.5821033429055005,
+    8.187671785124948,
+    8.346091736279345,
+    8.080641848841012,
+    7.945417435925901
+   ],
+   "speed_of_impacts_kms": [
+    12.885946879467182,
+    12.720641516473746,
+    12.787566685045421,
+    12.766956606075528,
+    12.634454006206271,
+    12.5599795855188,
+    12.507860826334587,
+    12.401257027718792,
+    12.387713400548389,
+    12.289421915262004,
+    12.16872519564236,
+    12.192685712978845,
+    12.217546861225951,
+    12.159491046369004,
+    12.09493518834673,
+    12.082004093463176
+   ]
+  }
+ }
+}

@@ -35,7 +35,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from . import crossing
+from . import atmosphere, crossing
 from .sbm import FragmentTables, collision_mass
 
 SEC_PER_YEAR = 365.25 * 24 * 3600
@@ -116,8 +116,13 @@ class Event:
 class Model:
     def __init__(self, objs, h_edges_km, frag_edges_kg=None, rules="components", v_rel_kms=10.0,
                  lc_m=0.01, am_model="mixture", v_rate_kms=None, dv_energy_kms=None, plate_rule="thin",
-                 strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0, frag_spread="circular"):
+                 strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0, frag_spread="circular",
+                 atmosphere="vallado", fleet_geometry=None):
         self.objs = list(objs)
+        self.atmosphere = atmosphere           # see atmosphere.py
+        # {"density": x, "speed": v}: how a fleet object meets everything that is not of the fleet, in place of a
+        # well-mixed shell at v_rel_kms: x times the mean density (a scalar or one value per shell), at v km/s
+        self.fleet_geometry = fleet_geometry
         # where the fragments of a break-up go. "circular": to the shell of their new mean height, as if on a
         # circular orbit there (pySSEM's fragment spreading). "perigee": those thrown upward stay in the shell
         # they were made in, where their lowest point remains. "none": all stay in that shell.
@@ -155,30 +160,72 @@ class Model:
         self.events = []
         for i in range(ns):
             for j in range(i, ns):
-                self.events.extend(self._events_pyssem(i, j) if pys else self._events_components(i, j))
+                new = self._events_pyssem(i, j) if pys else self._events_components(i, j)
+                a, b = self.objs[i], self.objs[j]
+                if self.fleet_geometry is not None and (a.group == "fleet") != (b.group == "fleet"):
+                    for e in new:
+                        e.k_rate = e.k_rate * np.asarray(self.fleet_geometry["density"], dtype=float)
+                self.events.extend(new)
         self._assemble()
 
     # -- drag and retirement: linear in the populations --------------------------------------
-    def _build_linear(self):
+    def _drag_operator(self, rho_edges):
         ns, nsh = len(self.objs), self.n_shells
         L = np.zeros((self.n_state, self.n_state))
         r_edges_m = (RE_KM + self.h_edges) * 1000.0
-        rho = density_vallado(self.h_edges)
         dh_m = np.diff(self.h_edges) * 1000.0
         for s, o in enumerate(self.objs):
             if o.drag:
-                sink = o.beta * np.sqrt(MU * r_edges_m) * SEC_PER_YEAR * rho    # m/yr through each edge
+                sink = o.beta * np.sqrt(MU * r_edges_m) * SEC_PER_YEAR * rho_edges   # m/yr through each edge
                 for k in range(nsh):
                     L[s * nsh + k, s * nsh + k] -= sink[k] / dh_m[k]
                     if k < nsh - 1:
                         L[s * nsh + k, s * nsh + k + 1] += sink[k + 1] / dh_m[k]
+        return L
+
+    def _build_linear(self):
+        ns, nsh = len(self.objs), self.n_shells
+        L = np.zeros((self.n_state, self.n_state))
+        for s, o in enumerate(self.objs):
             if o.active and o.life:
                 for k in range(nsh):
                     L[s * nsh + k, s * nsh + k] -= 1.0 / o.life
                     if o.derelict is not None:
                         d = self.idx[o.derelict]
                         L[d * nsh + k, s * nsh + k] += (1.0 - o.pmd) / o.life
-        self.L = L
+        self.L_rest, self._cycle = L, None
+        atm = atmosphere.parse(self.atmosphere)
+        if atm[0] == "vallado":
+            drag = self._drag_operator(density_vallado(self.h_edges))
+        elif atm[0] == "static":
+            drag = self._drag_operator(atmosphere.density(self.h_edges, atm[1]))
+        else:
+            # the operator is linear in density, and the table is linear in F10.7 between its values:
+            # interpolating the operators built at those values is exact
+            f = atmosphere.nodes()
+            rho = np.array([atmosphere.density(self.h_edges, x) for x in f])          # [F10.7 value, edge]
+            beta = np.array([o.beta if o.drag else 0.0 for o in self.objs])
+            r_edges_m = (RE_KM + self.h_edges) * 1000.0
+            coef = beta[:, None] * (np.sqrt(MU * r_edges_m) * SEC_PER_YEAR)[None, :nsh]   # m/yr per unit density
+            self._cycle = (f, rho, atm[1:], coef, np.diff(self.h_edges) * 1000.0)
+            ts = np.linspace(0.0, atmosphere.PERIOD_YR, 220, endpoint=False)
+            drag = self._drag_operator(np.mean([self._rho_at(t) for t in ts], axis=0))
+        self.L = self.L_rest + drag            # with a cycle: the mean over one cycle (used for the steady sources)
+
+    def _rho_at(self, t):
+        f, rho, par = self._cycle[:3]
+        x = float(np.clip(atmosphere.cycle_f107(t, *par), f[0], f[-1]))
+        k = int(min(np.searchsorted(f, x, side="right") - 1, len(f) - 2))
+        w = (x - f[k]) / (f[k + 1] - f[k])
+        return (1.0 - w) * rho[k] + w * rho[k + 1]
+
+    def _drag_cycle(self, n, t):
+        """Drag term [species, shell] at time t: what sinks out of each shell and in from the one above."""
+        coef, dh = self._cycle[3], self._cycle[4]
+        flux = coef * self._rho_at(t)[None, :-1] * n
+        out = -flux
+        out[:, :-1] += flux[:, 1:]
+        return out / dh[None, :]
 
     # -- collision rules ---------------------------------------------------------------------
     def _avoid(self, a, b):
@@ -198,6 +245,8 @@ class Model:
     def _pair_speed(self, a, b):
         if self.v_fleet is not None and a.group == "fleet" and b.group == "fleet":
             return self.v_fleet
+        if self.fleet_geometry is not None and (a.group == "fleet") != (b.group == "fleet"):
+            return float(self.fleet_geometry["speed"])
         return self.v_energy
 
     def _class_of(self, mass):
@@ -366,16 +415,47 @@ class Model:
                     if sp in col:
                         self.frag_kept[e, s, col[sp]] += num * fates[key].sum()
         self.W = W.reshape(ne * nsh, ns * nsh)
+        self._jac_parts = None
 
     # -- right-hand side ---------------------------------------------------------------------
-    def rates(self, y):
+    def rates(self, y, t=None):
+        """dy/dt without launches and sources. `t` [years] matters only with a solar cycle; without it
+        the mean over the cycle is used."""
         ns, nsh = len(self.objs), self.n_shells
         n = y.reshape(ns, nsh)
         pairs = n[self.ev_i] * n[self.ev_j]                                   # [ne, nsh]
-        d = (self.L @ y).reshape(ns, nsh)
+        if t is None or self._cycle is None:
+            d = (self.L @ y).reshape(ns, nsh)
+        else:
+            d = (self.L_rest @ y).reshape(ns, nsh) + self._drag_cycle(n, t)
         d += self.C_local @ (self.K * pairs)
         d += (pairs.reshape(-1) @ self.W).reshape(ns, nsh)
         return d.reshape(-1)
+
+    def jacobian(self, y, t=None):
+        """d rates / d y, exact. The collision terms are quadratic: pairs[e, shell] = n_i n_j."""
+        ns, nsh, ne = len(self.objs), self.n_shells, len(self.events)
+        if self._jac_parts is None:
+            from scipy import sparse
+            M = self.W.T.copy()                                               # [state, event x shell]
+            rows = (np.arange(ns)[:, None, None] * nsh + np.arange(nsh)[None, None, :])       # [s, e, shell]
+            cols = (np.arange(ne)[None, :, None] * nsh + np.arange(nsh)[None, None, :])
+            val = self.C_local[:, :, None] * self.K[None, :, :]
+            np.add.at(M, (np.broadcast_to(rows, val.shape).ravel(), np.broadcast_to(cols, val.shape).ravel()), val.ravel())
+            col = np.arange(ne * nsh)
+            sh = np.tile(np.arange(nsh), ne)
+            one = np.ones(ne * nsh)
+            Si = sparse.csr_matrix((one, (np.repeat(self.ev_i, nsh) * nsh + sh, col)), shape=(self.n_state, ne * nsh))
+            Sj = sparse.csr_matrix((one, (np.repeat(self.ev_j, nsh) * nsh + sh, col)), shape=(self.n_state, ne * nsh))
+            self._jac_parts = (M, Si, Sj)
+        M, Si, Sj = self._jac_parts
+        n = y.reshape(ns, nsh)
+        J = (Si @ (M * n[self.ev_j].reshape(-1)[None, :]).T).T + (Sj @ (M * n[self.ev_i].reshape(-1)[None, :]).T).T
+        if t is None or self._cycle is None:
+            J += self.L
+        else:
+            J += self.L_rest + self._drag_operator(self._rho_at(t))
+        return J
 
     def sl(self, name):
         i = self.idx[name]
@@ -395,7 +475,7 @@ class Model:
         return src
 
     def run(self, x0, years, fleets=None, steps_per_year=1, rtol=1e-5, atol=1e-3, tau=0.25, runaway_factor=30.0,
-            source=None):
+            source=None, exact_jacobian=False):
         """Integrate. `fleets` maps an active species to target(t) -> satellites per shell; each
         fleet is launched to stay on target: planned retirements plus replacement of losses.
         `source` (from steady_source) is added every year; where it is a net loss it scales with
@@ -419,7 +499,7 @@ class Model:
 
         def rhs(t, y):
             y = np.maximum(y, 0.0)
-            return self.rates(y) + launch(t, y) + gain + loss * y
+            return self.rates(y, t) + launch(t, y) + gain + loss * y
 
         nsh = self.n_shells
         frag_rows = np.concatenate([np.arange(i * nsh, (i + 1) * nsh) for i in self.frag_idx])
@@ -429,9 +509,20 @@ class Model:
             return cap - y[frag_rows].sum()
         runaway.terminal = True
 
+        def jac(t, y):                           # the solver's own estimate costs one rhs per state
+            y = np.maximum(y, 0.0)
+            J = self.jacobian(y, t)
+            diag = np.zeros_like(y) + loss
+            for name, target in fleets.items():
+                sl = self.sl(name)
+                tgt = np.asarray(target(t), dtype=float)
+                diag[sl] -= np.where(tgt / life[name] + (tgt - y[sl]) / tau > 0.0, 1.0 / tau, 0.0)
+            J[np.diag_indices_from(J)] += diag
+            return J
+
         t_eval = np.linspace(0.0, years, int(round(years * steps_per_year)) + 1)
         sol = solve_ivp(rhs, (0.0, float(years)), x0, method="LSODA", t_eval=t_eval, rtol=rtol, atol=atol,
-                        events=[runaway])
+                        events=[runaway], jac=jac if exact_jacobian else None)
         if sol.status < 0:
             raise RuntimeError(sol.message)
         y = np.maximum(sol.y, 0.0)

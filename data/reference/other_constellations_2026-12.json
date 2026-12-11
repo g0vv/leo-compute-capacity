@@ -1,0 +1,2376 @@
+{
+"what": "Constellations licensed, filed or announced for 300-1,100 km, other than SpaceX's Starmind. A survey of public sources made on 2026-12-11 by web search; rows marked 'confirmed' had their total read in a regulator's document during the survey. Not re-read line by line since: use as a scenario input, not as a finding.",
+"as_of": "2026-12-11 (in-orbit counts from planet4589.org pages last updated 2026-12-08, unless a row gives another date)",
+"how_to_read": {
+"status_class": "licensed = a regulator has granted it; filed_not_granted = application pending at the FCC; itu_filing_only = ITU coordination filing, which gives a priority date and is not permission to launch; government_programme = no public licence; announced = company statement only.",
+"confidence": "confirmed = total and altitudes read in a regulator document for this table; partly = total from a regulator notice or consistent secondary reports, altitude split from the tracker or trade press; unconfirmed = tracker or press only, or sources conflict.",
+"shells": "altitude_km is the nominal shell centre. Rows with aggregated: true sum many shells of a tracker model into one 100 km band (see altitude_range_km, n_shells). satellites: null means the licence gives no number for that shell.",
+"bands": "100 km bands by nominal shell altitude; the last band is 1000-1100 km inclusive. A shell at exactly 300 km is counted."
+},
+"caveats": [
+"Starlink Gen1 (4,408) is counted in 500-599 km because that is the licensed altitude; nearly all of it now flies at 460-483 km.",
+"E-Space band figures use the tracker shell list, which sums to about 10,000 more than the 327,320 announced.",
+"Paper filings dominate: E-Space (two filings), CTC-1, CTC-2, Orbital Compute, SpaceX Gen3, Starcloud and Project Sunrise account for most satellites in every band.",
+"Possible double counting: Amazon Leo D2D and the Globalstar filing; CTC-1 and CTC-2."
+],
+"systems": [
+{
+"operator": "SpaceX",
+"system": "Starlink Gen1",
+"status": "licensed/authorised; deployed, now being lowered and retired",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "FCC (United States): Third Modification Order FCC 21-48, 27 Apr 2021",
+"satellites_total": 4408,
+"in_orbit": 3066,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 550,
+"inclination_deg": 53,
+"satellites": 1584
+},
+{
+"altitude_km": 540,
+"inclination_deg": 53.2,
+"satellites": 1584
+},
+{
+"altitude_km": 570,
+"inclination_deg": 70,
+"satellites": 720
+},
+{
+"altitude_km": 560,
+"inclination_deg": 97.6,
+"satellites": 348
+},
+{
+"altitude_km": 560,
+"inclination_deg": 97.6,
+"satellites": 172
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/FCC-21-48A1.pdf",
+"https://planet4589.org/space/con/star/stats.html",
+"https://planet4589.org/space/con/conlist.html",
+"https://www.theregister.com/2026/01/02/starlink_lower_orbits/"
+],
+"notes": "Licensed shells and counts read in FCC 21-48 (altitudes are centre values, +/-30 km). In orbit: 4,714 Gen1-hardware satellites launched, 3,066 in orbit, 3,055 working, 1,539 on station (tracker, 8 Dec 2026). IMPORTANT: the licensed altitude is 540-570 km, but the fleet no longer flies there. SpaceX announced in Jan 2026 that all ~4,400 satellites near 550 km would be lowered to ~480 km during 2026 (The Register); the tracker shows 1,525 of the 1,539 on-station Gen1 satellites at 460-483 km and only 14 above 500 km. No FCC order authorising Gen1 operation below 510 km was found; DA 26-36 (Gen2) is the only 2026 order located that authorises 475-485 km shells. Band totals use the licensed 500-599 km band; see observed_on_station for where the satellites are."
+},
+{
+"operator": "SpaceX",
+"system": "Starlink Gen2 (V2 mini, Gen2 Upgrade / V3)",
+"status": "licensed/authorised for 15,000 of 29,988 applied for; remaining 14,988 (incl. shells above 600 km) deferred; under deployment",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "FCC (United States): DA 26-36, 9 Jan 2026 (second tranche of 7,500); first partial grant FCC 22-91, 1 Dec 2022",
+"satellites_total": 15000,
+"in_orbit": 8105,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 340,
+"inclination_deg": 53,
+"satellites": null
+},
+{
+"altitude_km": 345,
+"inclination_deg": 48,
+"satellites": null
+},
+{
+"altitude_km": 350,
+"inclination_deg": 38,
+"satellites": null
+},
+{
+"altitude_km": 355,
+"inclination_deg": 43,
+"satellites": null
+},
+{
+"altitude_km": 360,
+"inclination_deg": 96.9,
+"satellites": null
+},
+{
+"altitude_km": 365,
+"inclination_deg": 32,
+"satellites": null,
+"note": "28 or 32 deg"
+},
+{
+"altitude_km": 475,
+"inclination_deg": 32,
+"satellites": null,
+"note": "28 or 32 deg"
+},
+{
+"altitude_km": 480,
+"inclination_deg": 53,
+"satellites": null
+},
+{
+"altitude_km": 485,
+"inclination_deg": 43,
+"satellites": null
+},
+{
+"altitude_km": 525,
+"inclination_deg": 53,
+"satellites": null,
+"note": "being vacated: satellites to be lowered to 480 km"
+},
+{
+"altitude_km": 530,
+"inclination_deg": 43,
+"satellites": null,
+"note": "being vacated: to 485 km"
+},
+{
+"altitude_km": 535,
+"inclination_deg": 33,
+"satellites": null,
+"note": "being vacated: to 475 km"
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf",
+"https://docs.fcc.gov/public/attachments/FCC-22-91A1.pdf",
+"https://docs.fcc.gov/public/attachments/DOC-417881A1.pdf",
+"https://planet4589.org/space/con/star/stats.html",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Total, shell list and deadlines read in DA 26-36. The FCC does NOT fix a number per shell: SpaceX may distribute the 15,000 flexibly, up to 72 planes x 144 satellites in each of the 340/345/350/355/365 km shells and up to 56 planes x 120 in the 480 and 485 km shells. So the 15,000 cannot be split between the 300-399 and 400-499 km bands from the licence; it is reported as unallocated in band_totals. Observed split on 8 Dec 2026 (tracker): 633 on station at 352-359 km, 7,104 at 438-483 km. In orbit: 8,336 Gen2-hardware satellites launched, 8,053 in orbit, 7,739 on station; plus 72 V3 launched, 52 in orbit (tracker). The tracker counts the 70 deg and 97 deg V2-mini satellites as Gen2 hardware although those inclinations are Gen1-licence shells; the split between the two licences is by hardware, not by call sign. The tracker lists 30,456 planned for Gen2, which is the application as modelled, not the grant; the regulator figure is 15,000."
+},
+{
+"operator": "SpaceX",
+"system": "SpaceX D2D Constellation (VLEO direct-to-device, call sign S00735)",
+"status": "licensed/authorised (granted in part, some bands deferred); not yet deployed",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "FCC (United States): DA 26-1078, 7 Oct 2026",
+"satellites_total": 15000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 335,
+"inclination_deg": 26,
+"satellites": null
+},
+{
+"altitude_km": 334,
+"inclination_deg": 32,
+"satellites": null
+},
+{
+"altitude_km": 333,
+"inclination_deg": 38,
+"satellites": null
+},
+{
+"altitude_km": 331,
+"inclination_deg": 48,
+"satellites": null
+},
+{
+"altitude_km": 330,
+"inclination_deg": 53,
+"satellites": null
+},
+{
+"altitude_km": 329,
+"inclination_deg": 60,
+"satellites": null
+},
+{
+"altitude_km": 328,
+"inclination_deg": 69,
+"satellites": null
+},
+{
+"altitude_km": 327,
+"inclination_deg": 76,
+"satellites": null
+},
+{
+"altitude_km": 326,
+"inclination_deg": 96.87,
+"satellites": null
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DA-26-1078A1.pdf",
+"https://www.satellitetoday.com/connectivity/2026/10/07/fcc-grants-spacex-approval-for-15000-direct-to-device-satellites-in-mss-spectrum/",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Total, nine shells (326-335 km) and deadlines read in DA 26-1078. No per-shell count in the grant, but all shells lie in the 300-399 km band, so the whole 15,000 is assigned there. Separate from the Starlink Gen2 licence. Use of the EchoStar spectrum is conditioned on the second step of that transaction (about 30 Nov 2027). The tracker does not list this system separately; in_orbit 0 means no satellite attributed to this call sign was found (existing direct-to-cell payloads fly on Gen2 satellites)."
+},
+{
+"operator": "SpaceX",
+"system": "Starlink Gen3 (100,000-satellite VLEO application)",
+"status": "filed, not yet granted",
+"status_class": "filed_not_granted",
+"confidence": "partly",
+"authority": "FCC (United States): application ICFS SAT-LOA-20260630-00264, reported filed 6 Jul 2026",
+"satellites_total": 100000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 323,
+"inclination_deg": 26,
+"satellites": 5000
+},
+{
+"altitude_km": 323.5,
+"inclination_deg": 32,
+"satellites": 5000
+},
+{
+"altitude_km": 324,
+"inclination_deg": 38,
+"satellites": 5000
+},
+{
+"altitude_km": 324.5,
+"inclination_deg": 43,
+"satellites": 5000
+},
+{
+"altitude_km": 325,
+"inclination_deg": 48,
+"satellites": 5000
+},
+{
+"altitude_km": 325.5,
+"inclination_deg": 53,
+"satellites": 5000
+},
+{
+"altitude_km": 326,
+"inclination_deg": 60,
+"satellites": 5000
+},
+{
+"altitude_km": 326.5,
+"inclination_deg": 69,
+"satellites": 5000
+},
+{
+"altitude_km": 327,
+"inclination_deg": 76,
+"satellites": 5000
+},
+{
+"altitude_km": 327.5,
+"inclination_deg": 96.9,
+"satellites": 5000
+},
+{
+"altitude_km": 473,
+"inclination_deg": 26,
+"satellites": 5000
+},
+{
+"altitude_km": 473.5,
+"inclination_deg": 32,
+"satellites": 5000
+},
+{
+"altitude_km": 474,
+"inclination_deg": 38,
+"satellites": 5000
+},
+{
+"altitude_km": 474.5,
+"inclination_deg": 43,
+"satellites": 5000
+},
+{
+"altitude_km": 475,
+"inclination_deg": 48,
+"satellites": 5000
+},
+{
+"altitude_km": 475.5,
+"inclination_deg": 53,
+"satellites": 5000
+},
+{
+"altitude_km": 476,
+"inclination_deg": 60,
+"satellites": 5000
+},
+{
+"altitude_km": 476.5,
+"inclination_deg": 69,
+"satellites": 5000
+},
+{
+"altitude_km": 477,
+"inclination_deg": 76,
+"satellites": 5000
+},
+{
+"altitude_km": 477.5,
+"inclination_deg": 96.9,
+"satellites": 5000
+}
+],
+"sources": [
+"https://lightreading.com/satellite/spacex-and-a-startup-file-separate-plans-to-deploy-100k-satellites",
+"https://www.space.com/space-exploration/satellites/spacex-wants-to-launch-100-000-starlink-satellites-to-orbit",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Total (up to 100,000) and altitude range (323 to 477 km) from trade press quoting the application; file number from the application link in Light Reading. The per-shell split (20 shells of 5,000: ten at 323-327.5 km, ten at 473-477.5 km) is from the tracker only; the FCC application itself was not read. Not the orbital-data-centre system, which is excluded from this file."
+},
+{
+"operator": "Amazon (Kuiper Systems LLC)",
+"system": "Amazon Leo Gen1 (formerly Project Kuiper)",
+"status": "licensed/authorised; under deployment",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "FCC (United States): 2020 grant (35 FCC Rcd 8324), modified by DA 24-224 (8 Mar 2024); milestone waiver DA 26-553 (5 Jun 2026)",
+"satellites_total": 3232,
+"in_orbit": 428,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 590,
+"inclination_deg": 33,
+"satellites": 782
+},
+{
+"altitude_km": 590,
+"inclination_deg": 30,
+"satellites": 2
+},
+{
+"altitude_km": 610,
+"inclination_deg": 42,
+"satellites": 1292
+},
+{
+"altitude_km": 630,
+"inclination_deg": 51.9,
+"satellites": 1156
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DA-26-553A1.pdf",
+"https://docs.fcc.gov/public/attachments/DA-24-224A1.pdf",
+"https://planet4589.org/space/con/kp/stats.html",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Total 3,232 (reduced from 3,236) and deadlines read in DA 26-553 and DA 24-224. Per-shell split from the tracker (782+2 / 1,292 / 1,156 = 3,232); the 2020 grant had 784 / 1,296 / 1,156. In orbit: 474 launched, 428 in orbit, 383 on station at 630 km, 51.9 deg (tracker, 8 Dec 2026). Amazon told the FCC it expected about 700 deployed by 30 Jul 2026 (DA 26-553, para 8)."
+},
+{
+"operator": "Amazon (Kuiper Systems LLC)",
+"system": "Amazon Leo Gen2 system and Polar system",
+"status": "licensed/authorised; not yet deployed",
+"status_class": "licensed",
+"confidence": "partly",
+"authority": "FCC (United States): grant stamp of 10 Feb 2026, ICFS SAT-LOA-20211104-00145 and SAT-AMD-20250311-00068 (cited in DA 26-553)",
+"satellites_total": 4504,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 590,
+"inclination_deg": 33,
+"satellites": 780,
+"note": "Gen2"
+},
+{
+"altitude_km": 610,
+"inclination_deg": 42,
+"satellites": 1280,
+"note": "Gen2"
+},
+{
+"altitude_km": 630,
+"inclination_deg": 51.9,
+"satellites": 1152,
+"note": "Gen2"
+},
+{
+"altitude_km": 600,
+"inclination_deg": 82,
+"satellites": 152,
+"note": "Polar system; shell from tracker only"
+},
+{
+"altitude_km": 620,
+"inclination_deg": 66,
+"satellites": 800,
+"note": "Polar system; shell from tracker only"
+},
+{
+"altitude_km": 650,
+"inclination_deg": 80,
+"satellites": 340,
+"note": "Polar system; shell from tracker only"
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DA-26-553A1.pdf",
+"https://www.fierce-network.com/broadband/fcc-gives-amazon-leo-thumbs-launch-more-satellites",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Totals (Gen2 3,212 + Polar 1,292 = 4,504) and the milestone schedule read in DA 26-553. Gen2 shell centres 590/610/630 km with 33/42/51.9 deg are quoted from the grant by a search summary; the per-shell counts and all three Polar shells come from the tracker. All shells lie between 590 and 650 km."
+},
+{
+"operator": "Amazon (Kuiper Systems LLC)",
+"system": "Amazon Leo D2D System (call sign S00917)",
+"status": "filed, not yet granted (accepted for filing 18 Aug 2026)",
+"status_class": "filed_not_granted",
+"confidence": "confirmed",
+"authority": "FCC (United States): application ICFS SAT-LOA-20260601-00224, filed 24 Jul 2026; public notice DA 26-866",
+"satellites_total": 5105,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 510,
+"inclination_deg": 56.3,
+"satellites": null
+},
+{
+"altitude_km": 540,
+"inclination_deg": 84,
+"satellites": 595
+},
+{
+"altitude_km": 560,
+"inclination_deg": 58.2,
+"satellites": null
+},
+{
+"altitude_km": 570,
+"inclination_deg": 73,
+"satellites": 1540
+},
+{
+"altitude_km": 580,
+"inclination_deg": 55.7,
+"satellites": null
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DA-26-866A1.pdf",
+"https://planet4589.org/space/con/conlist.html",
+"https://www.aboutamazon.com/news/amazon-leo/amazon-leo-direct-to-device-satellite-service-explained"
+],
+"notes": "Total 5,105 and altitude range 510-580 km read in FCC public notice DA 26-866. DISAGREEMENT: the tracker lists 11,045 (it shows 2,970 satellites in EACH of the 510, 560 and 580 km shells, plus 595 and 1,540). 2,970 + 595 + 1,540 = 5,105, so the 2,970 is most likely the total across those three shells; the regulator figure is 5,105. Per-shell counts for the three inclined shells are therefore left empty. All shells are in the 500-599 km band. Amazon intends to combine this with Globalstar assets (transfer application pending, GN Docket 26-134)."
+},
+{
+"operator": "Eutelsat OneWeb",
+"system": "OneWeb Gen1",
+"status": "licensed/authorised; deployed. OUTSIDE the 300-1,100 km range",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "United Kingdom (licensing administration); FCC market access FCC 17-77 (June 2017) for 720 satellites",
+"satellites_total": 648,
+"in_orbit": 686,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 1200,
+"inclination_deg": 87.9,
+"satellites": 648,
+"note": "outside range; 12 planes; tracker counts 588 nominal (12 x 49)"
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/FCC-17-77A1.pdf",
+"https://planet4589.org/space/con/ow/stats.html",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Operational altitude 1,200 km (tracker: on-station satellites at 1,178-1,222 km), above the 1,100 km limit of this table, so it adds nothing to the band totals. FCC 17-77 describes 720 satellites in 18 near-polar planes; the constellation as built is 648 (588 in 12 planes of 49 per the tracker, plus spares). In orbit: 692 launched, 686 in orbit, 669 on station (tracker, 8 Dec 2026). The tracker also lists a Eutelsat next-generation layer of 528 satellites at 1,220 km, 60 deg (0 launched), also outside the range."
+},
+{
+"operator": "China Satellite Network Group (China SatNet)",
+"system": "Guowang GW-A59 (low sub-constellations)",
+"status": "filed at the ITU (no public national licence document found); deployment of this layer barely started",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by China, September 2020 (network GW-A59)",
+"satellites_total": 6080,
+"in_orbit": 16,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 590,
+"inclination_deg": 84,
+"satellites": 480,
+"note": "16 planes x 30; inclination 85 deg in other summaries"
+},
+{
+"altitude_km": 600,
+"inclination_deg": 50,
+"satellites": 2000,
+"note": "40 planes x 50"
+},
+{
+"altitude_km": 508,
+"inclination_deg": 60,
+"satellites": 3600,
+"note": "60 planes x 60; inclination 55 deg in other summaries"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html",
+"https://www.techtimes.com/articles/322834/20260803/china-piles-dual-use-guowang-satellites-orbit-ahead-itu-deadline.htm",
+"https://circleid.com/posts/chinese-leo-satellite-internet-update-guowang-qianfan-and-honghu-3",
+"https://planet4589.org/space/con/xw/stats.html"
+],
+"notes": "Total 6,080 at 500-600 km from secondary reports of the ITU filing (TechTimes, CircleID); shell structure from the tracker (labelled Xingwang2/GW). The ITU filing itself was not read. Inclinations disagree between summaries (84 vs 85 deg, 60 vs 55 deg); the satellites the tracker shows in the low layer fly at 55 deg. Almost all Guowang launches so far went to the 1,145 km layer (see GW-2 row); the tracker shows 16 satellites launched to a 454-510 km, 55 deg shell, 2 of them on station at 510 km. Operator schedule reported: 310 satellites in 2026, 900 in 2027, 3,600 a year from 2028."
+},
+{
+"operator": "China Satellite Network Group (China SatNet)",
+"system": "Guowang GW-2 (high sub-constellations)",
+"status": "filed at the ITU; under deployment. OUTSIDE the 300-1,100 km range",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by China, September 2020 (network GW-2)",
+"satellites_total": 6912,
+"in_orbit": 283,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 1145,
+"inclination_deg": 30,
+"satellites": 1728,
+"note": "outside range"
+},
+{
+"altitude_km": 1145,
+"inclination_deg": 40,
+"satellites": 1728,
+"note": "outside range"
+},
+{
+"altitude_km": 1145,
+"inclination_deg": 50,
+"satellites": 1728,
+"note": "outside range"
+},
+{
+"altitude_km": 1145,
+"inclination_deg": 60,
+"satellites": 1728,
+"note": "outside range"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html",
+"https://planet4589.org/space/con/xw/stats.html",
+"https://www.china-in-space.com/p/chinas-mega-constellations-mega-article",
+"https://www.techtimes.com/articles/322834/20260803/china-piles-dual-use-guowang-satellites-orbit-ahead-itu-deadline.htm"
+],
+"notes": "Filed altitude 1,145 km, above the 1,100 km limit, so nothing is added to the band totals. In orbit for all Guowang: 288 launched, 283 in orbit, 236 on station (tracker, 8 Dec 2026); on-station satellites sit at 1,149 km / 50 deg (153), 1,168 km / 86.5 deg (61), 1,104 km / 50 deg (12) and a few elsewhere. The 12 at 1,104 km are just above the limit. Other counts: 249 launched by 20 Nov 2026 (China-in-Space), about 177 in late July 2026 (TechTimes). The tracker files the launched satellites under a separate label (Xingwang, 960 planned at 1,110 and 1,168 km polar) and shows GW itself as 0 launched; that split is the tracker author's interpretation."
+},
+{
+"operator": "Shanghai Spacesail Technologies (SSST / Yuanxin)",
+"system": "Qianfan (G60, Thousand Sails)",
+"status": "filed at the ITU; under deployment (first generation). Later generations announced only",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filings by China (first-generation polar layer; a further 1,296-satellite filing reported Dec 2025)",
+"satellites_total": 15000,
+"in_orbit": 276,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 1069,
+"inclination_deg": 89,
+"satellites": 1296,
+"note": "first generation; measured on-station altitude; CircleID gives 1,160 km"
+},
+{
+"altitude_km": null,
+"inclination_deg": null,
+"satellites": 13704,
+"note": "announced remainder to reach 15,000 by 2030; altitude not confirmed (tracker uses a 1,000 km placeholder with 14,703)"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/qf/stats.html",
+"https://planet4589.org/space/con/conlist.html",
+"https://www.china-in-space.com/p/chinas-mega-constellations-mega-article",
+"https://circleid.com/posts/chinese-leo-satellite-internet-update-guowang-qianfan-and-honghu-3",
+"https://techblog.comsoc.org/2026/01/13/china-itu-filing-to-put-200k-satellites-in-orbit-fcc-authorizes-7-5k-additional-starlink-leo-satellites/"
+],
+"notes": "In orbit: 276 launched, 276 in orbit, 254 working, 197 on station at about 1,069 km, 89 deg (tracker, 8 Dec 2026); 274 launched by 3 Nov 2026 per China-in-Space. Only the 1,296-satellite first generation has a known altitude and is counted in the 1000-1100 km band. The 15,000 total is an announced target (tracker says 16,000); the ITU filings were not read. Altitude sources disagree: 1,160 km in CircleID, about 1,069 km measured by the tracker."
+},
+{
+"operator": "Shanghai Lanjian Hongqing Technology (Landspace affiliate)",
+"system": "Honghu-3",
+"status": "filed at the ITU (advance publication); not deployed",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU advance publication (API) filed by China, 24 May 2024",
+"satellites_total": 10000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 340,
+"inclination_deg": 48,
+"satellites": 2000
+},
+{
+"altitude_km": 350,
+"inclination_deg": 45,
+"satellites": 2000
+},
+{
+"altitude_km": 470,
+"inclination_deg": 50,
+"satellites": 1800
+},
+{
+"altitude_km": 475,
+"inclination_deg": 55,
+"satellites": 1800
+},
+{
+"altitude_km": 540,
+"inclination_deg": 60,
+"satellites": 1200
+},
+{
+"altitude_km": 550,
+"inclination_deg": 60,
+"satellites": 1200
+}
+],
+"sources": [
+"https://spacenews.com/chinese-firm-files-plans-for-10000-satellite-constellation",
+"https://planet4589.org/space/con/conlist.html",
+"https://circleid.com/posts/chinese-leo-satellite-internet-update-guowang-qianfan-and-honghu-3",
+"https://space.skyrocket.de/doc_sdat/honghu-3.htm"
+],
+"notes": "10,000 satellites in 160 planes per SpaceNews report of the ITU filing. Six shells at 340-550 km from the tracker (plane counts 20+20+36+36+24+24 = 160, consistent with the filing); CircleID confirms the 340-550 km range. Gunter's Space Page lists one Honghu-3 technology satellite launched 18 Aug 2026 on Zhuque-3; the tracker counts 0 constellation satellites."
+},
+{
+"operator": "Telesat",
+"system": "Telesat Lightspeed",
+"status": "licensed/authorised (Canada), US market access; not yet deployed. Current design appears to be OUTSIDE the 300-1,100 km range",
+"status_class": "licensed",
+"confidence": "partly",
+"authority": "ISED Canada (licensing administration); FCC market access (first-round grant for 117 satellites; later modification filings). No regulator document for the current design was read.",
+"satellites_total": 198,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 1335,
+"inclination_deg": 72.9,
+"satellites": 156,
+"note": "outside range; tracker; trade press April 2025 also gives 156 at 1,335 km"
+},
+{
+"altitude_km": 1325,
+"inclination_deg": 48.9,
+"satellites": 108,
+"note": "outside range; tracker; trade press April 2025 also gives 108 at 1,325 km"
+},
+{
+"altitude_km": 1315,
+"inclination_deg": 31,
+"satellites": 36,
+"note": "outside range; tracker only"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html",
+"https://www.advanced-television.com/2025/04/15/telesat-trims-lightspeed-leo-fleet",
+"https://www.eoportal.org/satellite-missions/telesat-lightspeed",
+"https://satnews.com/2026/10/31/telesat-delays-lightspeed-constellation-service-to-mid-2028-following-pathfinder-software-delays/"
+],
+"notes": "SOURCES DISAGREE. Company figure: 198 satellites (156 in the first phase). Tracker: 300 planned in three shells at 1,315-1,335 km. Earlier FCC-filed design: 78 polar satellites at 1,015 km / 98.98 deg plus 220 at 1,325 km / 50.88 deg (298); an expanded filing had 351 at 1,015 km and 1,320 at 1,325 km. Trade press (Advanced Television, April 2025, read only as a search summary) says the 1,015 km shell was replaced by 156 satellites at 1,335 km. If that is right, no Lightspeed satellite is planned inside 300-1,100 km; if the old polar shell survives, 78 satellites would sit at 1,015 km. Nothing is added to the band totals."
+},
+{
+"operator": "AST SpaceMobile (AST & Science LLC)",
+"system": "SpaceMobile / BlueBird (call sign S3065)",
+"status": "licensed/authorised; under deployment",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "FCC (United States): DA 26-391, 21 Apr 2026",
+"satellites_total": 248,
+"in_orbit": 13,
+"in_orbit_date": "2026-08-05",
+"shells": [
+{
+"altitude_km": 520,
+"inclination_deg": 53,
+"satellites": 5,
+"note": "BlueBird 1-5; apogee 520 / perigee 515 km; may operate down to 425 km"
+},
+{
+"altitude_km": 520,
+"inclination_deg": 53,
+"satellites": 22,
+"note": "6 planes"
+},
+{
+"altitude_km": 460,
+"inclination_deg": 50,
+"satellites": 1,
+"note": "FM-2"
+},
+{
+"altitude_km": 690,
+"inclination_deg": 53,
+"satellites": 192,
+"note": "apogee 690 / perigee 685 km; deployed at 530 km and raised"
+},
+{
+"altitude_km": 685,
+"inclination_deg": 98.13,
+"satellites": 28,
+"note": "2 planes; apogee 685 / perigee 680 km"
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DA-26-391A1.pdf",
+"https://gcn.com/ast-spacemobile-bluebird-satellites-orbit/20491/",
+"https://www.sec.gov/Archives/edgar/data/0001780312/000119312526216946/asts-ex99_1.htm"
+],
+"notes": "Total, shells and deadlines read in DA 26-391. In-orbit count is the weakest part: 13 BlueBird satellites reported after the 5 Aug 2026 launch (trade press); BlueBird 7 was lost in April 2026; a further launch in October 2026 was reported but its result was not confirmed. The tracker does not count this constellation. Company target was about 45 in orbit during 2026."
+},
+{
+"operator": "Iridium Communications",
+"system": "Iridium NEXT",
+"status": "licensed/authorised; deployed",
+"status_class": "licensed",
+"confidence": "partly",
+"authority": "FCC (United States); regulator document not read",
+"satellites_total": 66,
+"in_orbit": 81,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 780,
+"inclination_deg": 86.4,
+"satellites": 66,
+"note": "6 planes x 11 operational; plus in-orbit spares (tracker gives 75 as the planned figure)"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/iri/stats.html",
+"https://planet4589.org/space/con/largecon.html"
+],
+"notes": "In orbit (tracker, 8 Dec 2026, all Iridium generations): 107 objects in orbit, of which 81 working (67 in the operational orbit, 13 drifting spares) and 26 failed first-generation satellites still decaying. The 66-satellite operational design at 780 km / 86.4 deg is general knowledge and was not checked against an FCC document."
+},
+{
+"operator": "Planet Labs",
+"system": "Planet fleet (SuperDove / Flock, Pelican, SkySat)",
+"status": "licensed/authorised; deployed and replenished",
+"status_class": "licensed",
+"confidence": "partly",
+"authority": "FCC and NOAA (United States); regulator documents not read",
+"satellites_total": 150,
+"in_orbit": 145,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 500,
+"inclination_deg": 97.4,
+"satellites": 150,
+"note": "sun-synchronous, roughly 475-525 km; tracker shows 137 on station at 500 km and 3 at 525 km"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/pln/stats.html",
+"https://planet4589.org/space/con/largecon.html"
+],
+"notes": "The tracker gives 150 as the planned steady-state size; 730 launched in total, 145 in orbit, 140 working (8 Dec 2026). No regulator total was read: the licences cover successive batches rather than a fixed constellation. Well below the 500-satellite threshold; included because it was requested."
+},
+{
+"operator": "Rivada Space Networks",
+"system": "Outernet",
+"status": "filed at the ITU through Liechtenstein; not deployed, manufacturing not started",
+"status_class": "itu_filing_only",
+"confidence": "unconfirmed",
+"authority": "ITU filings via Liechtenstein (two filings of 288 satellites, originally Trion Space); ITU Radio Regulations Board waiver of July 2023",
+"satellites_total": 600,
+"in_orbit": 0,
+"in_orbit_date": "2026-11-10",
+"shells": [
+{
+"altitude_km": 1050,
+"inclination_deg": null,
+"satellites": 600,
+"note": "altitude and inclination NOT confirmed in any source read; near-polar per the company; 576 + 24 spares in 24 planes"
+}
+],
+"sources": [
+"https://www.satellitetoday.com/finance/2023/07/05/itu-waives-rivada-constellation-deadline/",
+"https://satnews.com/2026/01/09/rivada-space-networks-time-for-an-announcement/",
+"https://satnews.com/2026/11/10/rivada-space-networks-partners-with-telespazio-brasil-for-latin-american-outernet-services/",
+"https://rivada.squarespace.com/our-technology"
+],
+"notes": "Company says 600 satellites (576 operational + 24 spares) in near-polar low Earth orbit; ITU-related reporting uses 576. The 1,050 km altitude is the figure usually quoted for this system but no source read for this table states it, so the row is unconfirmed. A Nov 2026 report says manufacturing of the fleet has not begun. The tracker does not list the system."
+},
+{
+"operator": "E-Space (via Rwanda Space Agency)",
+"system": "Cinnamon-937 / Cinnamon-217",
+"status": "filed at the ITU; only test satellites launched; operator has said it does not intend to build the full number",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by Rwanda, 21 Sept 2021",
+"satellites_total": 327320,
+"in_orbit": 6,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 550,
+"inclination_deg": 0,
+"satellites": 360
+},
+{
+"altitude_km": 551.9,
+"inclination_deg": 24,
+"satellites": 12960
+},
+{
+"altitude_km": 555.5,
+"inclination_deg": 27,
+"satellites": 12960
+},
+{
+"altitude_km": 559.1,
+"inclination_deg": 30,
+"satellites": 12960
+},
+{
+"altitude_km": 562.7,
+"inclination_deg": 33,
+"satellites": 12960
+},
+{
+"altitude_km": 556.3,
+"inclination_deg": 36,
+"satellites": 12960
+},
+{
+"altitude_km": 569.9,
+"inclination_deg": 39,
+"satellites": 12960
+},
+{
+"altitude_km": 573.5,
+"inclination_deg": 42,
+"satellites": 12960
+},
+{
+"altitude_km": 577.1,
+"inclination_deg": 45,
+"satellites": 12960
+},
+{
+"altitude_km": 580.7,
+"inclination_deg": 48,
+"satellites": 12960
+},
+{
+"altitude_km": 584.3,
+"inclination_deg": 51,
+"satellites": 12960
+},
+{
+"altitude_km": 587.9,
+"inclination_deg": 54,
+"satellites": 12960
+},
+{
+"altitude_km": 591.5,
+"inclination_deg": 57,
+"satellites": 12960
+},
+{
+"altitude_km": 595.1,
+"inclination_deg": 60,
+"satellites": 12960
+},
+{
+"altitude_km": 598.7,
+"inclination_deg": 63,
+"satellites": 12960
+},
+{
+"altitude_km": 602.3,
+"inclination_deg": 66,
+"satellites": 12960
+},
+{
+"altitude_km": 605.9,
+"inclination_deg": 69,
+"satellites": 12960
+},
+{
+"altitude_km": 609.5,
+"inclination_deg": 72,
+"satellites": 12960
+},
+{
+"altitude_km": 613.1,
+"inclination_deg": 75,
+"satellites": 12960
+},
+{
+"altitude_km": 616.7,
+"inclination_deg": 78,
+"satellites": 12960
+},
+{
+"altitude_km": 616.7,
+"inclination_deg": 81,
+"satellites": 12960
+},
+{
+"altitude_km": 620.3,
+"inclination_deg": 84,
+"satellites": 12960
+},
+{
+"altitude_km": 623.9,
+"inclination_deg": 87,
+"satellites": 12960
+},
+{
+"altitude_km": 627.5,
+"inclination_deg": 90,
+"satellites": 12960
+},
+{
+"altitude_km": 631.1,
+"inclination_deg": 93,
+"satellites": 12960
+},
+{
+"altitude_km": 634.7,
+"inclination_deg": 96,
+"satellites": 12960
+},
+{
+"altitude_km": 638.3,
+"inclination_deg": 98,
+"satellites": 12960
+},
+{
+"altitude_km": 527.5,
+"inclination_deg": 97.5,
+"satellites": 3
+}
+],
+"sources": [
+"https://spaceinafrica.com/2021/10/14/rwanda-has-submitted-itu-filing-for-27-orbital-shells-of-327320-satellites-2/",
+"https://planet4589.org/space/con/conlist.html",
+"https://planet4589.org/space/con/esp/stats.html",
+"https://www.spaceintelreport.com/e-space-registers-116640-satellite-c-band-network-with-itu-through-france-300000-satellite-rwanda-network-is-no-more"
+],
+"notes": "SOURCES DISAGREE on the total: 327,320 in 27 shells per the Rwandan announcement as reported in 2021; the tracker's shell list (360 + 26 x 12,960, plus 3 test satellites) sums to 337,323. The shells and band totals in this file use the tracker list, so they sum to about 10,000 more than the announced total. Shells run from 550 to 638 km. Paper filing: the tracker notes that the operator has said it does not intend to deploy this many. In orbit: 9 launched, 6 in orbit, none operational (tracker, 8 Dec 2026)."
+},
+{
+"operator": "E-Space (via France, ANFR)",
+"system": "Semaphore-C",
+"status": "filed at the ITU; not deployed",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by France (ANFR), reported June 2023",
+"satellites_total": 116640,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 415,
+"inclination_deg": 0,
+"satellites": 240
+},
+{
+"altitude_km": 500,
+"inclination_deg": 0,
+"satellites": 240
+},
+{
+"altitude_km": 600,
+"inclination_deg": 0,
+"satellites": 240
+},
+{
+"altitude_km": 415,
+"inclination_deg": 10,
+"satellites": 3840
+},
+{
+"altitude_km": 500,
+"inclination_deg": 10,
+"satellites": 3840
+},
+{
+"altitude_km": 600,
+"inclination_deg": 10,
+"satellites": 3840
+},
+{
+"altitude_km": 415,
+"inclination_deg": 33,
+"satellites": 8640
+},
+{
+"altitude_km": 500,
+"inclination_deg": 33,
+"satellites": 8640
+},
+{
+"altitude_km": 600,
+"inclination_deg": 33,
+"satellites": 8640
+},
+{
+"altitude_km": 415,
+"inclination_deg": 54,
+"satellites": 8640
+},
+{
+"altitude_km": 500,
+"inclination_deg": 54,
+"satellites": 8640
+},
+{
+"altitude_km": 600,
+"inclination_deg": 54,
+"satellites": 8640
+},
+{
+"altitude_km": 415,
+"inclination_deg": 72,
+"satellites": 8640
+},
+{
+"altitude_km": 500,
+"inclination_deg": 72,
+"satellites": 8640
+},
+{
+"altitude_km": 600,
+"inclination_deg": 72,
+"satellites": 8640
+},
+{
+"altitude_km": 415,
+"inclination_deg": 88,
+"satellites": 8640
+},
+{
+"altitude_km": 500,
+"inclination_deg": 88,
+"satellites": 8640
+},
+{
+"altitude_km": 600,
+"inclination_deg": 88,
+"satellites": 8640
+},
+{
+"altitude_km": 415,
+"inclination_deg": 97.8,
+"satellites": 240
+},
+{
+"altitude_km": 500,
+"inclination_deg": 97.8,
+"satellites": 240
+},
+{
+"altitude_km": 600,
+"inclination_deg": 97.8,
+"satellites": 240
+}
+],
+"sources": [
+"https://www.spaceintelreport.com/e-space-registers-116640-satellite-c-band-network-with-itu-through-france-300000-satellite-rwanda-network-is-no-more",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "116,640 satellites in 810 planes at 414 (tracker: 415), 500 and 600 km per Space Intel Report; shell list from the tracker (38,880 at each altitude). E-Space says this filing is in addition to the Rwandan one. Paper filing."
+},
+{
+"operator": "US Space Development Agency (US Space Force)",
+"system": "Proliferated Warfighter Space Architecture (PWSA)",
+"status": "government programme (no FCC licence; US federal spectrum); under deployment",
+"status_class": "government_programme",
+"confidence": "partly",
+"authority": "US Department of Defense programme; spectrum through NTIA, not the FCC",
+"satellites_total": 481,
+"in_orbit": 111,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 950,
+"inclination_deg": 81,
+"satellites": 481,
+"note": "observed 944-955 km at 81 deg (tracker); SDA fact sheet says 1,000 km for the Tracking Layer; 4 satellites at 998 km / 40 deg"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/pwsa/stats.html",
+"https://www.airandspaceforces.com/weapons/pwsa/",
+"https://federalnewsnetwork.com/defense-main/2026/09/sda-pushes-for-two-more-launches-by-end-of-year-aims-to-complete-tranche-1-by-2027/",
+"https://www.sda.mil/wp-content/uploads/2024/08/Tracking-Layer-Fact-Sheet_Approved_08.19.2024.pdf",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "The 481 is a sum of tranches that have been funded, not an official constellation size: Tranche 0 = 27, Tranche 1 = 154 (126 Transport + 28 Tracking), Tranche 2 = about 300 (about 250 Transport + 50-54 Tracking, from secondary sources that disagree). Tranche 3 (72 Tracking satellites awarded Dec 2025, Transport not counted) is excluded. The tracker assumes 1,000 planned. Satellites have a design life of about 5 years and tranches replace one another, so not all will be in orbit together. In orbit: 111 launched, 111 in orbit, 104 on station (tracker, 8 Dec 2026); SDA said 63 of 154 Tranche 1 satellites were fielded in Sept 2026."
+},
+{
+"operator": "Blue Origin",
+"system": "TeraWave",
+"status": "filed, not yet granted (accepted for filing 27 Feb 2026)",
+"status_class": "filed_not_granted",
+"confidence": "partly",
+"authority": "FCC (United States): application ICFS SAT-LOA-20260120-00033, filed 21 Jan 2026; public notice Report SAT-01978",
+"satellites_total": 5408,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 520,
+"inclination_deg": 82.5,
+"satellites": 720,
+"note": "12 planes x 60"
+},
+{
+"altitude_km": 530,
+"inclination_deg": 58,
+"satellites": 3120,
+"note": "52 planes x 60; tracker prints 3,150"
+},
+{
+"altitude_km": 540,
+"inclination_deg": 36,
+"satellites": 1440,
+"note": "24 planes x 60"
+},
+{
+"altitude_km": 8000,
+"inclination_deg": null,
+"satellites": 128,
+"note": "MEO at 8,000-24,200 km; outside range"
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DOC-419052A1.pdf",
+"https://www.geekwire.com/2026/blue-origin-terawave-satellite-network/",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "The FCC public notice confirms the filing (LEO and MEO, date, file number) but not the numbers. 5,408 satellites = 5,280 in LEO at 520-540 km + 128 in MEO per GeekWire and search summaries of the FCC attachment. Shell split from the tracker, which totals 5,438 because it prints 3,150 for a shell of 52 planes x 60 = 3,120; with 3,120 the LEO total is 5,280, matching the filing. An amendment file number dated Sept 2026 appeared in search results but was not verified as belonging to this application."
+},
+{
+"operator": "Blue Origin",
+"system": "Project Sunrise (orbital data centre)",
+"status": "filed, not yet granted (accepted for filing 17 Apr 2026)",
+"status_class": "filed_not_granted",
+"confidence": "partly",
+"authority": "FCC (United States): application ICFS SAT-LOA-20260310-00118, filed 19 Mar 2026; public notice Report SAT-01992",
+"satellites_total": 51600,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 547,
+"inclination_deg": null,
+"satellites": 7400,
+"aggregated": true,
+"altitude_range_km": [
+500,
+593.1
+],
+"inclination_range_deg": [
+97.4,
+97.8
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 650,
+"inclination_deg": null,
+"satellites": 7400,
+"aggregated": true,
+"altitude_range_km": [
+603.5,
+696.5
+],
+"inclination_range_deg": [
+97.8,
+98.2
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 748,
+"inclination_deg": null,
+"satellites": 6660,
+"aggregated": true,
+"altitude_range_km": [
+706.9,
+789.7
+],
+"inclination_range_deg": [
+98.2,
+98.6
+],
+"n_shells": 9,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 846,
+"inclination_deg": null,
+"satellites": 3440,
+"aggregated": true,
+"altitude_range_km": [
+800,
+891.9
+],
+"inclination_range_deg": [
+98.6,
+99
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 948,
+"inclination_deg": null,
+"satellites": 3000,
+"aggregated": true,
+"altitude_range_km": [
+902.1,
+994.2
+],
+"inclination_range_deg": [
+99.1,
+99.5
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1050,
+"inclination_deg": null,
+"satellites": 3000,
+"aggregated": true,
+"altitude_range_km": [
+1004.4,
+1096.5
+],
+"inclination_range_deg": [
+99.5,
+100
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1453,
+"inclination_deg": null,
+"satellites": 20700,
+"aggregated": true,
+"altitude_range_km": [
+1106.7,
+1800
+],
+"inclination_range_deg": [
+100,
+103.7
+],
+"n_shells": 69,
+"in_range_300_1100": false
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DOC-420864A1.pdf",
+"https://planet4589.org/space/con/conlist.html",
+"https://www.geekwire.com/2026/blue-origin-data-center-space-race-project-sunrise/"
+],
+"notes": "Total (up to 51,600) and orbit (circular sun-synchronous, 500 to 1,800 km, about 300 to 1,000 satellites per plane) read in the FCC public notice. The distribution with altitude is NOT in the notice: the rows here aggregate the tracker's model (740 satellites per shell from 500 to 800 km, 300 per shell above, shells about 10 km apart) into 100 km bands. Treat the per-band numbers as the tracker author's reading of the application."
+},
+{
+"operator": "Starcloud",
+"system": "Starcloud orbital data centre constellation",
+"status": "filed, not yet granted (accepted for filing 13 Mar 2026)",
+"status_class": "filed_not_granted",
+"confidence": "partly",
+"authority": "FCC (United States): application ICFS SAT-LOA-20260202-00073",
+"satellites_total": 88000,
+"in_orbit": 1,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 600,
+"inclination_deg": 97.8,
+"satellites": 14666
+},
+{
+"altitude_km": 650,
+"inclination_deg": 98,
+"satellites": 14666
+},
+{
+"altitude_km": 700,
+"inclination_deg": 98.2,
+"satellites": 14666
+},
+{
+"altitude_km": 750,
+"inclination_deg": 98.4,
+"satellites": 14666
+},
+{
+"altitude_km": 800,
+"inclination_deg": 98.6,
+"satellites": 14666
+},
+{
+"altitude_km": 850,
+"inclination_deg": 98.8,
+"satellites": 14670
+}
+],
+"sources": [
+"https://www.advanced-television.com/2026/03/17/starcloud-wants-88000-satellites/",
+"https://planet4589.org/space/con/conlist.html",
+"https://www.swfound.org/publications-and-reports/swf-filing-comments-on-starclouds-orbital-data-center-application"
+],
+"notes": "Up to 88,000 satellites and the acceptance date from trade press (read as search summaries); 600-850 km dusk-dawn sun-synchronous from one secondary source and the tracker. Six shells of about 14,666 at 600, 650, 700, 750, 800 and 850 km from the tracker. The FCC application was not read. One demonstration satellite in orbit at about 510 km (tracker)."
+},
+{
+"operator": "Cowboy Space (formerly Aetherflux)",
+"system": "Stampede (orbital data centre)",
+"status": "filed, not yet granted",
+"status_class": "filed_not_granted",
+"confidence": "partly",
+"authority": "FCC (United States): application filed 14 May 2026 (file number not found)",
+"satellites_total": 20000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 745,
+"inclination_deg": null,
+"satellites": 6450,
+"aggregated": true,
+"altitude_range_km": [
+700,
+790
+],
+"inclination_range_deg": [
+98.2,
+98.6
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 845,
+"inclination_deg": null,
+"satellites": 6450,
+"aggregated": true,
+"altitude_range_km": [
+800,
+890
+],
+"inclination_range_deg": [
+98.6,
+99
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 945,
+"inclination_deg": null,
+"satellites": 6450,
+"aggregated": true,
+"altitude_range_km": [
+900,
+990
+],
+"inclination_range_deg": [
+99,
+99.4
+],
+"n_shells": 10,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1000,
+"inclination_deg": null,
+"satellites": 650,
+"aggregated": true,
+"altitude_range_km": [
+1000,
+1000
+],
+"inclination_range_deg": [
+99.5,
+99.5
+],
+"n_shells": 1,
+"in_range_300_1100": true
+}
+],
+"sources": [
+"https://satellitetoday.com/technology/2026/05/15/cowboy-space-files-for-20000-satellite-constellation-for-data-center-services/",
+"https://planet4589.org/space/con/conlist.html",
+"https://www.swfound.org/publications-and-reports/swf-filing-comments-on-cowboy-spaces-orbital-data-center-application"
+],
+"notes": "Up to 20,000 satellites in dawn-dusk sun-synchronous orbits from trade press. The 700-1,000 km range comes from one analysis and from the tracker, whose model (31 shells of about 645, 10 km apart) is aggregated here into 100 km bands. The FCC application was not read."
+},
+{
+"operator": "Orbital Compute Inc.",
+"system": "Orbital (orbital data centre constellation)",
+"status": "filed, not yet granted",
+"status_class": "filed_not_granted",
+"confidence": "unconfirmed",
+"authority": "FCC (United States): application filed 24 Jun 2026 (file number not found)",
+"satellites_total": 100000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 500,
+"inclination_deg": 97.4,
+"satellites": 12500
+},
+{
+"altitude_km": 550,
+"inclination_deg": 97.6,
+"satellites": 12500
+},
+{
+"altitude_km": 600,
+"inclination_deg": 97.7,
+"satellites": 12500
+},
+{
+"altitude_km": 650,
+"inclination_deg": 97.9,
+"satellites": 12500
+},
+{
+"altitude_km": 700,
+"inclination_deg": 98.1,
+"satellites": 12500
+},
+{
+"altitude_km": 750,
+"inclination_deg": 98.3,
+"satellites": 12500
+},
+{
+"altitude_km": 800,
+"inclination_deg": 98.4,
+"satellites": 12500
+},
+{
+"altitude_km": 850,
+"inclination_deg": 98.6,
+"satellites": 12500
+}
+],
+"sources": [
+"https://www.datacenterdynamics.com/en/news/orbital-files-for-100000-space-data-satellites-for-10gw-compute-constellation/",
+"https://broadbandbreakfast.com/orbital-seeks-fcc-approval-for-100-000-satellite-data-center-constellation/",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Up to 100,000 satellites from trade press. Altitudes are NOT confirmed: the tracker models eight sun-synchronous shells of 12,500 from 500 to 850 km; the only altitude in the press reports read is a latency figure quoted for 500-600 km. The FCC application was not read, so the per-band split is unconfirmed."
+},
+{
+"operator": "Logos Space Services",
+"system": "Logos Network (call sign S3210)",
+"status": "licensed/authorised (granted in part 30 Jan 2026); not deployed",
+"status_class": "licensed",
+"confidence": "confirmed",
+"authority": "FCC (United States): grant stamp of 30 Jan 2026, ICFS SAT-LOA-20241030-00243 and SAT-AMD-20250328-00084; described in FCC public notice Report SAT-01978",
+"satellites_total": 4178,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 925,
+"inclination_deg": 28,
+"satellites": 325
+},
+{
+"altitude_km": 900,
+"inclination_deg": 56,
+"satellites": 960
+},
+{
+"altitude_km": 890,
+"inclination_deg": 31,
+"satellites": 1250
+},
+{
+"altitude_km": 860,
+"inclination_deg": 46,
+"satellites": 1250
+},
+{
+"altitude_km": 880,
+"inclination_deg": 90,
+"satellites": 25
+},
+{
+"altitude_km": 880,
+"inclination_deg": 85,
+"satellites": 184
+},
+{
+"altitude_km": 870,
+"inclination_deg": 67,
+"satellites": 184
+}
+],
+"sources": [
+"https://docs.fcc.gov/public/attachments/DOC-419052A1.pdf",
+"https://docs.fcc.gov/public/attachments/DA-26-553A1.pdf",
+"https://planet4589.org/space/con/conlist.html",
+"https://satnews.com/2026/02/05/fcc-authorizes-logos-space-to-deploy-3960-satellite-mega-constellation-for-enterprise-connectivity/"
+],
+"notes": "The FCC public notice of 27 Feb 2026 states that Logos \"is authorized to launch, deploy, and operate 4,178 NGSO satellites ... in seven orbital shells between 860 km and 925 km\". The grant date and its granted-in-part status are cited in DA 26-553. Trade press reported 3,960 at the time of the grant (the size of the original application); the regulator figure is 4,178. Per-shell counts from the tracker."
+},
+{
+"operator": "Geespace (Zhejiang Geely Holding)",
+"system": "Geely Future Mobility Constellation (GEESPACE), phases 2 and 3",
+"status": "announced; phase 1 deployed. Filing for the later phases not confirmed",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "China (national); ITU filing not read",
+"satellites_total": 5940,
+"in_orbit": 64,
+"in_orbit_date": "2025-09-25",
+"shells": [
+{
+"altitude_km": 450,
+"inclination_deg": 55,
+"satellites": 4620
+},
+{
+"altitude_km": 900,
+"inclination_deg": 88,
+"satellites": 1056
+},
+{
+"altitude_km": 550,
+"inclination_deg": 88,
+"satellites": 264
+}
+],
+"sources": [
+"https://www.china-in-space.com/p/chinas-mega-constellations-mega-article",
+"https://planet4589.org/space/con/conlist.html",
+"https://global.geely.com/en/news/2025/geely-constellation-sixth-launch-deployment-64-satellites-orbit"
+],
+"notes": "Company plan per China-in-Space: 6,012 satellites in three phases (72, 264, 5,676). The shell list is the tracker entry \"GSN\" (4,620 at 450 km / 55 deg, 1,056 at 900 km / 88 deg, 264 at 550 km / 88 deg = 5,940 = 264 + 5,676); matching \"GSN\" to Geespace is an inference from those numbers, not stated by the tracker. Phase 1: 64 satellites in orbit at about 600 km after the Sept 2025 launch (Geely); a further launch of 10 in Nov 2026 was reported but not verified."
+},
+{
+"operator": "China Mobile",
+"system": "CM-L1 (LEO) and CM-M1 (MEO)",
+"status": "filed at the ITU; not deployed",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filings by China, late December 2025",
+"satellites_total": 2664,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 650,
+"inclination_deg": 55,
+"satellites": 600
+},
+{
+"altitude_km": 1250,
+"inclination_deg": 55,
+"satellites": 60
+},
+{
+"altitude_km": 300,
+"inclination_deg": 55,
+"satellites": 900
+},
+{
+"altitude_km": 251,
+"inclination_deg": 55,
+"satellites": 960
+},
+{
+"altitude_km": 8200,
+"inclination_deg": 55,
+"satellites": 72
+},
+{
+"altitude_km": 6391,
+"inclination_deg": 55,
+"satellites": 72
+}
+],
+"sources": [
+"https://techblog.comsoc.org/2026/01/13/china-itu-filing-to-put-200k-satellites-in-orbit-fcc-authorizes-7-5k-additional-starlink-leo-satellites/",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Total 2,664 across two constellations per ComSoc Technology Blog, matching the tracker. Shells from the tracker: in range are 900 satellites at 300 km (exactly on the lower limit) and 600 at 650 km; 960 at 251 km, 60 at 1,250 km and 144 in MEO are outside."
+},
+{
+"operator": "Guodian Gaoke",
+"system": "Tianqi-3G",
+"status": "filed at the ITU; not deployed (earlier Tianqi IoT satellites are in orbit)",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by China (date not confirmed)",
+"satellites_total": 1132,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 630,
+"inclination_deg": 30,
+"satellites": 216
+},
+{
+"altitude_km": 630,
+"inclination_deg": 70,
+"satellites": 72
+},
+{
+"altitude_km": 730,
+"inclination_deg": 50,
+"satellites": 180
+},
+{
+"altitude_km": 800,
+"inclination_deg": 50,
+"satellites": 162
+},
+{
+"altitude_km": 900,
+"inclination_deg": 45,
+"satellites": 144
+},
+{
+"altitude_km": 1000,
+"inclination_deg": 45,
+"satellites": 90
+},
+{
+"altitude_km": 1410,
+"inclination_deg": 45,
+"satellites": 64
+},
+{
+"altitude_km": 1410,
+"inclination_deg": 101.5,
+"satellites": 24
+},
+{
+"altitude_km": 730,
+"inclination_deg": 98.3,
+"satellites": 60
+},
+{
+"altitude_km": 800,
+"inclination_deg": 98.6,
+"satellites": 54
+},
+{
+"altitude_km": 900,
+"inclination_deg": 99,
+"satellites": 36
+},
+{
+"altitude_km": 1000,
+"inclination_deg": 99.5,
+"satellites": 30
+}
+],
+"sources": [
+"https://www.china-in-space.com/p/chinas-mega-constellations-mega-article",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "1,132 satellites planned per China-in-Space, matching the tracker total. Twelve shells from 630 to 1,410 km from the tracker (88 satellites at 1,410 km are outside the range). 41 earlier-generation Tianqi satellites had been launched by Jan 2026 (850 km, 45 deg for the latest batch); they are not counted here."
+},
+{
+"operator": "Institute of Radio Spectrum Utilization and Technological Innovation (China)",
+"system": "CTC-1",
+"status": "filed at the ITU (advance publication and coordination request); not an authorisation",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by China, CHN2025-79441, late December 2025",
+"satellites_total": 96714,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 345,
+"inclination_deg": null,
+"satellites": 9344,
+"aggregated": true,
+"altitude_range_km": [
+300,
+390
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 64,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 448,
+"inclination_deg": null,
+"satellites": 7046,
+"aggregated": true,
+"altitude_range_km": [
+400,
+495
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 52,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 540,
+"inclination_deg": null,
+"satellites": 10848,
+"aggregated": true,
+"altitude_range_km": [
+500,
+580
+],
+"inclination_range_deg": [
+35,
+100
+],
+"n_shells": 67,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 645,
+"inclination_deg": null,
+"satellites": 9486,
+"aggregated": true,
+"altitude_range_km": [
+600,
+690
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 63,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 743,
+"inclination_deg": null,
+"satellites": 6498,
+"aggregated": true,
+"altitude_range_km": [
+700,
+786
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 51,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 835,
+"inclination_deg": null,
+"satellites": 6270,
+"aggregated": true,
+"altitude_range_km": [
+800,
+870
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 46,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 945,
+"inclination_deg": null,
+"satellites": 9296,
+"aggregated": true,
+"altitude_range_km": [
+900,
+990
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 65,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1050,
+"inclination_deg": null,
+"satellites": 6660,
+"aggregated": true,
+"altitude_range_km": [
+1000,
+1100
+],
+"inclination_range_deg": [
+30,
+100
+],
+"n_shells": 47,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1325,
+"inclination_deg": null,
+"satellites": 18366,
+"aggregated": true,
+"altitude_range_km": [
+1150,
+1500
+],
+"inclination_range_deg": [
+21,
+101.3
+],
+"n_shells": 122,
+"in_range_300_1100": false
+},
+{
+"altitude_km": 13250,
+"inclination_deg": null,
+"satellites": 12900,
+"aggregated": true,
+"altitude_range_km": [
+5000,
+21500
+],
+"inclination_range_deg": [
+50,
+70
+],
+"n_shells": 106,
+"in_range_300_1100": false
+}
+],
+"sources": [
+"https://www.scmp.com/news/china/science/article/3339493/china-applies-put-200000-satellites-space-after-calling-starlink-crash-risk",
+"https://www.spacedaily.com/reports/China_outlines_mega_constellations_in_ITU_satellite_filings_999.html",
+"https://www.techspot.com/news/110927-china-seeks-approval-launch-massive-orbital-satellite-constellation.html",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "96,714 satellites in 3,660 planes and the filing identifier from press reports of the ITU records. The altitude distribution is from the tracker only (several hundred shells from 300 km to 21,500 km), aggregated here into 100 km bands; 12,900 of the satellites are in MEO. Paper filing by an institute registered the day after it filed."
+},
+{
+"operator": "Institute of Radio Spectrum Utilization and Technological Innovation (China)",
+"system": "CTC-2",
+"status": "filed at the ITU (advance publication only); not an authorisation",
+"status_class": "itu_filing_only",
+"confidence": "partly",
+"authority": "ITU filing by China, CHN2025-79398, late December 2025",
+"satellites_total": 96714,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 345,
+"inclination_deg": null,
+"satellites": 9344,
+"aggregated": true,
+"altitude_range_km": [
+300,
+390
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 64,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 448,
+"inclination_deg": null,
+"satellites": 7046,
+"aggregated": true,
+"altitude_range_km": [
+400,
+495
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 52,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 540,
+"inclination_deg": null,
+"satellites": 10848,
+"aggregated": true,
+"altitude_range_km": [
+500,
+580
+],
+"inclination_range_deg": [
+35,
+100
+],
+"n_shells": 67,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 645,
+"inclination_deg": null,
+"satellites": 9486,
+"aggregated": true,
+"altitude_range_km": [
+600,
+690
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 63,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 743,
+"inclination_deg": null,
+"satellites": 6498,
+"aggregated": true,
+"altitude_range_km": [
+700,
+786
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 51,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 835,
+"inclination_deg": null,
+"satellites": 6270,
+"aggregated": true,
+"altitude_range_km": [
+800,
+870
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 46,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 945,
+"inclination_deg": null,
+"satellites": 9296,
+"aggregated": true,
+"altitude_range_km": [
+900,
+990
+],
+"inclination_range_deg": [
+40,
+100
+],
+"n_shells": 65,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1050,
+"inclination_deg": null,
+"satellites": 6660,
+"aggregated": true,
+"altitude_range_km": [
+1000,
+1100
+],
+"inclination_range_deg": [
+30,
+100
+],
+"n_shells": 47,
+"in_range_300_1100": true
+},
+{
+"altitude_km": 1325,
+"inclination_deg": null,
+"satellites": 18366,
+"aggregated": true,
+"altitude_range_km": [
+1150,
+1500
+],
+"inclination_range_deg": [
+21,
+101.3
+],
+"n_shells": 122,
+"in_range_300_1100": false
+},
+{
+"altitude_km": 13250,
+"inclination_deg": null,
+"satellites": 12900,
+"aggregated": true,
+"altitude_range_km": [
+5000,
+21500
+],
+"inclination_range_deg": [
+50,
+70
+],
+"n_shells": 106,
+"in_range_300_1100": false
+}
+],
+"sources": [
+"https://www.scmp.com/news/china/science/article/3339493/china-applies-put-200000-satellites-space-after-calling-starlink-crash-risk",
+"https://www.spacedaily.com/reports/China_outlines_mega_constellations_in_ITU_satellite_filings_999.html",
+"https://www.techspot.com/news/110927-china-seeks-approval-launch-massive-orbital-satellite-constellation.html",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Same size and, in the tracker, the same shell structure as CTC-1. Altitude distribution from the tracker only, aggregated into 100 km bands. Whether CTC-1 and CTC-2 are two constellations or two filings for one is not established."
+},
+{
+"operator": "GalaxySpace (Yinhe Hangtian)",
+"system": "Yinhe / Galaxy constellation",
+"status": "announced; a few test satellites in orbit",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "China (national); no filing read. A separate GalaxySpace ITU filing of 187 satellites was reported in Dec 2025.",
+"satellites_total": 2004,
+"in_orbit": 8,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 511,
+"inclination_deg": 63.5,
+"satellites": 1000
+},
+{
+"altitude_km": 1049,
+"inclination_deg": 63.5,
+"satellites": 1000
+},
+{
+"altitude_km": 630,
+"inclination_deg": 86.4,
+"satellites": 2
+},
+{
+"altitude_km": 455,
+"inclination_deg": 97.3,
+"satellites": 2
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html",
+"https://techblog.comsoc.org/2026/01/13/china-itu-filing-to-put-200k-satellites-in-orbit-fcc-authorizes-7-5k-additional-starlink-leo-satellites/"
+],
+"notes": "Tracker only: 1,000 satellites at 511 km and 1,000 at 1,049 km (63.5 deg), plus test satellites; 8 launched, 7 working. No primary source for the 2,000 figure was found."
+},
+{
+"operator": "Hanwha Systems",
+"system": "Hanwha LEO communications constellation",
+"status": "announced (2021); no filing or launch found",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "None found (South Korea)",
+"satellites_total": 2000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 500,
+"inclination_deg": 97.5,
+"satellites": 2000
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Tracker only: 2,000 satellites at 500 km, 97.5 deg. Not checked against any company or regulator document; may no longer be an active plan."
+},
+{
+"operator": "Globalstar (acquisition by Amazon pending)",
+"system": "Globalstar extended LEO filing (HIBLEO-XL-1 / tracker \"Globalstar3\")",
+"status": "filed at the ITU; not deployed. Separate 54-satellite C-3 system at 1,414 km is outside the range",
+"status_class": "itu_filing_only",
+"confidence": "unconfirmed",
+"authority": "ITU filing HIBLEO-XL-1 through France (3,080 satellites, 2022 report); tracker lists 1,946 under a German filing",
+"satellites_total": 1946,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 485,
+"inclination_deg": 55,
+"satellites": 126
+},
+{
+"altitude_km": 515,
+"inclination_deg": 70,
+"satellites": 100
+},
+{
+"altitude_km": 600,
+"inclination_deg": 55,
+"satellites": 900
+},
+{
+"altitude_km": 620,
+"inclination_deg": 98,
+"satellites": 100
+},
+{
+"altitude_km": 700,
+"inclination_deg": 55,
+"satellites": 720
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html",
+"https://advanced-television.com/2022/05/04/globalstar-wants-satellite-mega-constellation/",
+"https://satnews.com/2026/07/10/itu-rejects-globalstar-extension-request-for-french-licensed-hibleo-fleet/",
+"https://docs.fcc.gov/public/attachments/DA-26-866A1.pdf"
+],
+"notes": "SOURCES DISAGREE: 3,080 satellites in 100 planes at 485-700 km (2022 press report of the HIBLEO-XL-1 filing) against 1,946 in five shells at 485-700 km in the tracker. Shells here are the tracker's. Which filing is still alive is not established, and Amazon plans to fold Globalstar assets into its own D2D system (DA 26-866), so this may double-count with the Amazon Leo D2D row. Globalstar's operating satellites and the C-3 replacement (48 + 6 spares) fly at 1,414 km, outside the range."
+},
+{
+"operator": "US National Reconnaissance Office / SpaceX",
+"system": "Starshield (NRO proliferated architecture)",
+"status": "government programme (classified); under deployment",
+"status_class": "government_programme",
+"confidence": "unconfirmed",
+"authority": "US government; no public licence",
+"satellites_total": 1600,
+"in_orbit": 271,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 578,
+"inclination_deg": 70,
+"satellites": 1600
+}
+],
+"sources": [
+"https://planet4589.org/space/con/stsh/stats.html",
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "In orbit: 275 launched, 271 in orbit, 144 on station at 578 km / 70 deg (tracker, 8 Dec 2026). The planned size of 1,600 is the tracker author's assumption; no official figure exists."
+},
+{
+"operator": "US Space Force",
+"system": "Space Data Network backbone (tracker \"USSF SDN\")",
+"status": "announced government programme; no public authorisation",
+"status_class": "government_programme",
+"confidence": "unconfirmed",
+"authority": "US government; no public licence",
+"satellites_total": 2000,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 500,
+"inclination_deg": 70,
+"satellites": 1000
+},
+{
+"altitude_km": 500,
+"inclination_deg": 80,
+"satellites": 1000
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Tracker only: 2,000 satellites at 500 km in two shells (70 and 80 deg), none launched. No official document was checked; treat as a placeholder."
+},
+{
+"operator": "Bureau 1440 (Russia)",
+"system": "Rassvet",
+"status": "under deployment (Russian national programme); filing not read",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "Russia (national); ITU filing not read",
+"satellites_total": 1950,
+"in_orbit": 52,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 511,
+"inclination_deg": 82.3,
+"satellites": 100,
+"note": "tracker shell; 27 on station"
+},
+{
+"altitude_km": 600,
+"inclination_deg": 60,
+"satellites": 1350,
+"note": "tracker shell"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/ras/stats.html",
+"https://planet4589.org/space/con/largecon.html",
+"https://www.tomshardware.com/networking/russian-starlink-rival-established-with-16-satellites-launched-aims-for-900-by-2035-commercial-operation-to-begin-next-year-with-250-sputniks"
+],
+"notes": "SOURCES DISAGREE: company target \"more than 900 by 2035\"; the tracker gives 1,950 planned, of which it prints two shells (100 at 511 km / 82.3 deg and 1,350 at 600 km / 60 deg = 1,450); the other 500 have no altitude. Total and shells here are the tracker figures as printed; no Russian filing was read. In orbit: 54 launched, 52 in orbit, 48 working, 27 on station (tracker, 8 Dec 2026). First 16 production satellites launched 23 Mar 2026."
+},
+{
+"operator": "Lynk Global",
+"system": "Lynk direct-to-phone constellation",
+"status": "licensed for a small first group (FCC); larger constellation announced",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "FCC (United States) for the first satellites; document not read",
+"satellites_total": 2000,
+"in_orbit": 8,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 500,
+"inclination_deg": null,
+"satellites": 2000,
+"note": "altitude approximate, not confirmed"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/lynk/stats.html",
+"https://planet4589.org/space/con/largecon.html"
+],
+"notes": "Tracker only: 2,000 planned, 12 launched, 8 in orbit (8 Dec 2026). The operating altitude (about 500 km) is not from a source read for this table."
+},
+{
+"operator": "Meridian Space (spun out of SpinLaunch)",
+"system": "Meridian Space",
+"status": "filed in the FCC 2021 V-band round (status not confirmed); plan reported cut to about 250 satellites in Sept 2026",
+"status_class": "filed_not_granted",
+"confidence": "unconfirmed",
+"authority": "FCC (United States): 2021 application for 1,190 satellites; grant status not found",
+"satellites_total": 1190,
+"in_orbit": 1,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 830,
+"inclination_deg": 55,
+"satellites": 1190
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html",
+"https://satellitetoday.com/manufacturing/2025/04/03/spinlaunch-plans-leo-broadband-constellation-built-by-kongsberg-nanoavionics/",
+"https://satnews.com/2026/09/28/meridian-space-spins-out-of-spinlaunch-with-plan-for-250-satellite-reflect-array-constellation/"
+],
+"notes": "SOURCES DISAGREE: 1,190 satellites at 830 km / 55 deg (tracker, from the 2021 filing); first order was for 280 satellites (2025); a Sept 2026 headline describes a 250-satellite plan. One satellite in orbit per the tracker. No FCC grant was found."
+},
+{
+"operator": "ADA Space / Zhejiang Lab",
+"system": "Three-Body Computing Constellation",
+"status": "announced; first groups launched",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "China (national); no filing read",
+"satellites_total": 2800,
+"in_orbit": 20,
+"in_orbit_date": "2026-10-14",
+"shells": [
+{
+"altitude_km": null,
+"inclination_deg": null,
+"satellites": 2800,
+"note": "sun-synchronous; altitude not found"
+}
+],
+"sources": [
+"https://www.china-in-space.com/p/chinas-mega-constellations-mega-article"
+],
+"notes": "Up to 2,800 satellites planned and 20 launched by 14 Oct 2026 per China-in-Space. No altitude found, so it is not in the band totals."
+},
+{
+"operator": "Reflect Orbital",
+"system": "Orbital mirror constellation",
+"status": "announced; only the Earendil-1 demonstrator is licensed (FCC, 9 Jul 2026). No constellation application filed",
+"status_class": "announced",
+"confidence": "unconfirmed",
+"authority": "FCC (United States) for one demonstration satellite only",
+"satellites_total": 4000,
+"in_orbit": 0,
+"in_orbit_date": "2026-07-12",
+"shells": [
+{
+"altitude_km": null,
+"inclination_deg": null,
+"satellites": 4000,
+"note": "altitude not confirmed"
+}
+],
+"sources": [
+"https://www.astronomy.com/science/fcc-approves-reflect-orbital-filing-for-mirror-in-space/",
+"https://www.space.com/space-exploration/satellites/this-companys-plan-to-launch-4-000-massive-space-mirrors-has-scientists-alarmed-from-an-astronomical-perspective-thats-pretty-catastrophic"
+],
+"notes": "Reported targets range from 4,000 mirrors (Space.com headline) to more than 50,000 by 2035. Nothing beyond one test satellite is before the FCC. No altitude found, so it is not in the band totals."
+},
+{
+"operator": "Hughes Network Systems (EchoStar)",
+"system": "HVNET",
+"status": "filed in the FCC 2021 V-band round (status not confirmed). OUTSIDE the 300-1,100 km range",
+"status_class": "filed_not_granted",
+"confidence": "unconfirmed",
+"authority": "FCC (United States); document not read",
+"satellites_total": 1440,
+"in_orbit": 0,
+"in_orbit_date": "2026-12-08",
+"shells": [
+{
+"altitude_km": 1150,
+"inclination_deg": 55,
+"satellites": 1440,
+"note": "outside range; 36 planes x 40"
+}
+],
+"sources": [
+"https://planet4589.org/space/con/conlist.html"
+],
+"notes": "Tracker only; at 1,150 km it is outside the range and listed for completeness."
+}
+]
+}
