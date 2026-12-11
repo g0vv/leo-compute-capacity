@@ -5,6 +5,9 @@ For each family of assumptions and each unit size:
   - the largest power the shell holds for 50 years without the fragment population running away.
 Writes results/unit_size_sweep.json.
 """
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")        # one thread per worker; the workers already fill the cores
 import argparse, json, sys, time
 from dataclasses import replace
 from pathlib import Path

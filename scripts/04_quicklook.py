@@ -18,8 +18,11 @@ LABELS = {
     "body_grows_with_power": "Body grows in step with power (no economy of size)",
     "life_3yr": "Satellites replaced every 3 years",
     "life_8yr": "Satellites replaced every 8 years",
+    "plates_shatter": "Panels break small debris into dust",
     "plates_clean_holes": "Small debris passes through panels and makes nothing new",
     "plates_stop_impactor": "Panels stop debris like a solid wall (upper bound)",
+    "catalogue_50": "Only half of the 10 cm debris is tracked and can be avoided",
+    "catalogue_95": "Nearly all of the 10 cm debris is tracked and can be avoided",
     "shell_725km": "Same fleet higher up, at 700-750 km",
     "shell_975km": "Same fleet higher up, at 950-1,000 km",
 }
@@ -62,6 +65,7 @@ svg .lab { fill:var(--text-primary); font-size:11px; }
 .tip { position:absolute; pointer-events:none; background:var(--surface-1); color:var(--text-primary); border:1px solid var(--ring);
   box-shadow:0 2px 8px rgba(0,0,0,.15); border-radius:6px; padding:6px 8px; font-size:12px; white-space:nowrap; display:none; z-index:2; }
 table { border-collapse:separate; border-spacing:2px; width:100%; font-size:12px; font-variant-numeric:tabular-nums; }
+#heat { table-layout:fixed; min-width:760px; } #heat th.row { width:38%; }
 th { font-weight:500; color:var(--text-secondary); text-align:right; padding:4px 6px; }
 th.row { text-align:left; font-weight:400; color:var(--text-primary); min-width:220px; }
 td { text-align:right; padding:6px 6px; border-radius:3px; }
@@ -76,16 +80,20 @@ details { margin-top:10px; } summary { cursor:pointer; color:var(--text-secondar
 <div class="viz-root"><div class="wrap">
 <h1>The same computing power, built from satellites of different size</h1>
 <p id="lede"></p>
-<p class="caveat">First run of the model, 11 December 2026. It is not yet checked against any published scenario, and the
-inputs marked as assumed in the repository are not SpaceX figures. Read the shapes, not the decimals.</p>
+<p class="caveat">First run of the model, 11 December 2026. The inputs marked as assumed in the repository are not SpaceX
+figures, and the ceilings below are not checked against any other model. Read the shapes, not the decimals.</p>
 <div class="panels" id="panels"></div>
 <h2>Most power one 50 km shell can hold before debris runs away, in gigawatts</h2>
-<p>Each row changes one assumption. The darker the cell, the closer that satellite size is to the best in its row;
-the best is in bold. A row that is dark all the way across says the size hardly matters under that assumption.</p>
+<p>Each row changes one assumption. The more a cell stands out from the page, the closer that satellite size is to the
+best in its row; the best is in bold. A row that looks the same all the way across says the size hardly matters under that
+assumption.</p>
 <div class="key"><span>share of the row's best:</span><i style="background:var(--seq-1)"></i>under 50%
   <i style="background:var(--seq-2)"></i>50-70%<i style="background:var(--seq-3)"></i>70-85%
   <i style="background:var(--seq-4)"></i>85-95%<i style="background:var(--seq-5)"></i>95-100%</div>
 <div class="card scroll"><table id="heat"></table></div>
+<p class="caveat">"Runs away" means the number of fragments passes 30 times today's within 50 years, with every lost
+satellite replaced. The model treats a shell as well mixed. From 700 km up its ceilings are ten to a hundred times lower
+than the thresholds Jing (2026) gives for single large structures; that difference is not explained yet.</p>
 <details><summary>Table of the three charts</summary><div class="card scroll"><table id="tv"></table></div></details>
 </div></div>
 <script>
@@ -108,7 +116,7 @@ const PANELS = [
 ];
 const NS = "http://www.w3.org/2000/svg";
 const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
-function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function niceStep(v) { const p = Math.pow(10, Math.floor(Math.log10(v / 4))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p * 4 >= v) return m * p; return 10 * p; }
 
 function panel(host, P) {
   const card = document.createElement("div"); card.className = "card";
@@ -117,19 +125,20 @@ function panel(host, P) {
   const W = 300, H = 190, L = 34, R = 14, T = 12, B = 34;
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": P.title + ", " + P.sub});
   const pts = base.rows.map(r => ({kw: r.unit_kw, v: P.get(r), n: r.units})).filter(p => p.v != null);
-  const ymax = niceMax(Math.max(...pts.map(p => p.v)) * 1.05);
+  const top = Math.max(...pts.map(p => p.v)), step = niceStep(top), nt = Math.ceil(top / step - 1e-9), ymax = nt * step;
   const x = kw => L + (Math.log10(kw) - 1) / 2 * (W - L - R), y = v => T + (1 - v / ymax) * (H - T - B);
-  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4;
+  for (let i = 0; i <= nt; i++) { const v = step * i;
     svg.appendChild(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1}));
-    svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, fmt(v, ymax < 10 ? 1 : 0))); }
+    svg.appendChild(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, fmt(v, step < 1 ? 1 : 0))); }
   for (const kw of [10, 100, 1000]) svg.appendChild(el("text", {x: x(kw), y: H - B + 15, "text-anchor": "middle"}, kw.toLocaleString("en")));
   svg.appendChild(el("text", {x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle"}, "power of one satellite, kW"));
   svg.appendChild(el("polyline", {points: pts.map(p => x(p.kw) + "," + y(p.v)).join(" "), fill: "none", stroke: "var(--series-1)",
     "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
   for (const p of pts) {
     svg.appendChild(el("circle", {cx: x(p.kw), cy: y(p.v), r: 4, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2}));
-    if (p.kw === 175) { const up = y(p.v) > T + 26;
-      svg.appendChild(el("text", {x: x(p.kw), y: y(p.v) + (up ? -10 : 18), "text-anchor": "middle", class: "lab"}, "AI1: " + fmt(p.v, P.d))); }
+    if (p.kw === 175) { const i = pts.indexOf(p), rising = i > 0 && pts[i - 1].v < p.v;   // keep the label off the line
+      svg.appendChild(el("text", {x: x(p.kw) + (rising ? -7 : 7), y: y(p.v) - 9, "text-anchor": rising ? "end" : "start", class: "lab"},
+        "AI1: " + fmt(p.v, P.d))); }
     const hit = el("circle", {cx: x(p.kw), cy: y(p.v), r: 13, class: "hit", tabindex: 0,
       "aria-label": `${p.kw} kW satellites: ${fmt(p.v, P.d)}${P.unit}`});
     const show = () => { tip.innerHTML = `<b>${p.kw} kW</b> x ${Math.round(p.n).toLocaleString("en")} satellites<br>${fmt(p.v, P.d)}${P.unit}`;
@@ -152,7 +161,7 @@ for (const f of DATA.families) {
   const vals = f.rows.map(r => r.ceiling_gw), best = Math.max(...vals);
   h += `<tr><th class='row'>${f.label}</th>` + f.rows.map(r => { const q = r.ceiling_gw / best;
     const k = q >= 0.95 ? 5 : q >= 0.85 ? 4 : q >= 0.7 ? 3 : q >= 0.5 ? 2 : 1;
-    const txt = r.ceiling_bracketed ? fmt(r.ceiling_gw, r.ceiling_gw < 10 ? 1 : 0) : (r.ceiling_gw >= 400 ? "over 400" : "under 0.05");
+    const txt = r.ceiling_bracketed ? fmt(r.ceiling_gw, r.ceiling_gw < 1 ? 2 : 1) : (r.ceiling_gw >= 400 ? "over 400" : "< 0.05");
     return `<td class="${r.ceiling_gw === best ? "best" : ""}" style="background:var(--seq-${k});color:var(--ink-${k})">${txt}</td>`; }).join("") + "</tr>";
 }
 heat.innerHTML = h;

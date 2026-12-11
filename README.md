@@ -10,8 +10,10 @@ power does to its altitude shell, including the satellites it loses, the launche
 it whole and the debris it leaves.
 
 > **Status (11 December 2026): early.** The equations are verified against MOCAT-pySSEM to
-> machine precision. The results are a first run: they are not checked against any published
-> scenario, and several inputs are assumptions. Nothing here should be quoted as a finding.
+> machine precision, and the break-up rate of satellite bodies agrees with Jing (2026) to within
+> the spread of both. The ceilings of power per shell are a first run: they are not checked
+> against any other model, they rest on assumed inputs, and above 700 km they are far lower
+> than published thresholds. Nothing here should be quoted as a finding.
 
 ## Why the question is open
 
@@ -75,7 +77,8 @@ rather than one sphere.
 data/reference/   inputs under version control, each with its source
 data/external/    downloaded catalogues (not committed; see its README)
 src/leocc/        design.py, sbm.py, core.py, scenario.py, pyssem_ref.py
-scripts/          01 background from GCAT, 02 first cases, 03 unit-size sweep, 04 quick-look page
+scripts/          01 background from GCAT, 02 first cases, 03 unit-size sweep, 04 quick-look page,
+                  05 comparison with Jing 2026
 tests/            scaling checks; comparison with pySSEM
 docs/             method, prior work
 results/          outputs of the sweeps (JSON)
@@ -90,7 +93,7 @@ py -3.13 -m venv .venv
 # download the two GCAT files listed in data/external/README.md, then:
 .venv/Scripts/python scripts/01_build_background.py
 .venv/Scripts/python scripts/02_first_case.py
-.venv/Scripts/python scripts/03_unit_size_sweep.py      # about 15 minutes
+.venv/Scripts/python scripts/03_unit_size_sweep.py      # about half an hour on 8 workers
 .venv/Scripts/python scripts/04_quicklook.py            # writes web/quicklook.html
 .venv/Scripts/python tests/test_against_pyssem.py       # needs pyssem
 ```
@@ -99,9 +102,24 @@ py -3.13 -m venv .venv
 `requirements.txt` pins both. Its bundled example does not run at present (the reference
 population it downloads is no longer served), which `scripts/00_smoke_pyssem.py` records.
 
+## First run
+
+`results/unit_size_sweep.json`, shown by `web/quicklook.html`: 1 GW held for 50 years in the
+550-600 km shell, units from 10 kW to 1 MW, fifteen sets of assumptions.
+
+- The yearly chance that debris ends a satellite grows with its size: 0.07% for 10 kW units,
+  0.5% for a unit of AI1's size, 2.4% for 1 MW units (a hit on the radiator counted as fatal).
+- Break-ups of fleet bodies go the other way: 40 per century with 10 kW units, about 1 with AI1's.
+- The power one shell holds before debris runs away peaks at 50 kW (3.1 GW) and is 2.7 GW at
+  AI1's size. A unit of AI1's size is within 15% of the best size in 12 of the 15 sets.
+- What a small impact on a panel leaves behind moves that ceiling from 0.7 to 6 GW; altitude
+  moves it more (0.2 GW at 700-750 km).
+
+These are outputs of an unvalidated model, listed to show what it produces.
+
 ## Roadmap
 
-1. Benchmark against published scenarios (Lewis 2026 critical sizes; Jing 2026 fleet case).
+1. Benchmark the ceilings against published scenarios (Lewis 2026 critical sizes; Jing 2026).
 2. Replace the three plate rules by one rule supported by impact tests, or show that none exists.
 3. Directional debris flux and orbit planes for the licensed Starmind shells.
 4. Document: the question, the method, the results with their uncertainty.
