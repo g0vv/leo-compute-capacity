@@ -78,7 +78,7 @@ def background():
 
 def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="nasa", avoid=None,
           plate_rule="momentum", catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None,
-          yield_factor=1.0, catalogued_below_kg=CATALOGUED_BELOW_KG):
+          yield_factor=1.0, catalogued_below_kg=CATALOGUED_BELOW_KG, frag_spread="circular"):
     """The model for one kind of compute satellite (`unit` from Design.unit; None = no fleet)."""
     avoid = avoid or AVOID
     fc = fragment_classes(am_model)
@@ -103,7 +103,7 @@ def build(unit: dict | None, life_yr=5.0, pmd=0.99, v_rel_kms=10.0, am_model="na
                         catalogued=catalogued if FRAG_EDGES[c + 1] <= catalogued_below_kg else 1.0))
     return Model(objs, H_EDGES, frag_edges_kg=FRAG_EDGES, rules="components", v_rel_kms=v_rel_kms,
                  am_model=am_model, plate_rule=plate_rule, strip=strip, momentum=momentum,
-                 v_fleet_kms=v_fleet_kms, yield_factor=yield_factor)
+                 v_fleet_kms=v_fleet_kms, yield_factor=yield_factor, frag_spread=frag_spread)
 
 
 def initial_state(m: Model, am_model="nasa"):
@@ -123,8 +123,12 @@ def initial_state(m: Model, am_model="nasa"):
 def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99, design: Design | None = None,
              years=50, ramp_yr=5.0, v_rel_kms=10.0, am_model="nasa", avoid=None, plate_rule="momentum",
              catalogued=CATALOGUED, strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0,
-             sources="steady", model_cache=None, catalogued_below_kg=CATALOGUED_BELOW_KG):
+             sources="steady", model_cache=None, catalogued_below_kg=CATALOGUED_BELOW_KG,
+             runaway_factor=30.0, split=None, frag_spread="circular"):
     """Hold `total_gw` of compute in one shell with units of `unit_kw`; return yearly series.
+
+    split: [(shell_km, share), ...] spreads the fleet over several shells instead of `shell_km`.
+    runaway_factor: the run stops when fragments of 1 cm and more pass this many times today's.
 
     sources="steady": today's populations are held in balance by constant sources, as in Jing
     (2026), so that a result is what the fleet changes, not a forecast of the environment.
@@ -133,12 +137,12 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
     has_fleet = total_gw > 0
     unit = design.unit(unit_kw) if has_fleet else None
     key = (json.dumps(unit, sort_keys=True), life_yr, pmd, v_rel_kms, am_model, json.dumps(avoid, sort_keys=True),
-           plate_rule, catalogued, strip, momentum, v_fleet_kms, yield_factor, catalogued_below_kg)
+           plate_rule, catalogued, strip, momentum, v_fleet_kms, yield_factor, catalogued_below_kg, frag_spread)
     if model_cache is not None and key in model_cache:
         m = model_cache[key]
     else:
         m = build(unit, life_yr, pmd, v_rel_kms, am_model, avoid, plate_rule, catalogued, strip, momentum,
-                  v_fleet_kms, yield_factor, catalogued_below_kg)
+                  v_fleet_kms, yield_factor, catalogued_below_kg, frag_spread)
         if model_cache is not None:
             model_cache[key] = m
     x0 = initial_state(m, am_model)
@@ -149,15 +153,20 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
     if has_fleet:
         n_units = total_gw * 1e6 / unit_kw
         target = np.zeros(m.n_shells)
-        target[k] = n_units
+        if split:
+            for km, share in split:
+                target[int(np.searchsorted(H_EDGES, km, side="right") - 1)] += n_units * share
+        else:
+            target[k] = n_units
         fleets["S"] = lambda t: target * (min(1.0, t / ramp_yr) if ramp_yr > 0 else 1.0)
     source = m.steady_source(x0, held=("A",)) if sources == "steady" else None
-    res = m.run(x0, years, fleets=fleets, source=source)
+    res = m.run(x0, years, fleets=fleets, source=source, runaway_factor=runaway_factor)
     return summarise(m, res, unit, n_units, k, dict(unit_kw=unit_kw, total_gw=total_gw, shell_km=shell_km,
                      life_yr=life_yr, pmd=pmd, years=years, ramp_yr=ramp_yr, v_rel_kms=v_rel_kms,
                      am_model=am_model, avoid=avoid or AVOID, plate_rule=plate_rule, catalogued=catalogued,
                      strip=strip, momentum=momentum, v_fleet_kms=v_fleet_kms, yield_factor=yield_factor,
-                     sources=sources, catalogued_below_kg=catalogued_below_kg, design=design.as_dict()))
+                     sources=sources, catalogued_below_kg=catalogued_below_kg, runaway_factor=runaway_factor,
+                     split=split, frag_spread=frag_spread, design=design.as_dict()))
 
 
 def summarise(m: Model, res, unit, n_units, k, inputs):

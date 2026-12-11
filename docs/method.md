@@ -270,3 +270,38 @@ Ordered by how far each moves the result.
 - No explosions, no other planned constellations: the constant sources stand for all of it.
 - "Runaway" means the fragment population passes 30 times today's within 50 years. Slower
   growth below that line is reported separately, not as a ceiling.
+
+## 10. How firm the ceiling is
+
+`scripts/10_robustness.py`, at AI1's size (175 kW). Each row moves one thing the sweep held
+fixed; ceilings in GW for the shells nearest to the three filed bands.
+
+| | 550-600 km | 700-750 km | 950-1,000 km |
+|---|---|---|---|
+| Baseline (30 times today's fragments within 50 years) | 24.5 | 4.6 | 1.6 |
+| 10 times, 50 years | 22.1 | 4.2 | 1.4 |
+| 100 times, 50 years | 25.9 | 4.8 | 1.7 |
+| 30 times, 100 years | 22.1 | 3.2 | 0.75 |
+| 30 times, 200 years | 21.0 | 2.5 | 0.41 |
+| 10 times, 200 years | 19.2 | 2.4 | 0.38 |
+| 90% of satellites brought down at the end of life (baseline 99%) | 22.1 | 3.0 | 0.64 |
+| 99.9% | 24.5 | 4.8 | 1.9 |
+| 100% | 24.5 | 4.8 | 2.0 |
+| Fragments thrown upward stay in the shell they were made in | 22.1 | 3.3 | 0.94 |
+| All fragments stay in the shell they were made in | 16.1 | 2.3 | 0.68 |
+| Thrown upward stay, 200 years | 20.6 | 2.1 | 0.31 |
+
+- **The definition of "runs away".** At 550-600 km the ceiling is a real knee: 19 to 26 GW
+  whichever line is drawn. Higher up the growth is slow and the 50-year horizon flatters it:
+  over 200 years the ceiling is about half at 700-750 km and a quarter at 950-1,000 km.
+  Just under the ceiling the shell is not clean: 24 GW at 550-600 km ends year 50 with 21
+  times today's fragments, 20 GW with 5 times, 10 GW with 1.5 times.
+- **Disposal.** Nothing at 550-600 km, where a dead satellite falls in a year or two. At
+  950-1,000 km 90% instead of 99% costs a factor of 2.5; a perfect record gains a fifth.
+- **Where fragments go.** The sweep sends each fragment to the shell of its new mean height,
+  as if on a circular orbit there (pySSEM's fragment spreading). A fragment thrown upward in
+  fact keeps its lowest point where it was made. Keeping such fragments in their shell lowers
+  the ceilings by 10 to 40%; the baseline rule is not the cautious one.
+- **The three bands at once.** Filled together, each to the same share of its own ceiling,
+  they hold 0.66 of it: fragments of one band cross the others.
+  The ceilings of single shells are therefore about a third too high for the plan as a whole.

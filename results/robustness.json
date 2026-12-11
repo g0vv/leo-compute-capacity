@@ -1,0 +1,179 @@
+{
+ "unit_kw": 175.0,
+ "shells_km": [
+  575.0,
+  725.0,
+  975.0
+ ],
+ "ceiling_gw": {
+  "baseline": {
+   "575": {
+    "gw": 24.545257525808534,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.5876137903015783,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 4.551328896874958,
+    "bracketed": true
+   }
+  },
+  "disposal 90%": {
+   "725": {
+    "gw": 2.98662624623006,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 0.6372902670435441,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 22.091655249527477,
+    "bracketed": true
+   }
+  },
+  "disposal 99.9%": {
+   "725": {
+    "gw": 4.797421624068374,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 24.545257525808534,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.9257517959340993,
+    "bracketed": true
+   }
+  },
+  "disposal 100%": {
+   "725": {
+    "gw": 4.797421624068374,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 24.545257525808534,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.9598531630607678,
+    "bracketed": true
+   }
+  },
+  "10 times today's, 50 years": {
+   "975": {
+    "gw": 1.3556134181775799,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 22.091655249527477,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 4.168906043125585,
+    "bracketed": true
+   }
+  },
+  "100 times today's, 50 years": {
+   "575": {
+    "gw": 25.87243240177463,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 1.7332490696910348,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 4.797421624068374,
+    "bracketed": true
+   }
+  },
+  "30 times today's, 100 years": {
+   "725": {
+    "gw": 3.203861752158112,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 22.091655249527477,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 0.7463564485393492,
+    "bracketed": true
+   }
+  },
+  "30 times today's, 200 years": {
+   "975": {
+    "gw": 0.41091947070363033,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 2.4622119138107985,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 20.958422418521362,
+    "bracketed": true
+   }
+  },
+  "10 times today's, 200 years": {
+   "725": {
+    "gw": 2.3772725908449464,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 19.19740274866647,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 0.37639219302093785,
+    "bracketed": true
+   }
+  },
+  "all fragments stay where they were made": {
+   "975": {
+    "gw": 0.6836442672332161,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 16.106836488435327,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 2.2952634334531576,
+    "bracketed": true
+   }
+  },
+  "fragments thrown upward stay where they were made": {
+   "575": {
+    "gw": 22.091655249527477,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 3.260595992813689,
+    "bracketed": true
+   },
+   "975": {
+    "gw": 0.9376660324251659,
+    "bracketed": true
+   }
+  },
+  "thrown upward stay, 200 years": {
+   "975": {
+    "gw": 0.31030241667880215,
+    "bracketed": true
+   },
+   "575": {
+    "gw": 20.5937467016051,
+    "bracketed": true
+   },
+   "725": {
+    "gw": 2.139634772863015,
+    "bracketed": true
+   }
+  }
+ },
+ "together_share_of_own_ceilings": 0.6641855338652939
+}

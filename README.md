@@ -150,6 +150,12 @@ end at once; they are bounds.
 | 686-744 km | 494,610 | 87 GW | 4.6 GW | 24.5 GW | 0.23 GW |
 | 946-1,002 km | 503,630 | 88 GW | 1.6 GW | 10 GW | 0.09 GW |
 
+How firm these ceilings are (`scripts/10_robustness.py`, docs/method.md section 10): at
+550-600 km the baseline ceiling stays between 16 and 26 GW when the definition of "runs
+away", the disposal record or the rule for where fragments go is changed; at 700-750 km it
+ranges from 2.1 to 4.8 GW and at 950-1,000 km from 0.3 to 2.0 GW, the low ends coming from a
+200-year horizon. The three bands filled at once hold 0.66 of their separate ceilings.
+
 In this model the lowest band fits or not depending on inputs nobody has measured. The two
 upper bands exceed the ceiling 3 and 8 times over with every unknown set in their favour. The
 FCC has accepted the debris plan for the lowest band only, and Lewis (2026) finds Starmind

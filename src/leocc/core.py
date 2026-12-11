@@ -116,8 +116,12 @@ class Event:
 class Model:
     def __init__(self, objs, h_edges_km, frag_edges_kg=None, rules="components", v_rel_kms=10.0,
                  lc_m=0.01, am_model="mixture", v_rate_kms=None, dv_energy_kms=None, plate_rule="thin",
-                 strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0):
+                 strip=0.01, momentum="whole", v_fleet_kms=None, yield_factor=1.0, frag_spread="circular"):
         self.objs = list(objs)
+        # where the fragments of a break-up go. "circular": to the shell of their new mean height, as if on a
+        # circular orbit there (pySSEM's fragment spreading). "perigee": those thrown upward stay in the shell
+        # they were made in, where their lowest point remains. "none": all stay in that shell.
+        self.frag_spread = frag_spread
         self.plate_rule = plate_rule
         self.strip = float(strip)              # share of an intact object's mass stripped per crossing of a 0.5 kg/m2 sheet
         self.momentum = momentum               # "whole": the object moves with what is stripped; "stripped": only that is slowed
@@ -341,6 +345,13 @@ class Model:
                 t = self.tables.table(*ev.frag)                               # [class, offset]
                 self.frag_counts[e] = self.tables.counts(*ev.frag)
                 spread = t[:, off]                                            # [class, source, dest]
+                if self.frag_spread != "circular":
+                    same = np.eye(nsh, dtype=bool)[None, :, :]
+                    up = t[:, n_off + 1:].sum(axis=1)                         # thrown upward, per class
+                    if self.frag_spread == "perigee":
+                        spread = np.where(dst[None] > src[None], 0.0, spread) + same * up[:, None, None]
+                    else:
+                        spread = same * t.sum(axis=1)[:, None, None]
                 k = self.K[e][None, None, :] if self.rules == "pyssem" else self.K[e][None, :, None]
                 W[e][:, self.frag_idx, :] = np.transpose(spread * k, (1, 0, 2))
                 self.frag_kept[e] = spread.sum(axis=2).T
