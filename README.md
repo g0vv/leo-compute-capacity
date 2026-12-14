@@ -1,7 +1,65 @@
 # leo-compute-capacity
 
-**How large should a compute satellite be, so that a given amount of computing power in low
-Earth orbit costs the orbit as little as possible over decades of replacement and upgrades?**
+**Two questions about computing in low Earth orbit. Should a gigawatt fly as many small
+satellites or as a few big ones? And how should a satellite turn its radiator, so that debris
+sees less of it?**
+
+A model, its data and everything we know to be missing. Working paper, not peer reviewed.
+
+## Finding 1: big satellites leave a fifth of the debris and lose 58 times the power
+
+[![Two fleets of one gigawatt: 100,000 satellites of 10 kW add 8,366 fragments and lose 0.4 MW a year, 1,000 satellites of 1 MW add 1,674 fragments and lose 22.8 MW a year](web/page/img/og-compute.jpg)](https://starlitics.web.app/compute)
+
+One gigawatt at 550–600 km, built up in five years and kept up for 50. Fragments are the
+50-year mean above an identical run without the fleet.
+
+| | 100,000 × 10 kW | 1,000 × 1 MW |
+|---|---:|---:|
+| Fragments added, mean | 8,366 | 1,674 |
+| Power lost to hits, MW a year | 0.39 | 22.83 |
+
+The power result holds in all 12 comparisons that ran to the end (13 to 121 times as much). The
+debris result does not. The table gives the debris of the big fleet against the small one:
+
+| What changes | 550–600 km | 700–750 km | 950–1,000 km |
+|---|---|---|---|
+| Baseline | 80% less | 82% less | too close to call |
+| A hole in the radiator is survivable | 80% less | 82% less | too close to call |
+| Body grows in step with power | 10% less | **3× as much** | big fleet stopped, year 29 |
+| Break-ups make 3.5 times the fragments | 89% less | small fleet stopped, year 23 | both stopped |
+| No topping-up of the background | 78% less | 85% less | 28% less |
+
+"Stopped" means that the debris passed 30 times the starting count, where we end a run. That cutoff
+is ours and does not prove a self-sustaining cascade. If a satellite survives a hole in its radiator, 58 times
+becomes 18 times. At 950–1,000 km finer mass classes turn the baseline order round. Neither mass
+grid establishes convergence.
+
+Page: https://starlitics.web.app/compute. Scripts 20, 21 and 24, results in
+`results/paired_runs.json`, `results/mass_resolution.json` and `results/finding_runs.json`.
+
+## Finding 2: a radiator laid flat shows tracked debris 87% less, for 6.7% more radiator
+
+[![Two plates that shed the same heat: the standing one shows debris 123 square metres and needs 152 to be built, the flat one shows 16 and needs 163](web/page/img/og-radiator.jpg)](https://starlitics.web.app/compute/radiator)
+
+Debris at one height flies almost level, so a plate that faces the Earth turns its edge to it. The
+price is heat: that plate also looks at a warm planet and has to be larger. Two ideal plates, both
+edge-on to the Sun, 575 km, 175 kW at 60 °C, each sized for its own worst moment:
+
+| | Standing, edge to the Earth | Flat, face to the Earth |
+|---|---:|---:|
+| Seen by tracked debris, yearly mean | 123.3 m² | 16.1 m² |
+| Radiator to build | 152.4 m² | 162.6 m² |
+
+**Limits.** Directions come from catalogued objects, about 10 cm and up. Smaller pieces also make
+holes, and nobody lists them. If part of the stream came evenly from all sides, the saving would
+shrink to 51% at one half and vanish at 95%. Exposed area is not a risk: there are no impact rates,
+no shielding and no loss of coolant here.
+
+Page: https://starlitics.web.app/compute/radiator. Scripts 22, 23 and 25, results in
+`results/radiator_roll.json` and `results/radiator_stream.json`,
+[notes in Polish](docs/radiator-roll-pl.md).
+
+## What the model is
 
 Proposals for data centres in orbit are counted in satellites (up to a million) and in
 gigawatts. Debris models count satellites. This project connects the two: it takes the average
@@ -9,29 +67,8 @@ compute power of one satellite as the design variable and follows what a fleet o
 power does to its altitude shell, including the satellites it loses, the launches needed to keep
 it whole and the debris it leaves.
 
-**Write-up with figures and an interactive replay of the computed scenarios:
-https://starlitics.web.app/compute**
-
-> **Working paper, 14 December 2026.** The 30× threshold is a finite stress test.
-> It does not diagnose a self-sustaining cascade or certify safety. Only the compatibility
-> mode has been checked against pySSEM at machine precision. The production rules differ.
-> Radiator study: https://starlitics.web.app/compute/radiator, with [notes in Polish](docs/radiator-roll-pl.md).
-
-## Paired experiment
-
-At a target of 1 GW, compare the mean number of extra fragments across 300–1,100 km
-against an otherwise identical run without a compute fleet. For 550–600 km, changing
-from 10 kW to 1 MW units reduces this mean from 8,366 to 1,674 in the baseline, while
-mean capacity lost to collisions rises from 0.39 to 22.83 MW/year. Online power averages
-945 and 940 MW respectively, including deployment. These are model outputs.
-
-At 700–750 km the ordering of the endpoints reverses if body area grows linearly with
-power. Both mass grids show that reversal. At 950–1,000 km the endpoint ordering changes
-with mass resolution alone. Neither grid establishes convergence.
-
-Scripts 20 and 21 use the committed inputs. They write annual counts and integrated
-comparisons to `results/paired_runs.json` and `results/mass_resolution.json`.
-The site builder also needs the earlier result files, included in this repository.
+The 30× threshold is a finite stress test. It does not certify safety. Only the compatibility mode
+has been checked against pySSEM at machine precision; the rules used for results differ.
 
 ## Why the question is open
 
@@ -182,6 +219,8 @@ See [method](docs/method.md) for its settings. It predates the solar cycle and g
 3. Catalogue completeness by fragment size, and new fragments apart from old ones.
 4. The unit-size sweep of `scripts/03` (27 sets of assumptions) rerun on the published baseline.
 5. Today's satellites as body and array.
+6. The radiator study with directional fluxes of 1 mm to 10 cm debris from ORDEM and MASTER, and
+   meteoroids apart.
 
 ## Data and licences
 
@@ -192,6 +231,8 @@ See [method](docs/method.md) for its settings. It predates the solar cycle and g
 - Other operators' constellations: FCC orders and applications, ITU filings as reported, and
   J. McDowell's constellation pages; sources per row in
   `data/reference/other_constellations_2026-12.json`.
+- Earth's outgoing longwave radiation, 239.5 W/m²: ESA Climate Office, MOTECUSOMA.
+- Earth in the opening pictures: NASA Black Marble 2016 and VIIRS on NOAA-20, 26 November 2026.
 - Code: MIT (see `LICENSE`). Text and derived tables: CC-BY 4.0.
 
 ## Author

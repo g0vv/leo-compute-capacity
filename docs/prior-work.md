@@ -33,6 +33,17 @@ of SpaceX; treat its conclusions as those of an interested party.
 | Bleier et al., "Orbital AI Datacenters: An Architectural Analysis" (MICRO 2026) | Architecture, cost and a launch-rate ceiling of about 30 GW; no debris | news summary |
 | Turyshev 2026 (arXiv 2608.27499) | Operations and maintenance of MW-class clusters of 100 kW nodes; says directional debris models are needed | summary |
 
+## Directions of debris and the attitude of a radiator
+
+| Work | Finding | Read as |
+|---|---|---|
+| McDonnell, Catling, Carey 2001, "MASTER 99 and in-situ spacecraft measurements" (ESA SP-473, [SDC3 paper 116](https://conference.sdo.esoc.esa.int/proceedings/sdc3/paper/116/SDC3-paper116.pdf)) | For 465 km and 28.5° debris above 1 micron keeps within about 5° of level and 60° of dead ahead; meteoroids dominate holes of 20 microns to 1 mm in aluminium | full text |
+| Jing 2026 (above) | 0.1–1.2% of crossings for radiators facing straight up and down, from MASTER-8. Our plate held that way: 0.5% | main text |
+
+That attitude changes how often debris hits a surface has long been known, and so has the Earth's
+effect on cooling. The radiator study puts both together for equal cooling. We have not
+established priority for that comparison.
+
 ## The gap this project addresses
 
 For compute satellites the area of arrays and radiators follows the power, so the area per

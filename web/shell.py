@@ -7,7 +7,7 @@ PAGE = Path(__file__).resolve().parent / "page"
 ICON = ("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E"
         "%3Cpath d='M3 9 Q17 11 27 24' stroke='%23ffb347' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='24' r='3.4' fill='%23fff'/%3E%3C/svg%3E\">")
 LINKS = [("/", "Ride one down"), ("/?down=1", "Coming down now"), ("/log", "Re-entry log"), ("/seen", "What did I see?"), ("/air", "The air in orbit"),
-         ("/sky", "The sky, layer by layer"), ("/million", "A million more"), ("/compute", "Computing in orbit"), ("/adopt", "Adopt a satellite")]
+         ("/sky", "The sky, layer by layer"), ("/million", "A million more"), ("/compute", "Computing in orbit")]
 NEXT_RADIATOR = "Lay the radiator flat and debris sees 87% less of it"
 SCRIPTS = ("page.css", "globe.js", "split.js", "story.js", "marks.js", "hero.js", "radiator.js")
 

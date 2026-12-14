@@ -4,8 +4,8 @@ title: "leo-compute-capacity: unit size of compute satellites against the debris
 authors:
   - family-names: Gofryk
     given-names: Marcin
-date-released: 2026-12-11
-version: 0.1.0
+date-released: 2026-12-14
+version: 0.2.0
 license: MIT
 references:
   - type: software
