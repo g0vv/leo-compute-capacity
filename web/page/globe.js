@@ -66,9 +66,8 @@ export async function createEarth(gl, opts) {
     void main() { sunS = sun; vec3 d = normalize(cF + cR * xy.x * cT.x + cU * (xy.y - cT.z) * cT.y);
       vec2 s = airSpan(cEye, d); vec3 L = vec3(0.0), T = vec3(1.0);
       if (s.y > 0.0) { float b = dot(cEye, d), c = dot(cEye, cEye) - RG * RG, q = b * b - c; float end = q > 0.0 && b < 0.0 ? -b - sqrt(q) : s.y; L = airLight(cEye, d, s.x, end, 28, q > 0.0 && b < 0.0 ? 1.0 : 0.0, T); }
-      vec3 disc = vec3(0.0);
-      float bs = dot(cEye, d), cs = dot(d, sun); if (cs > 0.0 && (bs > 0.0 || bs * bs - dot(cEye, cEye) + RG * RG < 0.0)) disc = T * smoothstep(${Math.cos(0.0056).toFixed(8)}, ${Math.cos(0.0044).toFixed(8)}, cs) * 30.0;
-      oL = vec4(L + disc, 1.0); oT = vec4(T, 1.0); }`);
+      // the Sun's own disc is left out: an unlabelled bright spot beside the drawn objects reads as one of them
+      oL = vec4(L, 1.0); oT = vec4(T, 1.0); }`);
   // pass 2, every frame: the ground under the air
   const put = program(gl, QUAD, `${AIR_GLSL} ${CAM_GLSL} uniform sampler2D tL, tT, night, day; uniform vec3 sun; uniform float spin, lamps, dim; uniform vec4 box; uniform float glare; in vec2 xy; out vec4 o;
     vec3 lin(vec3 c) { return c * c * (0.3 + 0.7 * c); }
