@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
-const gwText = (g) => (g >= 10 ? Math.round(g) : g >= 1 ? +g.toFixed(1) : +g.toFixed(2)) + ' GW';
+const gwText = (g) => (g >= 1 ? +g.toFixed(1) : +g.toFixed(2)) + ' GW';
 const stage = $('sim'), cv = $('gl');
 const q = new URLSearchParams(location.hash.slice(1));
 const STILL = q.has('still'), REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,21 +34,21 @@ async function fetchJSON(url, bytes, onProgress) {
 }
 
 const HELP = {
-  layer: ['The three heights of the filing', 'SpaceX\'s letter to the FCC of 29 May 2026 puts the fleet in three bands of height. The model fills one 50 km layer at a time. Higher layers clear themselves far more slowly: near 550 km a dead satellite falls within a few years, near 1,000 km it stays for centuries.'],
-  size: ['Many small or few large', 'The solar array and the radiator grow with the power, so a gigawatt needs the same area whether it is built from many small satellites or a few large ones. What changes is how many bodies there are to hit and how much breaks up at once. 175 kW is SpaceX\'s AI1. The squares are areas to scale; the shapes are not published.'],
-  power: ['Power kept in the layer', 'The total computing power held in this layer for 50 years. Every satellite that is lost is replaced. The blue mark is the most this layer holds with the satellite and the assumptions chosen. The white mark is what SpaceX has filed for this band, counted per 50 km of height at the size chosen.'],
-  assume: ['Nine inputs nobody has measured', 'Examples: whether a satellite hit on its body can still be steered down, what share of fragments under 10 kg gets tracked, what a solar panel tears off an object that flies through it. Baseline is one reasonable setting. Kind sets all nine in the fleet\'s favour, Unkind against it. The article below also tries 120 mixes.'],
-  outcome: ['Debris, compared with today', 'All pieces of 1 cm and more between 300 and 1,100 km. ×1 is today, about 192,000 pieces. A piece of 1 cm ends a satellite if it hits the body. "Runs away" means the count passes 30 times today\'s within 50 years: debris then makes debris faster than the air removes it. A run stops there.'],
-  stats: ['Four counts for the year shown', 'Lost: satellites ended by a hit of 1 cm or more; each is replaced. Dead: satellites that could not be steered down after a hit or at the end of service; they cannot dodge anything. Broken up: fleet satellites shattered by something heavy enough; each makes thousands of new pieces.'],
-  byh: ['Where the debris is', 'Pieces of 1 cm and more in each 50 km of height. Grey: as many as today. Red: added since year 0. The blue band is the fleet\'s layer. Break-ups throw pieces up and down from it, and the air clears the low layers first.'],
-  time: ['50 years on one chart', 'Each grey line is one computing power for this layer and this satellite; the coloured line is the power chosen. The scale counts in multiples of today\'s debris, each step three times more. The strip under the chart is the Sun\'s 11-year cycle: an active Sun thickens the air and clears debris faster.'],
-  scene: ['What is drawn, and from what', 'How many dots there are in each 50 km of height comes from the model. Where the fleet flies is the filing: half in 30 planes tilted 26 to 32°, half in two planes over the day-night line, always in sunlight. The tilt of the debris orbits is that of what is in orbit today (GCAT catalogue). A flash is a fleet satellite broken up: as often as the model expects, at a place drawn at random. Orbits run several hundred times faster than in life.'],
+  layer: ['Three model layers', 'Each run populates one 50 km layer. The globe illustrates the nearby bands in the SpaceX letter. Their group maxima add up to more than the one-million limit, so we compare bands separately.'],
+  size: ['Many small or few large', 'Hold total power fixed and change unit power. The model scales array and radiator area with power, and body area with power to the two-thirds. At 175 kW we use the average AI1 payload rating. The mass and shapes are model estimates.'],
+  power: ['Target power', 'The target grows over five years. Replacement can lag. Blue marks the threshold for a 30× increase within 50 years. White converts group maxima into power at the selected size, scaled to 50 km. This is our reference calculation.'],
+  assume: ['Nine uncertain inputs', 'The presets vary disposal, tracking, vulnerability and fragment production. Kind and Unkind combine selected assumptions. They do not bound all possible results. The baseline uses 99% end-of-life disposal.'],
+  outcome: ['A stress test', 'We count fragments from 1.47 g across 300–1,100 km. At 30 times the initial count the run stops. This cutoff cannot establish a self-sustaining cascade or certify safety.'],
+  stats: ['Expected counts', 'Collision losses are an annual rate at the displayed time. Dead satellites cannot manoeuvre. Breakups include working and dead fleet bodies. The numbers are expectations, so events may be fractional.'],
+  byh: ['Where the debris is', 'Grey represents up to the initial number in each 50 km layer. Red is the excess over that starting number, including background variation. The blue band is the layer used by the model.'],
+  time: ['50 years on one chart', 'Grey lines show other powers. The dashed line is the baseline control without a compute fleet. Counts use a logarithmic scale. Values between stored snapshots are interpolated. The strip shows the assumed 11-year solar cycle.'],
+  scene: ['An illustration of the model', 'The blue orbits illustrate two inclination families from the filing. Plane locations, satellite positions and flashes are illustrative. Debris inclinations follow catalogue statistics. Each dot represents about 100 objects.'],
 };
 const STEPS = [
-  ['scene', 'This is low orbit, to scale', 'Blue dots are working compute satellites. Grey dots are today\'s debris, red dots are debris added since. One dot stands for 100 objects.'],
-  ['build', 'Build a fleet', 'Pick one of the three layers SpaceX has filed, the size of one satellite, and how much computing power to keep there.'],
-  ['time', 'Run 50 years', 'Press Play or drag across the chart. Every satellite lost to debris is replaced, and the debris it leaves stays in the count.'],
-  ['out', 'Read what happens', '×1 is today\'s debris. Past ×30 the layer runs away. Then switch between Kind and Unkind: what nobody has measured decides the answer.'],
+  ['scene', 'Read the dots', 'Blue dots are working satellites. Red marks the fragment count above the start in each layer. One dot is about 100 objects.'],
+  ['build', 'Keep the power target fixed', 'Start at 1 GW. Change unit size from 10 kW to 1 MW to compare many small satellites with fewer large ones.'],
+  ['time', 'Follow the orbit for 50 years', 'Press Play or drag the chart. The dashed line shows the baseline without a new fleet. Even that background changes with the Sun.'],
+  ['out', 'Read the test', 'The model stops at 30 times the initial fragment count. This cutoff does not establish a Kessler cascade. See the matched comparisons below.'],
 ];
 
 async function main() {
@@ -61,18 +61,27 @@ async function main() {
   await new Promise((r) => requestAnimationFrame(r));
 
   const RE = 6371, NS = D.h_edges.length - 1, NY = D.years.length, DEG = Math.PI / 180;
-  const S = { band: +(q.get('band') ?? 0), preset: q.get('preset') || 'baseline', si: +(q.get('si') ?? D.sizes.indexOf(175)), pi: +(q.get('pi') ?? D.powers.indexOf(35)),
+  const S = { band: +(q.get('band') ?? 0), preset: q.get('preset') || 'baseline', si: +(q.get('si') ?? D.sizes.indexOf(175)), pi: +(q.get('pi') ?? D.powers.indexOf(1)),
     year: +(q.get('year') ?? 0), play: false, view: q.get('view') || 'globe' };
+  for (const [k, list, fallback] of [['band', D.shells, 0], ['si', D.sizes, D.sizes.indexOf(175)], ['pi', D.powers, D.powers.indexOf(1)]]) {
+    if (!Number.isInteger(S[k]) || S[k] < 0 || S[k] >= list.length) S[k] = fallback;
+  }
+  if (!D.presets.includes(S.preset)) S.preset = 'baseline';
+  if (!['globe', 'ride'].includes(S.view)) S.view = 'globe';
+  S.year = Math.min(50, Math.max(0, S.year || 0));
   const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
   const dec = (r) => { if (!r.F) { r.F = new Uint16Array(bytes(r.f)); r.S = new Float32Array(bytes(r.s)); } return r; };
   const key = () => `${D.shells[S.band] | 0}|${S.preset}|${D.sizes[S.si]}`, runs = () => D.runs[key()], run = () => dec(runs()[S.pi]);
   const M0 = D.today.reduce((a, b) => a + b, 0), TODAY = D.today.map((v) => v / D.dot);
-  const stopAt = (r) => Math.min(50, Math.ceil(r.r / 2) * 2);            // a run that ran away holds its last state from here
-  const yi = (y) => { const x = Math.min(NY - 1, Math.max(0, y / 2)), i = Math.min(NY - 2, Math.floor(x)); return [i, x - i]; };
-  const eff = (r, y) => (r.r != null && y >= r.r ? stopAt(r) : y);
-  const serie = (r, k, y) => { const [i, f] = yi(eff(r, y)); return r.S[k * NY + i] * (1 - f) + r.S[k * NY + i + 1] * f; };
-  const dots = (r, s, y) => { const [i, f] = yi(eff(r, y)); return r.F[i * NS + s] * (1 - f) + r.F[(i + 1) * NS + s] * f; };
-  const mult = (r, y) => { if (r.r != null && y >= r.r) return 30; const [i, f] = yi(y); return Math.min(30, (r.m[i] * (1 - f) + r.m[i + 1] * f) / M0); };
+  // The final sample is the state at the event, even when stored in a later two-year slot.
+  const yi = (r, y) => {
+    const t = Math.min(y, r.r ?? 50), i = Math.max(0, Math.min(NY - 2, Math.ceil(t / 2) - 1));
+    const duration = Math.min(D.years[i + 1], r.r ?? 50) - D.years[i];
+    return [i, duration > 0 ? (t - D.years[i]) / duration : 0];
+  };
+  const serie = (r, k, y) => { const [i, f] = yi(r, y); return r.S[k * NY + i] * (1 - f) + r.S[k * NY + i + 1] * f; };
+  const dots = (r, s, y) => { const [i, f] = yi(r, y); return r.F[i * NS + s] * (1 - f) + r.F[(i + 1) * NS + s] * f; };
+  const mult = (r, y) => { if (r.r != null && y >= r.r) return 30; const [i, f] = yi(r, y); return Math.min(30, (r.m[i] * (1 - f) + r.m[i + 1] * f) / M0); };
   const fleetShell = () => D.h_edges.findIndex((e, i) => D.shells[S.band] >= e && D.shells[S.band] < D.h_edges[i + 1]);
   const filedOf = (band) => D.filed[String(D.shells[band] | 0)];
   const filedGW = () => { const f = filedOf(S.band), n = f[0][4] + f[1][4], thick = f[1][1] - f[0][0]; return n * D.sizes[S.si] / 1e6 * 50 / Math.max(50, thick); };
@@ -82,7 +91,7 @@ async function main() {
   // ---------------------------------------------------------------- the scene
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
-  catch (e) { loader.fail('This figure needs WebGL, which this browser has switched off. Every number is in the article below.'); return; }
+  catch (e) { loader.fail('This figure needs WebGL, which this browser has switched off. The comparison and paper are available.'); return; }
   THREE.ColorManagement.enabled = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   let PR = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 2);
   renderer.setPixelRatio(PR); renderer.setClearColor(0x000000, 1);
@@ -233,7 +242,7 @@ async function main() {
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.font = '12px Archivo, sans-serif'; g.textBaseline = 'middle'; return [g, W, H]; };
   const CH = { L: 36, R: 62, T: 8, B: 30 };
   function drawChart() {
-    const [g, W, H] = cx($('chart')), { L, R, T, B } = CH, X = (t) => L + (W - L - R) * t / 50, Y = (m) => T + (H - T - B) * (1 - Math.log(Math.min(30, Math.max(1, m))) / Math.log(30));
+    const [g, W, H] = cx($('chart')), { L, R, T, B } = CH, X = (t) => L + (W - L - R) * t / 50, Y = (m) => T + (H - T - B) * (1 - Math.log(Math.min(30, Math.max(0.9, m)) / 0.9) / Math.log(30 / 0.9));
     for (const m of [1, 3, 10, 30]) { g.strokeStyle = m === 30 ? 'rgba(255,138,110,.45)' : 'rgba(255,255,255,.10)'; g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - R, Y(m)); g.stroke(); g.fillStyle = m === 30 ? '#ff8a6e' : '#8b929d'; g.textAlign = 'right'; g.fillText('×' + m, L - 6, Y(m)); }
     // the Sun's cycle of the model: F10.7 = 70 + 80 sin^2(pi (t + 7.5) / 11)
     const sy = H - B + 5; for (let x = L; x < W - R; x += 2) { const t = (x - L) / (W - L - R) * 50, a = Math.sin(Math.PI * (t + 7.5) / 11) ** 2; g.fillStyle = `rgba(255,200,110,${0.10 + 0.55 * a})`; g.fillRect(x, sy, 2, 4); }
@@ -242,9 +251,11 @@ async function main() {
     const rs = runs().map(dec);
     const line = (r) => { g.beginPath(); for (let i = 0; i < NY; i++) { const t = D.years[i]; if (r.r != null && t > r.r) { g.lineTo(X(r.r), Y(30)); break; } const m = r.m[i] / M0; if (i) g.lineTo(X(t), Y(m)); else g.moveTo(X(t), Y(m)); } g.stroke(); };
     rs.forEach((r, i) => { if (i === S.pi) return; g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; line(r); });
+    g.save(); g.strokeStyle = '#e0e5eb'; g.setLineDash([4, 4]); g.lineWidth = 1.3;
+    line({ r: null, m: D.control }); g.restore();
     const r = rs[S.pi]; g.strokeStyle = COL[state(r)]; g.lineWidth = 2.2; line(r);
     const ty = r.r != null ? Math.min(S.year, r.r) : S.year, my = mult(r, S.year);
-    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(S.year), T); g.lineTo(X(S.year), H - B); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(ty), T); g.lineTo(X(ty), H - B); g.stroke();
     g.fillStyle = '#000'; g.beginPath(); g.arc(X(ty), Y(my), 6, 0, 7); g.fill(); g.fillStyle = COL[state(r)]; g.beginPath(); g.arc(X(ty), Y(my), 4, 0, 7); g.fill();
     g.fillStyle = '#eef1f5'; g.textAlign = 'left'; g.font = '600 12.5px Archivo, sans-serif'; g.fillText(gwText(r.g), W - R + 8, Y(r.r != null ? 30 : r.m[NY - 1] / M0));
   }
@@ -270,35 +281,43 @@ async function main() {
     const r = run(), y = S.year, m = mult(r, y), stopped = r.r != null && y >= r.r, end = r.m[NY - 1] / M0, u = D.units[S.preset + '|' + D.sizes[S.si]], st = state(r);
     $('mult').textContent = '×' + (m < 10 ? m.toFixed(1) : Math.round(m));
     $('out-year').textContent = stopped ? 'when the run stopped' : 'in year ' + Math.floor(y);
-    const pill = $('pill'); pill.className = 'pill ' + st; pill.textContent = st === 'bad' ? 'Runs away' : st === 'warn' ? 'Holds, still growing' : 'Holds';
-    $('verdict').textContent = st === 'bad' ? (stopped ? `Debris passed 30 times today's after ${r.r.toFixed(1)} years. The run stops there.` : `Debris passes 30 times today's after ${r.r.toFixed(1)} years.`)
-      : st === 'warn' ? `Stays under 30 times today's for 50 years and is still growing: ×${end < 10 ? end.toFixed(1) : Math.round(end)} in year 50.` : `Debris stays near today's: ×${end.toFixed(1)} in year 50.`;
+    const pill = $('pill'); pill.className = 'pill ' + st;
+    pill.textContent = st === 'bad' ? 'Reaches 30×' : 'Below 30× for 50 years';
+    $('verdict').textContent = st === 'bad'
+      ? `Run stops at year ${r.r.toFixed(1)}. This cutoff alone cannot prove a cascade.`
+      : `Year 50 ends at ${end.toFixed(2)}× the initial count. The 30× cutoff is a stress test.`;
+    $('chart').setAttribute('aria-valuenow', Math.min(y, r.r ?? 50).toFixed(1));
     const fl = serie(r, 0, y), kl = serie(r, 2, y), pct = fl > 0 ? 100 * kl / fl : 0;
-    $('r-sats').textContent = fmt(fl); $('r-kill').textContent = fmt(kl); $('r-kill-s').textContent = fl > 0 ? (pct < 10 ? pct.toFixed(pct < 1 ? 2 : 1) : Math.round(pct)) + '% of the fleet, each replaced' : 'each replaced';
+    $('r-sats').textContent = fmt(fl);
+    $('r-power').textContent = (fl * D.sizes[S.si] / 1000).toLocaleString('en-US', {maximumFractionDigits: 1}) + ' MW operating';
+    $('r-kill').textContent = kl > 0 && kl < 10 ? kl.toFixed(2) : fmt(kl);
+    $('r-kill-s').textContent = fl > 0 ? (pct < 10 ? pct.toFixed(pct < 1 ? 2 : 1) : Math.round(pct)) + '% of working fleet per year' : 'annual rate';
     $('r-dead').textContent = fmt(serie(r, 1, y)); const br = serie(r, 3, y); $('r-brk').textContent = br < 10 ? br.toFixed(1) : fmt(br);
     $('yr').textContent = Math.floor(stopped ? r.r : y);
     $('gw').textContent = gwText(r.g); $('gw-note').textContent = fmt(r.u) + ' satellites';
-    $('kw').textContent = D.sizes[S.si] >= 1000 ? '1 MW' : D.sizes[S.si] + ' kW'; $('kw-note').textContent = (u.mass_kg >= 1000 ? (u.mass_kg / 1000).toFixed(1) + ' t' : fmt(u.mass_kg) + ' kg') + (D.sizes[S.si] === 175 ? ", as SpaceX's AI1" : ' each');
+    $('kw').textContent = D.sizes[S.si] >= 1000 ? '1 MW' : D.sizes[S.si] + ' kW'; $('kw-note').textContent = (u.mass_kg >= 1000 ? (u.mass_kg / 1000).toFixed(1) + ' t' : fmt(u.mass_kg) + ' kg') + (D.sizes[S.si] === 175 ? ", model estimate" : ' each');
     $('size').value = S.si; $('power').value = S.pi; $('play').textContent = S.play ? 'Pause' : (S.year >= 50 || stopped ? 'Replay' : 'Play');
     pressed('bands', S.band); pressed('presets', S.preset); pressed('views', S.view);
     // marks under the power slider: the most the layer holds, and what has been filed
     const P = D.powers, pos = (v) => { let i = P.findIndex((p) => p >= v); if (i < 0) return 100; if (i === 0) return 0; return 100 * (i - 1 + (v - P[i - 1]) / (P[i] - P[i - 1])) / (P.length - 1); };
     const c = D.ceilings[key()], fg = filedGW(); let h = '';
-    if (c.how === 'bracketed') h += `<div class="c"><i style="left:${pos(c.gw)}%"></i></div>`;
-    h += `<div class="f"><i style="left:${pos(fg)}%"></i></div>`;
+    if (c.how === 'bracketed' && c.gw >= P[0] && c.gw <= P.at(-1)) h += `<div class="c"><i style="left:${pos(c.gw)}%"></i></div>`;
+    if (fg >= P[0] && fg <= P.at(-1)) h += `<div class="f"><i style="left:${pos(fg)}%"></i></div>`;
     $('ticks').innerHTML = h;
-    $('cap-note').innerHTML = (c.how === 'bracketed' ? `<span class="k c"></span>holds up to <b>${gwText(c.gw)}</b>` : c.how === 'below' ? `<span class="k c"></span>holds <b>less than ${gwText(c.gw)}</b>` : `<span class="k c"></span>holds <b>more than ${gwText(c.gw)}</b>`)
-      + `<span class="k f"></span>filed: <b>${gwText(fg)}</b>`;
+    $('cap-note').innerHTML = (c.how === 'bracketed' ? `<span class="k c"></span>threshold ≈ <b>${gwText(c.gw)}</b>` : c.how === 'below' ? `<span class="k c"></span>threshold <b>below ${gwText(c.gw)}</b>` : `<span class="k c"></span>threshold <b>above ${gwText(c.gw)}</b>`)
+      + `<span class="k f"></span>ref. <b>${gwText(fg)}</b>`;
     drawChart(); drawByHeight(); drawUnit();
   }
-  D.shells.forEach((s, i) => { const f = filedOf(i), b = document.createElement('button'); b.type = 'button'; b.dataset.v = i; b.innerHTML = `<b>${f[0][0]}–${f[1][1].toLocaleString('en-US')} km</b>${fmt(f[0][4] + f[1][4])} filed`;
+  D.shells.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = i;
+    const k = D.h_edges.findIndex((lower, j) => lower <= s && s < D.h_edges[j + 1]);
+    b.innerHTML = `<b>${D.h_edges[k]}–${fmt(D.h_edges[k + 1])}</b>km`;
     b.onclick = () => { S.band = i; placeFleet(); drawPlanes(); geo.attributes.aEl.needsUpdate = true; setEdges(); restart(); }; $('bands').appendChild(b); });
   const PN = { kind: 'Kind', baseline: 'Baseline', unkind: 'Unkind' };
   ['kind', 'baseline', 'unkind'].forEach((p) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = p; b.innerHTML = `<b>${PN[p]}</b>`; b.onclick = () => { S.preset = p; restart(); }; $('presets').appendChild(b); });
   function restart() { S.year = 0; S.play = !REDUCED && !coach.open; show(); }
   [...$('views').children].forEach((b) => { b.onclick = () => { if (S.view === b.dataset.v) return; cv.style.opacity = 0; setTimeout(() => { S.view = b.dataset.v; show(); cv.style.opacity = 1; }, 250); }; });
   $('size').oninput = (e) => { S.si = +e.target.value; restart(); }; $('power').oninput = (e) => { S.pi = +e.target.value; restart(); };
-  $('filed-btn').onclick = () => { S.si = D.sizes.indexOf(175); const fg = filedGW(); let best = 0; D.powers.forEach((p, i) => { if (Math.abs(Math.log(p / fg)) < Math.abs(Math.log(D.powers[best] / fg))) best = i; }); S.pi = best; S.preset = 'baseline'; restart(); };
+  $('filed-btn').onclick = () => { S.si = D.sizes.indexOf(175); S.pi = D.powers.indexOf(1); S.preset = 'baseline'; restart(); };
   $('play').onclick = () => { const r = run(); if (!S.play && (S.year >= 50 || (r.r != null && S.year >= r.r))) S.year = 0; S.play = !S.play; show(); };
   { const c = $('chart'); let down = false; const set = (e) => { const b = c.getBoundingClientRect(); S.year = Math.max(0, Math.min(50, (e.clientX - b.left - CH.L) / (b.width - CH.L - CH.R) * 50)); S.play = false; show(); };
     c.addEventListener('pointerdown', (e) => { down = true; c.setPointerCapture(e.pointerId); set(e); }); c.addEventListener('pointermove', (e) => { if (down) set(e); }); c.addEventListener('pointerup', () => { down = false; }); c.addEventListener('pointercancel', () => { down = false; });
@@ -314,7 +333,7 @@ async function main() {
       pop.style.left = x + 'px'; pop.style.top = y + 'px'; }); });
   document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) closePop(); }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop(); if (coach.open) coach.end(); } });
 
-  // ---------------------------------------------------------------- four steps for a first visit
+  // ---------------------------------------------------------------- optional walkthrough
   const coach = { open: false, i: 0,
     rect(name) { const s = stage.getBoundingClientRect(), c = cv.getBoundingClientRect();
       if (name === 'scene') { if (narrow()) return { x: c.left - s.left + 8, y: c.top - s.top + 8, w: c.width - 16, h: c.height - 16 };
@@ -330,14 +349,20 @@ async function main() {
       else if (name === 'time') { x = r.x + (r.w - cw) / 2; y = r.y - chh - 16; } else { x = r.x + (r.w - cw) / 2; y = r.y + r.h - chh - 30; }
       card.style.left = Math.max(12, Math.min(s.width - cw - 12, x)) + 'px'; card.style.top = Math.max(12, y) + 'px'; $('coach-next').focus({ preventScroll: true }); },
     start() { this.open = true; this.i = 0; S.play = false; closePop(); $('coach').hidden = false; this.show(); show(); },
-    end() { this.open = false; $('coach').hidden = true; try { localStorage.setItem('compute-tour', '1'); } catch (e) { /* private mode */ } if (S.year < 1) restart(); },
+    end() { this.open = false; $('coach').hidden = true; if (S.year < 1) restart(); },
   };
   $('coach-next').onclick = () => { if (coach.i === STEPS.length - 1) coach.end(); else { coach.i++; coach.show(); } };
   $('coach-back').onclick = () => { coach.i = Math.max(0, coach.i - 1); coach.show(); }; $('coach-skip').onclick = () => coach.end(); $('tour').onclick = () => coach.start();
 
   // ---------------------------------------------------------------- the loop
   let last = null, shown = -1, frames = 0, slow = 0, first = true;
+  let onScreen = false;
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !onScreen) { last = null; requestAnimationFrame(frame); }
+    onScreen = entry.isIntersecting;
+  }).observe(cv);
   function frame(now) {
+    if (!onScreen) return;
     const dt = last == null ? 0 : Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
     const W = cv.clientWidth, H = cv.clientHeight;
     if (renderer.domElement.width !== Math.round(W * PR) || renderer.domElement.height !== Math.round(H * PR)) { renderer.setPixelRatio(PR); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(PR); composer.setSize(W, H); } measure(); if (coach.open) coach.show(); show(); }
@@ -356,15 +381,19 @@ async function main() {
     if (composer && glow) composer.render(); else renderer.render(scene, cam);
     // a slow device gives up the glow first, then the sharpness
     if (!STILL && dt > 0) { frames++; if (dt > 0.034) slow++; if (frames === 90) { if (slow > 45) { if (glow) glow = false; else if (PR > 1) PR = 1; } frames = 0; slow = 0; } }
-    if (first) { first = false; loader.done(); let seen = false; try { seen = !!localStorage.getItem('compute-tour'); } catch (e) { seen = true; }
-      if (STILL || q.has('notour')) { if (q.has('tour')) { coach.start(); coach.i = +q.get('tour'); coach.show(); } if (q.has('help')) document.querySelector(`#sim .i[data-help="${q.get('help')}"]`).click(); }
-      else if (!seen) setTimeout(() => coach.start(), 900); else S.play = !REDUCED && !q.has('year'); }
+    if (first) { first = false; loader.done();
+      if (q.has('tour')) {
+        coach.i = Math.min(STEPS.length - 1, Math.max(0, parseInt(q.get('tour'), 10) || 0));
+        coach.start();
+      } else if (q.has('help')) {
+        [...stage.querySelectorAll('.i[data-help]')].find(el => el.dataset.help === q.get('help'))?.click();
+      } else S.play = !STILL && !REDUCED && !q.has('year') && !q.has('notour');
+    }
     requestAnimationFrame(frame);
   }
   setEdges(); measure(); show(); document.fonts.ready.then(() => { measure(); show(); });
   addEventListener('resize', () => { PR = Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 2); closePop(); });
   loader.set(1, 'Ready');
-  requestAnimationFrame(frame);
 }
 
-main().catch((e) => { console.error(e); loader.fail('The figure could not be loaded (' + (e && e.message ? e.message : e) + '). Every number is in the article below.'); });
+main().catch((e) => { console.error(e); loader.fail('The figure could not be loaded (' + (e && e.message ? e.message : e) + '). The comparison and paper are available.'); });

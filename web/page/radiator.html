@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Marcin Gofryk">
+<meta name="theme-color" content="#000000">
+<title>Lay the radiator flat: %%LESS%%% less of it faces debris · Starlitics</title>
+<meta name="description" content="Two ideal radiators shed the same 175 kW in orbit. Laid flat, one shows tracked debris %%LESS%%% less area, for %%MORE%%% more radiator. See why, and what could undo it.">
+<link rel="canonical" href="https://starlitics.web.app/compute/radiator">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Starlitics">
+<meta property="og:title" content="Lay the radiator flat and debris sees %%LESS%%% less of it">
+<meta property="og:description" content="The same cooling in orbit, two ways to turn the plate. A calculation you can take apart.">
+<meta property="og:url" content="https://starlitics.web.app/compute/radiator">
+<meta property="og:image" content="https://starlitics.web.app/compute/img/og-radiator.jpg">
+<meta name="twitter:card" content="summary_large_image">
+%%ICON%%
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/compute/radiator.js?v=%%VER%%"><link rel="modulepreload" href="/v4/air.js">
+<link rel="stylesheet" href="/compute/page.css?v=%%VER%%">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/">Starlitics</a>
+  %%NAV%%
+  <nav class="sec-nav" aria-label="Sections"><a href="#finding" aria-current="true">The finding</a><a href="#why">Why</a><a href="#holds">Where it holds</a><a href="#turn">In between</a><a href="#weak">Weak points</a><a href="#summary">The paper</a><a class="other" href="/compute">First study: satellite size</a></nav>
+  <span class="clock">%%DATE%% · not peer reviewed</span>
+</header>
+<main>
+<section class="versus rad" id="finding" data-img="/compute/img" aria-labelledby="thesis">
+  <div class="headline">
+    <h1 id="thesis">Lay the radiator flat and <span class="c-frag">debris sees %%LESS%%%&nbsp;less of it</span> <br>for <span class="c-pow">%%MORE%%%&nbsp;more radiator</span></h1>
+    <p>Two ideal plates shed the same 175 kW in orbit at 575 km. Debris here means the pieces we can track. <a href="#holds">Smaller ones could change the answer&nbsp;↓</a></p>
+  </div>
+  <div class="pairs">
+    <div class="who a"><b class="n">Standing</b><span>edge to the Earth</span><small>%%SIDE_S%% × %%SIDE_S%% m</small><p class="live"><b id="live-hit-0">0</b> fragments hit it</p></div>
+    <div class="who b"><b class="n">Flat</b><span>face to the Earth</span><small>%%SIDE_F%% × %%SIDE_F%% m</small><p class="live"><b id="live-hit-1">0</b> fragments hit it</p></div>
+  </div>
+  <div class="hole"><canvas id="rad-gl" aria-hidden="true"></canvas><canvas id="rad-over" role="img" aria-label="The same stream of fragments passing a standing radiator, which many hit, and a flat one, which few do"></canvas></div>
+  <div class="score">%%SCORE%%</div>
+  <div class="run"><button type="button" id="rad-play">Pause</button><span class="yr2 wide2"><span id="live-n">0</span> of 1,000 fragments past</span>
+    <span class="k"><span><i style="background:var(--frag)"></i>one fragment, on a direction from the calculation</span><span>both plates shown as debris sees them on average</span></span></div>
+</section>
+<script type="application/json" id="finding-data">%%DATA%%</script>
+
+<section class="band" id="why">
+  <h2>Why it comes out this way</h2>
+  %%WHY%%
+</section>
+
+<section class="band" id="holds">
+  <h2>It holds as long as debris keeps to its plane</h2>
+  <p class="say">The catalogue lists pieces of about 10 cm and up. What makes holes is far smaller, and nobody lists it. So suppose part of the stream came evenly from every side instead. How much could the flat plate stand?</p>
+  <div class="trace"><div>
+    <label class="knob" for="iso">Coming evenly from all sides <b id="iso-v">0%</b></label><input id="iso" type="range" min="0" max="100" step="1" value="0">
+    <p class="pairread"><span><b id="iso-a">0</b> m² standing</span><span class="ice"><b id="iso-b">0</b> m² flat</span></p>
+    <p id="iso-say"></p><p class="small">At %%EVEN%%% the two are equal. Beyond that the flat one is the larger target, because it is the larger plate. We do not know the real share. An ESA model study from 2001 puts debris of every size within about 5 degrees of level [4]; natural meteoroids come from all round.</p></div>
+    <div class="plot"><svg id="iso-plot" role="img" aria-label="Area seen by debris against the share of debris coming from all sides"></svg></div></div>
+</section>
+
+<section class="band" id="turn">
+  <h2>It does not have to be all or nothing</h2>
+  <p class="say">Turn the plate from flat to standing, always with its edge to the Sun, and size it so that it still sheds 175 kW. The plate to build hardly changes. What debris sees of it grows eightfold.</p>
+  <div class="trace"><div>
+    <label class="knob" for="roll">Turned up from flat <b id="roll-v">0°</b></label><input id="roll" type="range" min="0" max="90" step="1" value="0">
+    <p class="pairread"><span class="frag"><b id="roll-a">0</b> m² seen</span><span class="pow"><b id="roll-b">0</b> m² to build</span></p>
+    <p class="small">Yearly means for tracked debris, 575 km and a dusk orbit, computed every 5 degrees. The plate is sized for its average heat load at 60 °C.</p></div>
+    <div class="plot"><svg id="roll-plot" role="img" aria-label="Area seen by debris and area to build against the angle of the plate"></svg></div></div>
+</section>
+
+<section class="band" id="weak">
+  <h2>What could overturn it</h2>
+  <ul class="weak">%%WEAK%%</ul>
+</section>
+
+<section class="study" id="summary"><div class="band keep">
+  <h2>The paper</h2>
+  <p class="say">How much extra radiator is it worth carrying to orbit, if a larger one can be turned to show debris less?</p>
+  <p class="meta"><span>Marcin Gofryk, %%DATE%%</span><span>Preliminary calculation, not peer reviewed</span><a href="/compute/radiator-results.json" download>All results (JSON)</a><a href="%%REPO%%">Source code</a><button id="print" type="button">Print or save as PDF</button></p>
+  <div class="sheet">
+    <aside class="rail"><nav aria-label="Paper contents"><a href="#abstract">Abstract</a><a href="#question">1 Question</a><a href="#geometry">2 Two attitudes</a><a href="#stream">3 The stream</a><a href="#heat">4 The heat</a><a href="#results">5 Results</a><a href="#checks">6 Checks</a><a href="#unknown">7 What we do not know</a><a href="#next">8 What to test next</a><a href="#data">9 Data and code</a><a href="#refs">References</a></nav></aside>
+    <article class="paper">
+<div class="col">
+<h2 id="abstract">Abstract</h2>
+<div class="abstract"><p><b>For tracked debris at 575 km, a radiator that faces the Earth is a far smaller target than one that stands on edge, and cools almost as well.</b></p>
+<p>Both plates keep their edge to the Sun and shed 175 kW at 60 °C. The one facing the Earth needs %%MORE%%% more area, because it absorbs more of the Earth's infrared. The area it shows to the stream of catalogued objects falls from %%SEEN_S%% to %%SEEN_F%% m², by %%LESS%%%.</p>
+<p>If half of the flux came evenly from all directions the saving would be %%HALF%%%. If all of it did, the larger plate would be the larger target. We compute exposed area. We do not compute punctures or failures.</p></div>
+
+<h2 id="question"><span class="n">1</span>The question</h2>
+<p>Computing in orbit turns into heat, and heat leaves a satellite through a radiator. For 175 kW that is a plate of the order of 160 m², the largest surface on the satellite after its solar array. Our <a href="/compute">first study</a> counted half of that plate as exposed, as if debris came from everywhere. It does not.</p>
+<p>That the attitude of a surface changes how often debris hits it has long been known, and so has the Earth's effect on cooling. Jing [5] treats radiator orientation as a design choice for orbital data centres and quotes 0.1–1.2% of crossings for radiators facing straight up and down, from ESA's MASTER-8. For a plate held exactly that way our calculation gives %%RADIAL%%%. What we add is the price: both effects together, for equal cooling, with the plate kept edge-on to the Sun. We have not established priority for this comparison.</p>
+
+<h2 id="geometry"><span class="n">2</span>Two attitudes</h2>
+<p>The orbit is circular at 575 km, inclined by 97.7°, and crosses the equator northwards at 18 h local solar time all year round. Let <i>s</i> point to the Sun and <i>r</i> straight up. Both plates keep <i>s</i> in their plane, so sunlight never falls on a face.</p>
+<div class="eq"><span class="m">n<sub>standing</sub> ∥ s × r, &nbsp; n<sub>flat</sub> ∥ r − (r · s) s</span><span class="no">(1)</span></div>
+<p>The standing plate turns its edge to the centre of the Earth. The flat one turns a face as close to the Earth as the first condition allows. The two normals are always 90° apart. They are two reference attitudes. We do not prove that either is the best possible.</p>
+
+<h2 id="stream"><span class="n">3</span>The stream</h2>
+<p>Directions come from the public catalogue of J. McDowell [1]: %%OBJECTS%% pieces of debris and separated parts that spend time between 550 and 600 km. Perigee and apogee give the time spent in the band, inclination gives the heading at each latitude. Nodes and arguments of perigee are taken as evenly spread. For a plate of area <i>A</i> the exposed area is</p>
+<div class="eq"><span class="m">A<sub>seen</sub> = A · Σ w |v · n| / Σ w |v|</span><span class="no">(2)</span></div>
+<p>where <i>v</i> is the velocity relative to the satellite and <i>w</i> the local density. The result is a statistical stream. No real encounter is followed. Seen from the satellite, %%W1%%% of the flux arrives within 1° of level, %%W5%%% within 5°, and %%A60%%% from within 60° of dead ahead (Figure 1).</p>
+<figure><div class="fig">%%ABOVE%%</div><figcaption><b>Figure 1.</b> Where tracked debris comes from, seen from above, mean over the orbit. The area of a wedge is its share of the flux.</figcaption></figure>
+
+<h2 id="heat"><span class="n">4</span>The heat</h2>
+<p>The Earth is an even disc that radiates 239.5 W/m² [2] in every direction alike. Both faces of the plate absorb and emit with a factor of 0.9. At temperature <i>T</i> the area needed to shed 175 kW is</p>
+<div class="eq"><span class="m">A = 175,000 W / (2 ε σ T<sup>4</sup> − q)</span><span class="no">(3)</span></div>
+<p>where <i>q</i> is the Earth's infrared absorbed per square metre. The main result takes the highest <i>q</i> each attitude meets, so that the plate is large enough at every moment. With the mean <i>q</i> the flat plate needs %%MEANAREA%%% more area instead of %%MORE%%%.</p>
+
+<h2 id="results"><span class="n">5</span>Results</h2>
+<p>First one plate of fixed size, to separate attitude from area.</p>
+%%T_SAME%%
+<p>Lying flat costs %%HEAT_D%% kW of extra absorbed infrared on average. It is not a measured loss of computing power. Through the year the flat plate leans, because the Sun moves 23° north and south, and its exposure follows (Figure 2).</p>
+</div>
+<figure class="wide"><div class="fig">%%SEASONS%%</div><figcaption><b>Figure 2.</b> One plate of 160 m² through the year, for both attitudes. Means over the orbit, evenly spaced in solar longitude.</figcaption></figure>
+<div class="col">
+<p>Then each plate is made as large as its own cooling requires.</p>
+%%T_NEED%%
+<p>The last column is the share of flux that would have to come evenly from all directions before the two plates became equal targets. For 60 °C the steps in between are:</p>
+%%T_ISO%%
+<p>A thin plate in an even flux shows half its area on average whichever way it points, so there only size counts. The mixture is a test of sensitivity. It is not an estimate of the real population.</p>
+
+<h2 id="checks"><span class="n">6</span>Checks</h2>
+<p>The saving for a plate of fixed size barely moves with the resolution or the band. An independent integration over the angle between orbits gives the same answer from the same data.</p>
+%%T_CHECK%%
+<p>The absorbed infrared was integrated a second time without the analytic step and agrees to better than 0.001 kW at 11 angles. Agreement of this kind tests the arithmetic. It says nothing about how true the model is.</p>
+
+<h2 id="unknown"><span class="n">7</span>What we do not know</h2>
+<ul>
+<li><b>The directions of small debris.</b> McDonnell and colleagues [4] used ESA's MASTER 99 for all sizes above 1 micron and found debris within about 5° of level and 60° of dead ahead. That was for 465 km and 28.5°, with the population of 1999. We have not repeated it for this orbit and today's debris.</li>
+<li><b>The part played by meteoroids.</b> They do not keep to the plane. In the same study they dominate penetrations of 20 microns to 1 mm of aluminium.</li>
+<li><b>What a hit does.</b> NASA inspected the Shuttle's radiators for such damage after its flights [3]. We model no shielding, no channels and no loss of coolant.</li>
+<li><b>Whether a satellite can hold either attitude,</b> with its solar arrays, body and antennas, and what that costs in drag and control.</li>
+<li><b>Reflected sunlight, shadows, plate thickness and thermal lag.</b> None of them is in the calculation.</li>
+</ul>
+
+<h2 id="next"><span class="n">8</span>What to test next</h2>
+<p>Repeat equation (2) with directional output from NASA's ORDEM and ESA's MASTER for 1–3 mm, 3–10 mm and 1–10 cm, meteoroids apart, keeping the link between direction and place in the orbit. Add reflected sunlight and real limits on attitude. Only then add a model of penetration. If the flat attitude turns out not to be flyable, or not to lower the number of holes, that should be published as well.</p>
+
+<h2 id="data"><span class="n">9</span>Data and code</h2>
+<p>All numbers are in <a href="/compute/radiator-results.json">radiator-results.json</a>. The code is at <a href="%%REPO%%">%%REPO_TEXT%%</a>: <code>scripts/22_radiator_roll.py</code> computes the study, <code>scripts/25_radiator_stream.py</code> the directions drawn on this page. The catalogue extract holds perigee, apogee, inclination and class, without names, under CC BY 4.0.</p>
+<p>The opening picture shows 14 December over %%LAT%%° north, a place in the orbit where both plates face the stream about as much as they do over a year (%%DRAWN_S%%% and %%DRAWN_F%%%, against %%YEAR_S%%% and %%YEAR_F%%%). Directions are drawn from the calculation. Where each fragment passes within 11 m of the plate is chosen at random, and the motion is slowed. The count shows the proportion. It is not a rate of impacts.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li id="r1">J. McDowell, <a href="https://www.planet4589.org/space/gcat/index.html">General Catalog of Artificial Space Objects</a>, currentcat, 10 December 2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+<li id="r2">ESA Climate Office, <a href="https://climate.esa.int/de/Cross-ECV-Projekte/motecusoma/about_motecusoma/">MOTECUSOMA</a>, global mean outgoing longwave radiation.</li>
+<li id="r3">NASA, <a href="https://ntrs.nasa.gov/citations/20090017679">Investigation of Orbital Debris Impacts on Shuttle Radiator Panels</a>.</li>
+<li id="r4">J. A. M. McDonnell, D. J. Catling, W. C. Carey, <a href="https://conference.sdo.esoc.esa.int/proceedings/sdc3/paper/116/SDC3-paper116.pdf">MASTER 99 and in-situ spacecraft measurements: test comparisons in LEO and GEO</a>, Third European Conference on Space Debris, ESA SP-473, 2001.</li>
+<li id="r5">J. Jing, Kilometre-scale orbital data centres may clear debris by avoiding rocket bodies and defunct satellites, preprint, Research Square, 28 October 2026, <a href="https://doi.org/10.21203/rs.3.rs-11500348/v1">doi:10.21203/rs.3.rs-11500348/v1</a>.</li>
+<li id="r6">C. Lewicki, <a href="https://watts-to-space.chrislewicki.com/index.html">Heat rejection in vacuum</a>, on radiator size and attitude in designs for orbital computing.</li>
+</ol>
+</div>
+    </article>
+  </div>
+</div></section>
+
+<a class="next" href="/compute"><div class="band"><div><span>The first study</span><b>Big satellites leave a fifth of the debris and lose 58 times the power</b></div><em>See the size study →</em></div></a>
+<footer><div class="paper"><p>A personal project by Marcin Gofryk, with no funding and no connection to SpaceX, the FCC, NASA, ESA or NOAA. The plates are ideal and do not describe any real satellite. Earth in the opening picture: NASA Black Marble 2016 and VIIRS on NOAA-20, 26 November 2026. The plates' square outline and one-metre grid are our choice; the study depends only on their area.</p></div></footer>
+</main>
+<script type="module" src="/compute/radiator.js?v=%%VER%%"></script>
+<script type="module" src="/compute/marks.js?v=%%VER%%"></script>
+<script type="module" src="/v4/contact.js"></script>
+<script src="/v4/hit.js" defer></script>
+</body>
+</html>
