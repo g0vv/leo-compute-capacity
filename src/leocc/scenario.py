@@ -29,7 +29,7 @@ ROCKET_BODY = (1400.0, 2.0)       # GCAT median 1000-1600 kg
 # as used by Lewis (2026); 5-year life, 99% disposal as in Lewis (2026). They are compact objects in the
 # model, so their size is the part where a hit counts: the bus. With the whole mean cross-section
 # (36.964 m2, mostly solar array) the model predicts 23 Starlinks lost to debris in the 17,750
-# satellite-years of 2025-2026; none was (scripts/08_check_starlink_losses.py). The bus is 9.5% of the
+# satellite-years of 2025-2026. None was attributed to debris in those reports. The bus is 9.5% of the
 # flat area of a Starlink V2 mini (11.07 of 116.03 m2).
 ACTIVE_MEAN_AREA_M2 = 36.964
 ACTIVE_BUS_SHARE = 11.07 / (11.07 + 104.96)
@@ -139,9 +139,9 @@ def run_case(unit_kw=175.0, total_gw=1.0, shell_km=575.0, life_yr=5.0, pmd=0.99,
     others_add: satellites of other operators added per shell over ten years, on top of today's
         (each taken as one of today's typical active satellites).
 
-    sources="steady": today's populations are held in balance by constant sources, as in Jing
-    (2026), so that a result is what the fleet changes, not a forecast of the environment.
-    sources="none": nothing but the modelled collisions feeds the populations."""
+    sources="steady": balance selected background rates at the initial state and mean drag.
+    Populations still evolve, especially when drag changes with the solar cycle.
+    sources="none": omit balancing terms. Existing active satellites are still replenished."""
     design = design or Design()
     has_fleet = total_gw > 0
     unit = design.unit(unit_kw) if has_fleet else None

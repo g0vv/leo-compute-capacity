@@ -1,12 +1,6 @@
-"""The settings behind the published page: what is known from filings and measurements is fixed,
-what nobody has measured is set to a baseline, a kind end and an unkind end.
-
-Known, and therefore the same in every case:
-  the Sun       an 11-year cycle between F10.7 = 70 and 150 (atmosphere.py), NRLMSISE-00 air
-  the orbits    half of each band at about 30 deg, half sun-synchronous, as SpaceX has filed; rate and
-                speed against what is in orbit today from results/flux_geometry.json (scripts/13)
-Unmeasured (docs/method.md, section 8), with the ranges sampled by scripts/11_sample_unknowns.py:
-  kind / unkind are the two corners of those ranges.
+"""Scenario settings for /compute. The solar cycle and 50/50 inclination mix are
+modelling choices. FILED records independent group maxima under a combined cap of
+one million satellites. Presets illustrate selected combinations, not extrema.
 """
 import json
 from dataclasses import replace

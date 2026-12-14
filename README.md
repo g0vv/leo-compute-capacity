@@ -12,21 +12,32 @@ it whole and the debris it leaves.
 **Write-up with figures and an interactive replay of the computed scenarios:
 https://starlitics.web.app/compute**
 
-> **Status (11 December 2026): working paper, not peer reviewed.** The equations are verified
-> against MOCAT-pySSEM to machine precision. The results have been checked against two
-> published models (Jing 2026, Lewis 2026) and against the Starlink losses of 2025-2026: given
-> Jing's assumptions the model reproduces his fleet case within a factor of two, its critical
-> constellation sizes are 1.1 to 2.4 times Lewis's, and the observed losses fit if only a hit
-> on the bus ends a satellite (docs/method.md, section 5). Several inputs that decide the
-> result have never been measured (section 8), so the numbers are given as ranges, and the
-> page lists what is not known.
+> **Working paper, 14 December 2026.** The 30× threshold is a finite stress test.
+> It does not diagnose a self-sustaining cascade or certify safety. Only the compatibility
+> mode has been checked against pySSEM at machine precision. The production rules differ.
+> Radiator study: https://starlitics.web.app/compute/radiator, with [notes in Polish](docs/radiator-roll-pl.md).
+
+## Paired experiment
+
+At a target of 1 GW, compare the mean number of extra fragments across 300–1,100 km
+against an otherwise identical run without a compute fleet. For 550–600 km, changing
+from 10 kW to 1 MW units reduces this mean from 8,366 to 1,674 in the baseline, while
+mean capacity lost to collisions rises from 0.39 to 22.83 MW/year. Online power averages
+945 and 940 MW respectively, including deployment. These are model outputs.
+
+At 700–750 km the ordering of the endpoints reverses if body area grows linearly with
+power. Both mass grids show that reversal. At 950–1,000 km the endpoint ordering changes
+with mass resolution alone. Neither grid establishes convergence.
+
+Scripts 20 and 21 use the committed inputs. They write annual counts and integrated
+comparisons to `results/paired_runs.json` and `results/mass_resolution.json`.
+The site builder also needs the earlier result files, included in this repository.
 
 ## Why the question is open
 
-For communications satellites the answer is known: smaller and lighter is safer
-([prior work](docs/prior-work.md)). A communications satellite can shrink in every dimension.
-A compute satellite cannot. Its solar array and radiator areas follow its power, so the area
-exposed per gigawatt is the same whatever the size of the unit. What changes with unit size is:
+Several studies find advantages for small communications satellites
+([prior work](docs/prior-work.md)). Here we assume fixed solar and radiator area per
+gigawatt. With this choice the trade-offs include
 
 | Changes with unit size | Favours |
 |---|---|
@@ -94,12 +105,15 @@ scripts/          01 background from GCAT, 02 first cases, 03 unit-size sweep, 0
                   10 robustness, 11 unmeasured inputs sampled together, 12 the Sun,
                   13 orbit planes and flux direction, 14 other operators,
                   15 comparison with the model of the /million page,
-                  16-18 the runs and tables of the published page, 19 writes the docs
+                  16-18 the runs and tables of the published page, 19 writes the docs,
+                  20-21 two fleets at 1 GW with matched controls, and on a finer mass grid,
+                  22-23 the radiator study, 24-25 yearly counts and directions drawn on the pages
 tests/            scaling checks; plate-crossing physics; the options (air, geometry);
                   comparison with pySSEM
 docs/             method, prior work, evidence on impacts, comparison with the /million page
 results/          outputs of the sweeps (JSON)
-web/              build_page.py and page/: the source of https://starlitics.web.app/compute
+web/              build_page.py builds both pages from page/: https://starlitics.web.app/compute
+                  (finding.py draws its upper half) and /compute/radiator (build_radiator.py)
 ```
 
 ## Running
@@ -107,7 +121,9 @@ web/              build_page.py and page/: the source of https://starlitics.web.
 ```bash
 py -3.13 -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-# download the two GCAT files listed in data/external/README.md, then:
+# For a local rebuild with the supplied data, skip to web/build_page.py.
+# To repeat the new experiment with these inputs, start with script 20.
+# For the full pipeline obtain the dated GCAT files listed in data/external/README.md.
 .venv/Scripts/python scripts/01_build_background.py
 .venv/Scripts/python scripts/02_first_case.py
 .venv/Scripts/python scripts/03_unit_size_sweep.py --workers 10   # about half an hour
@@ -117,8 +133,13 @@ py -3.13 -m venv .venv
 .venv/Scripts/python scripts/17_page_tables.py 5
 .venv/Scripts/python scripts/11_sample_unknowns.py --n 120 --workers 5 --atmosphere cycle
 .venv/Scripts/python scripts/18_page_extras.py
-.venv/Scripts/python scripts/19_write_docs.py           # docs/method.md 9-16, README results
-.venv/Scripts/python web/build_page.py <site folder>    # the page, data.json, results.json
+.venv/Scripts/python scripts/19_write_docs.py           # update the historical tables
+.venv/Scripts/python scripts/20_paired_runs.py 4        # 1 GW and matched controls
+.venv/Scripts/python scripts/21_mass_resolution.py      # after 20
+.venv/Scripts/python scripts/22_radiator_roll.py        # the radiator study
+.venv/Scripts/python scripts/24_finding_runs.py 5       # yearly counts for the opening of the page
+.venv/Scripts/python scripts/25_radiator_stream.py      # directions of debris, after 22
+.venv/Scripts/python web/build_page.py <site folder>    # both pages and their result files
 .venv/Scripts/python tests/test_against_pyssem.py       # needs pyssem
 ```
 
@@ -129,95 +150,33 @@ population it downloads is no longer served), which `scripts/00_smoke_pyssem.py`
 ## Results
 
 The write-up, with figures, an interactive replay of 1,224 stored runs and the list of what is not
-known: **https://starlitics.web.app/compute**. Its numbers (the Sun as an 11-year cycle, the fleet on the filed orbits;
+known: **https://starlitics.web.app/compute**. Its numbers (the Sun as an 11-year cycle, a 50/50 approximation to the inclination mix;
 docs/method.md, section 16), ceilings in GW per 50 km layer at 175 kW per satellite:
 
 | | 550-600 km | 700-750 km | 950-1,000 km |
 |---|---|---|---|
 | Baseline | 11.4 | 2.8 | 1.6 |
-| Every unmeasured input at its unkind end | 1.0 | 0.17 | 0.07 |
-| Every unmeasured input at its kind end | 46.2 | 15.7 | 12.4 |
+| Unkind preset | 1.0 | 0.17 | 0.07 |
+| Kind preset | 46.2 | 15.7 | 12.4 |
 | 120 mixes of the unmeasured inputs, 5th - 95th percentile | 1.8 - 12.6 | 0.31 - 2.4 | 0.11 - 0.79 |
 | the same, median | 5.0 | 0.82 | 0.28 |
-| Filed by SpaceX per 50 km of height, at 175 kW | 35.0 | 74.6 | 78.7 |
-| Mixes in which the filed fleet fits | 0 of 120 | 0 of 120 | 0 of 120 |
+| Reference from separate group maxima per 50 km, at 175 kW | 35.0 | 74.6 | 78.7 |
+| Trials below 30× at reference power | 0 of 120 | 0 of 120 | 0 of 120 |
 | Baseline with units of 10 kW / 175 kW / 1 MW | 7.1 / 11.4 / 21.6 | 2.0 / 2.8 / 3.6 | 1.2 / 1.6 / 1.1 |
 
-The percentiles are a spread over ranges of ignorance, each taken as flat; they are not
-probabilities. Above 900 km the older model behind the Starlitics /million page, which lets
-today's debris evolve, says that nothing fits (`docs/compare-million.md`).
+The six group maxima sum to 1,198,120 against a combined cap of 1,000,000.
+Each reference tests a separate pair at 175 kW per satellite scaled by 50 / max(50, width in km).
+The draws use one inclination group each and a log-uniform stripping coefficient.
+Zero successes in this sample do not rule out other settings. At 35 GW the Kind preset
+with disposal success reduced to 99% still finishes below 30×.
+The higher layers remain uncertain ([comparison](docs/compare-million.md)).
 
-### The earlier sweep by unit size (static air, even mixing; numbers superseded)
-
-`results/unit_size_sweep.json`: 1 GW held for 50 years in the 550-600 km shell, units from
-10 kW to 1 MW, 27 sets of assumptions, run before the Sun and the orbit planes were added.
-Its ceilings at 550-600 km are about twice those of the table above. The shapes hold.
-
-Baseline, 1 GW at 550-600 km:
-
-| One satellite | 10 kW | 175 kW (AI1) | 1 MW |
-|---|---|---|---|
-| Satellites | 100,000 | 5,714 | 1,000 |
-| Chance per year that debris ends a satellite | 0.04% | 0.46% | 2.3% |
-| Fleet bodies broken up per century | 61 | 2.4 | 0.27 |
-| Launched per year, of which to replace debris losses | 2,671 t, 5 t | 2,725 t, 61 t | 2,962 t, 310 t |
-| Most power the shell holds before debris runs away | 11 GW | 24.5 GW | 47 GW |
-
-- **Size.** Small units lose less to debris; large units break up less often and let the shell
-  hold more. The launch mass is set by the five-year replacement, not by debris. The advantage
-  of large units rests on the body growing slower than the power: if it grows in step, the
-  ceiling is flat (21-28 GW at every size).
-- **What moves the ceiling at AI1's size** (24.5 GW): fragments per break-up 3.5 times higher,
-  6.5 GW; panels that do not slow debris, 8 GW; objects meeting at 13.6 km/s, 12 GW; half of
-  the fragments under 10 kg catalogued, 13 GW; nearly all, 45 GW. Service life and the
-  radiator's attitude hardly move it.
-- **The radiator's attitude moves the losses instead:** 0.11% of satellites per year if it lies
-  edge-on to the debris, 0.69% if it stands across the direction of flight. Both fit Musk's
-  "knife-edge to the Sun".
-- **Altitude:** 7.7 GW at 650-700 km, 4.6 GW at 700-750 km, 2.0 GW at 800-850 km, 1.6 GW at
-  950-1,000 km. Higher up a dead satellite stays for decades.
-
-How firm these ceilings are (docs/method.md, sections 10 to 15). Each row moves one thing the
-sweep held fixed, except the sampled rows, which move all the unmeasured inputs at once.
-Ceilings in GW at 175 kW per satellite:
-
-| | 550-600 km | 700-750 km | 950-1,000 km |
-|---|---|---|---|
-| Baseline of the sweep | 24.5 | 4.6 | 1.6 |
-| Definition of "runs away", disposal record, where fragments go | 16.1 - 25.9 | 2.1 - 4.8 | 0.31 - 2.0 |
-| The Sun as an 11-year cycle (the sweep's static air equals a fairly active Sun) | 14.2 | 3.4 | 1.5 |
-| The Sun quiet throughout - active throughout | 5.8 - 30.3 | 1.7 - 6.1 | 1.3 - 1.8 |
-| Fleet all sun-synchronous - all at 30 deg, against the catalogue's inclinations | 15.6 - 30.8 | 2.9 - 5.9 | 1.2 - 2.1 |
-| Other operators build everything they hold a licence for | 24.1 | 4.6 | 1.6 |
-| Sun as over a cycle and the filed mix of orbits together | 11.5 | 2.6 | 1.5 |
-| Unmeasured inputs sampled together, Sun as over a cycle: 5th - 95th percentile of 120 draws | 1.8 - 12.6 | 0.31 - 2.4 | 0.11 - 0.79 |
-| the same, median | 5.0 | 0.82 | 0.28 |
-| Power SpaceX has filed per 50 km, at 175 kW | 35.0 | 74.6 | 78.7 |
-| Draws in which the filed power fits | 0 of 120 | 0 of 120 | 0 of 120 |
-
-The percentiles are the spread over ranges of ignorance, each taken as flat; they are not
-probabilities. The three bands filled at once hold 0.66 of their separate ceilings. The trend
-with size holds at 550-600 km with the Sun as over a cycle and the filed orbits (7.1 GW of
-10 kW units, 11.5 GW of 175 kW units, 25.4 GW of 1 MW units), weakens at 700-750 km
-(1.8, 2.6, 3.2 GW) and is absent at 950-1,000 km (1.2, 1.5, 1.1 GW). If the applications pending at
-the FCC were all built (385,437 more satellites, most of them other compute constellations,
-counted as satellites of today's kind), the model passes the runaway line in year 45 with
-no Starmind at all.
-
-In this model the filed power is above the ceiling in all three bands: it fits in none of the 120 draws. In the lowest band it fits only with every unmeasured input at its kind end at once (46.2 GW); in the two upper bands the filed power is then still 4.8 and 6.3 times what they hold. The FCC has
-accepted the debris plan for the lowest band only, and Lewis (2026) finds Starmind above his
-runaway threshold. These are scenario outputs of one model with a well-mixed shell, not a
-forecast.
-
-Against the older model behind the Starlitics /million page (`docs/compare-million.md`): with
-the Sun matched the two agree within a factor of about three at 550-600 km, differ by a
-factor of 2 to 18 at 700-750 km, and by two to three orders of magnitude at 950-1,000 km,
-where the page lets today's debris evolve and finds it close to growing by itself.
+The historical static-atmosphere sweep is in `results/unit_size_sweep.json`.
+See [method](docs/method.md) for its settings. It predates the solar cycle and geometry corrections.
 
 ## Roadmap
 
-1. Today's debris left to evolve instead of held steady, to settle the disagreement with the
-   /million page near 1,000 km.
+1. Extend the upper boundary and compare background balancing choices near 1,000 km.
 2. Inclination families inside the model, so that a fleet's own fragments stay near its
    inclination.
 3. Catalogue completeness by fragment size, and new fragments apart from old ones.

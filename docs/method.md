@@ -1,8 +1,8 @@
 # Method
 
-Status: 11 December 2026. The equations are verified against MOCAT-pySSEM (section 4). The
-results have been compared with two published models and with the Starlink losses of 2025-2026
-(section 5). Several inputs that decide the result have never been measured (section 8).
+Updated 14 December 2026. Section 4 checks the pySSEM compatibility mode. Section 5
+compares scenarios with earlier work and reported losses. The paired experiment and grid
+check are scripts 20 and 21, with results in results/paired_runs.json and results/mass_resolution.json.
 The published numbers are those of section 16 (https://starlitics.web.app/compute); sections 2
 to 10 describe the model and an earlier sweep with static air and even mixing.
 
@@ -47,16 +47,17 @@ would set new debris against a start that leaves them out.
 **Drag.** `da/dt = -rho * (Cd A/m) * sqrt(mu a)`, static exponential atmosphere
 (Vallado, Table 8-4), `Cd = 2.2`. Active satellites hold their altitude.
 
-**Retirement.** Active satellites leave after their service life; 99% are removed from orbit,
+**Retirement.** The retirement flow is the active population divided by mean lifetime; 99% are removed from orbit,
 1% stay dead in orbit (Lewis 2026 uses the same two figures).
 
 **Launches.** Each fleet is launched to stay at its target size, so replacement of losses
 is an output.
 
-**Sources.** Constant sources hold today's populations in balance (`sources="steady"`, as in
-Jing 2026). Without them today's debris decays in the model, because nothing but the modelled
-collisions feeds it: no explosions, no launches. A result is therefore what the fleet changes,
-not a forecast of the orbit. With no fleet the fragment count ends 50 years at 1.004 times today's.
+**Sources.** The balancing terms offset initial rates at mean drag for initially
+populated classes other than the maintained active fleet. Negative terms scale with
+population. New fragments also experience these sinks. With cyclic forcing and no new
+fleet, the count changes from 191,906 to 215,453 in 50 years. Turning off these terms
+keeps active fleet replacements enabled. Script 20 subtracts a matched control.
 
 **Start.** Intact objects per shell from GCAT (10 December 2026): 14,567 active satellites,
 1,196 dead payloads, 842 rocket bodies. Fragments from the MASTER reference population in
@@ -91,9 +92,8 @@ ranges sampled there:
 - Pieces spread at 100-1,500 m/s around the slowed centre of mass. Each is placed on its new
   orbit; a perigee below 180 km counts as re-entry.
 
-The outcome: nearly every fragment of 1-10 cm that crosses a plate re-enters. The plates of a
-fleet remove small debris. This is Jing's finding and the model reproduces his figures
-(`tests/test_crossing.py`).
+Some trajectories meet the assumed re-entry rule. Other products leave the model
+grid. The checks in `tests/test_crossing.py` cover specific impact cases.
 
 **An intact object through a plate.** The plate in its path is about 1-3% of its mass, so it
 loses 170-370 m/s and stays in orbit lower down, or re-enters from the lowest shells. How much
@@ -134,28 +134,18 @@ debris. `scripts/05_benchmark_jing.py` runs the same density (10 GW in one 50 km
 | | 550 km | 650 km | 850 km | 1,000 km |
 |---|---|---|---|---|
 | Jing: body break-ups in 15 years | 10.5 | 12.5 | 26.2 | 11.6 |
-| This model with Jing's assumptions, 95% of fragments under 10 kg catalogued | 7.3 | 8.3 | 15.4 | 12.6 |
+| Approximate comparison, 95% coverage from 50 g to 10 kg | 7.3 | 8.3 | 15.4 | 12.6 |
 | same, 80% | 12.9 | 18.8 | 93.0 | 53.5 |
 | same, 50% | 39.2 | 124.9 | runaway, year 12 | runaway, year 14 |
 | This model's baseline (dead satellites allowed, 80%) | 13.9 | 23.6 | runaway, year 12 | runaway, year 12 |
-| Untracked debris in the shell after 15 years, Jing's assumptions at 95% | x1.22 | x1.28 | x1.02 | x1.19 |
+| Untracked debris in the shell after 15 years, approximate case at 95% | x1.22 | x1.28 | x1.02 | x1.19 |
 
-With Jing's assumptions and a nearly complete catalogue the two models agree within a factor
-of two at every altitude. They are independent in their fluxes (directional MASTER-8 there, a
-well-mixed shell here) and share the crossing physics.
-
-Jing's fleet stays tame because of two assumptions, neither of which he varies:
-
-1. **No satellite of the fleet ever dies in place.** He names this as a limit: "a structure
-   that fails without disposal would itself become a target that cannot avoid anything". Here
-   a hit on the bus leaves a dead satellite of three tonnes that cannot dodge. Below 600 km it
-   falls within a few years and changes little. At 850 km and above it stays for centuries;
-   after 12 years the fleet has 10,000 of them and runs away.
-2. **Every fragment the fleet makes is catalogued at once.** Here new fragments are catalogued
-   in the same share as old ones. A break-up of a three-tonne satellite makes about 150 pieces
-   of 2 kg or more, heavy enough to break up another (2.4 kg at 10 km/s). If one in five of
-   them cannot be avoided, the chain feeds itself at 850 km: 93 break-ups in 15 years instead
-   of 15, and still rising.
+Only the 95% row shown here agrees within a factor of two at all four altitudes.
+The comparison uses static air and different layer widths. The code applies the
+same coverage to new and old fragments. Even with perfect end-of-life disposal,
+impacts can leave dead bodies (75 in the 95% case near 850 km). This is a
+sensitivity comparison, not a replication of the reference. The reference
+values are transcribed in script 05.
 
 The earlier version of this model disagreed with Jing far more (runaway in 4 to 7 years at
 600-850 km). Five causes were found and removed: no momentum exchange at plates; a body through
@@ -190,11 +180,11 @@ In 17,750 satellite-years SpaceX lost five Starlinks suddenly and attributed non
 | any part of it (37 m2) | 23.0 | 0.0% |
 | the bus (3.6 m2) | 2.2 | 11% |
 
-Zero seen allows at most 4.9 m2 of lethal area per Starlink (95%). A hit on an array does not
-end a satellite; the model treats arrays that way, and today's satellites are given the bus
-cross-section. The observation cannot yet say whether every hit on a bus ends the satellite:
-2.2 expected against none seen is not a contradiction. Damage that leads to an early planned
-de-orbit is not visible in public data.
+The 4.9 m² Poisson limit is conditional on complete attribution and correct flux.
+For an attribution fraction q, zero attributed events constrains q times the area.
+The check uses the altitude distribution of all current active satellites as a proxy
+for historical Starlink exposure. Damage causing a planned early de-orbit can go
+unreported. Bus-only vulnerability remains an assumption.
 
 ## 6. Differences from pySSEM in the rules used for results
 
@@ -271,9 +261,8 @@ Ordered by how far each moves the result.
 - Old and new fragments of one class are one population, so the catalogued share cannot differ
   between them.
 - The plate relations are used at one value each, not sampled over their ranges.
-- No explosions. Today's populations are held steady by constant sources, so a result is what
-  the fleet adds; a model that lets today's debris evolve finds it close to growing by itself
-  near 1,000 km (section 15).
+- No explicit explosions. Balancing terms act on the evolving populations. To isolate
+  the change attributable to a fleet, compare with a no-fleet control at the same time.
 - "Runaway" means the fragment population passes 30 times today's within 50 years. Slower
   growth below that line is reported separately, not as a ceiling.
 
@@ -346,7 +335,7 @@ and a run of weak ones would move the result towards the quiet row.
 
 `scripts/13_flux_geometry.py`, from GCAT (objects now in orbit: perigee, apogee,
 inclination; nodes and perigees taken as spread evenly), by the method of Kessler (1981).
-SpaceX has filed half of each band at 26-32 deg in 30 planes and half on sun-synchronous
+We approximate each band as half at 26-32 deg in 30 planes per shell and half on sun-synchronous
 orbits in 2 planes per shell. Against the tracked fragments in the same shell:
 
 | Group | Shell | Density met, times even mixing | Mean speed, km/s | Speed of impacts, km/s | Rate, times the model's | Plate facing the flight | facing sideways | lying flat |
@@ -366,7 +355,7 @@ the facing-the-flight value would be 1.42, and there a plate facing sideways is 
 than a tumbling one (1.3 against 1). Objects of 1 to 10 cm are in no public catalogue and
 are taken to follow the tracked fragments.
 
-A satellite at 30 deg never leaves the tropics, where steep orbits spend the least time: it
+A satellite at 30 deg stays within roughly 30 degrees of the equator, where steep orbits spend the least time: it
 meets 0.7 of the mixed density, at about the model's speed. A sun-synchronous one crosses the
 poles, where steep orbits converge: 1.35 times the density, and its impacts come at 12 to 13
 km/s, so a lighter fragment is enough to break it up. Ceilings in GW at 175 kW
@@ -439,8 +428,8 @@ The percentiles describe the spread over these ranges. They are not probabilitie
 | Median | 5.0 | 0.82 | 0.28 |
 | 95th percentile | 12.6 | 2.4 | 0.79 |
 | Lowest and highest draw | 1.2 - 17.1 | 0.25 - 3.8 | 0.07 - 2.2 |
-| Power filed by SpaceX per 50 km, at 175 kW | 35.0 | 74.6 | 78.7 |
-| Draws in which the filed power fits | 0 of 120 | 0 of 120 | 0 of 120 |
+| Reference at 175 kW scaled to 50 km | 35.0 | 74.6 | 78.7 |
+| Trials below 30× at reference power | 0 of 120 | 0 of 120 | 0 of 120 |
 
 What moves the ceiling most (rank correlation with it):
 - 550-600 km: fragments per break-up (-0.60), which filed group the satellite is in (-0.47), the mass above which every fragment is catalogued (-0.47), how the radiator is flown (-0.26).
@@ -454,14 +443,13 @@ by the same author. `docs/compare-million.md` puts the two side by side. With th
 matched they agree within a factor of about three at 550-600 km. At 700-750 km they differ
 by a factor of 2 to 18, depending on the horizon and on which ended satellites stay in
 orbit. At 950-1,000 km they differ by two to three orders of magnitude: there the page lets
-today's debris evolve and finds it close to growing by itself, and this model holds it
-steady.
+today's debris evolve under different background assumptions. Our model includes balancing terms.
 
 ## 16. The published baseline
 
 The page https://starlitics.web.app/compute and its interactive figure use one baseline for everything
 (`src/leocc/page.py`, scripts 16 to 18): the Sun as the 11-year cycle of section 11, the fleet
-on the filed orbits (half and half, section 12), and for the unmeasured inputs the baseline
+in two approximate inclination families (half and half, section 12), and for the unmeasured inputs the baseline
 values of section 7. Runs with a cycle are integrated with BDF and the exact Jacobian
 (`solver="bdf"`), which gives the populations of the default solver to 0.2% in a quarter of
 the time. Ceilings in GW per 50 km layer, 175 kW per satellite unless said otherwise:
@@ -469,28 +457,28 @@ the time. Ceilings in GW per 50 km layer, 175 kW per satellite unless said other
 | | 550-600 km | 700-750 km | 950-1,000 km |
 |---|---|---|---|
 | Baseline | 11.4 | 2.8 | 1.6 |
-| Every unmeasured input at its unkind end | 1.0 | 0.17 | 0.07 |
-| Every unmeasured input at its kind end | 46.2 | 15.7 | 12.4 |
+| Unkind preset | 1.0 | 0.17 | 0.07 |
+| Kind preset | 46.2 | 15.7 | 12.4 |
 | 120 mixes of the unmeasured inputs, 5th - 95th percentile | 1.8 - 12.6 | 0.31 - 2.4 | 0.11 - 0.79 |
 | the same, median | 5.0 | 0.82 | 0.28 |
-| Filed by SpaceX per 50 km of height, at 175 kW | 35.0 | 74.6 | 78.7 |
-| Mixes in which the filed fleet fits | 0 of 120 | 0 of 120 | 0 of 120 |
+| Reference from separate group maxima per 50 km, at 175 kW | 35.0 | 74.6 | 78.7 |
+| Trials below 30× at reference power | 0 of 120 | 0 of 120 | 0 of 120 |
 | Baseline with units of 10 kW / 175 kW / 1 MW | 7.1 / 11.4 / 21.6 | 2.0 / 2.8 / 3.6 | 1.2 / 1.6 / 1.1 |
 
-One thing changed at a time from that baseline (`scripts/17_page_tables.py`):
+Sensitivity cases relative to that baseline (`scripts/17_page_tables.py`):
 
 | One change | 550-600 km | 700-750 km | 950-1,000 km |
 |---|---|---|---|
 | Baseline | 11.4 | 2.8 | 1.6 |
-| A satellite hit on the bus can still be steered down | 12.8 | 3.9 | 3.5 |
+| Control retained after sub-50 g bus hits | 12.8 | 3.9 | 3.5 |
 | A hit on the radiator leaves the satellite uncontrolled | 8.3 | 1.4 | 0.50 |
 | Radiator lying flat, edge-on to the debris | 10.8 | 2.7 | 1.5 |
 | Radiator standing across the direction of flight | 11.7 | 2.9 | 1.7 |
-| Half of the fragments under 10 kg are catalogued | 5.9 | 1.7 | 1.3 |
-| 95% of the fragments under 10 kg are catalogued | 21.1 | 4.5 | 1.8 |
+| Half of the fragments from 50 g to 10 kg are catalogued | 5.9 | 1.7 | 1.3 |
+| 95% of fragments from 50 g to 10 kg are catalogued | 21.1 | 4.5 | 1.8 |
 | Every fragment over 1 kg is catalogued | 23.1 | 4.6 | 1.8 |
-| A body that flies through a panel loses nothing | 11.5 | 2.9 | 1.6 |
-| A body that flies through a panel breaks up | 10.3 | 2.5 | 1.1 |
+| Low stripping coefficient (0.001) | 11.5 | 2.9 | 1.6 |
+| High stripping coefficient (1) | 10.3 | 2.5 | 1.1 |
 | Break-ups make 3.5 times the fragments | 3.1 | 0.79 | 0.58 |
 | 90% of satellites brought down at the end of life | 9.4 | 1.8 | 0.61 |
 | 99.9% of satellites brought down at the end of life | 11.6 | 3.0 | 1.9 |
@@ -499,18 +487,18 @@ One thing changed at a time from that baseline (`scripts/17_page_tables.py`):
 | The whole fleet at about 30 deg | 17.9 | 4.5 | 1.9 |
 | The whole fleet sun-synchronous | 9.2 | 2.2 | 1.1 |
 | The fleet meets itself at 15 km/s (opposed dawn-dusk planes) | 11.1 | 2.7 | 1.5 |
-| Other operators build everything they hold a licence for | 11.1 | 2.8 | 1.6 |
+| Additional fleets in the licensed scenario | 11.1 | 2.8 | 1.6 |
 | Runs away = 10 times today's fragments | 10.4 | 2.5 | 1.3 |
 | Runs away = 100 times today's fragments | 11.8 | 3.0 | 1.8 |
 | Within 200 years instead of 50 | 9.3 | 1.4 | 0.39 |
 | Fragments thrown upward stay in the layer they were made in | 9.3 | 2.0 | 0.93 |
-| Panels do not slow what flies through them | 3.4 | 0.49 | 0.14 |
+| Alternate thin-panel collision rule | 3.4 | 0.49 | 0.14 |
 
-The three bands filled at once hold 0.67 of their separate ceilings. Share of the
+The three bands filled at once hold 0.67 of their separate ceilings along one proportional allocation, using the middle layer impact speed. Share of the
 fleet lost to debris each year at 175 kW (`scripts/18_page_extras.py`), radiator edge-on to
 the debris / tumbling / across the flight: 0.11% / 0.47% / 0.70% ; 0.40% / 1.68% / 2.51% ; 0.38% / 1.56% / 2.29%
 for the three layers.
 
-The sweep by unit size of `scripts/03` (results in the README's last table) was run before
+The historical sweep by unit size of `scripts/03` was run before
 sections 11 and 12, with static air and even mixing. Its ceilings at 550-600 km are about
-twice those above; its shapes hold, its numbers are superseded.
+twice those above. Its numbers are superseded.

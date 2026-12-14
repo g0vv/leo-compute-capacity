@@ -72,14 +72,23 @@ PAGE = "https://starlitics.web.app/compute"
 page_table = f"""| | 550-600 km | 700-750 km | 950-1,000 km |
 |---|---|---|---|
 | Baseline | {" | ".join(pcs(pc("baseline", s)) for s in S)} |
-| Every unmeasured input at its unkind end | {" | ".join(pcs(pc("unkind", s)) for s in S)} |
-| Every unmeasured input at its kind end | {" | ".join(pcs(pc("kind", s)) for s in S)} |
+| Unkind preset | {" | ".join(pcs(pc("unkind", s)) for s in S)} |
+| Kind preset | {" | ".join(pcs(pc("kind", s)) for s in S)} |
 | {N} mixes of the unmeasured inputs, 5th - 95th percentile | {" | ".join(f"{num(sm[s]['p5'])} - {num(sm[s]['p95'])}" for s in S)} |
 | the same, median | {" | ".join(num(sm[s]["p50"]) for s in S)} |
-| Filed by SpaceX per 50 km of height, at 175 kW | {" | ".join(num(FILED50[s]) for s in S)} |
-| Mixes in which the filed fleet fits | {" | ".join(f"{n} of {N}" for n in n_fit)} |
+| Reference from separate group maxima per 50 km, at 175 kW | {" | ".join(num(FILED50[s]) for s in S)} |
+| Trials below 30× at reference power | {" | ".join(f"{n} of {N}" for n in n_fit)} |
 | Baseline with units of 10 kW / 175 kW / 1 MW | {" | ".join(" / ".join(pcs(pc("baseline", s, k)) for k in (10, 175, 1000)) for s in S)} |"""
-one_rows = NL.join(f"| {n[0].upper() + n[1:]} | {' | '.join(num(one[n][s]['gw']) for s in S)} |" for n in one)
+case_labels = {
+    "a satellite hit on the bus can still be steered down": "Control retained after sub-50 g bus hits",
+    "a body that flies through a panel loses nothing": "Low stripping coefficient (0.001)",
+    "a body that flies through a panel breaks up": "High stripping coefficient (1)",
+    "panels do not slow what flies through them": "Alternate thin-panel collision rule",
+    "other operators build everything they hold a licence for": "Additional fleets in the licensed scenario",
+    "half of the fragments under 10 kg are catalogued": "Half of the fragments from 50 g to 10 kg are catalogued",
+    "95% of the fragments under 10 kg are catalogued": "95% of fragments from 50 g to 10 kg are catalogued",
+}
+one_rows = NL.join(f"| {case_labels.get(n, n[0].upper() + n[1:])} | {' | '.join(num(one[n][s]['gw']) for s in S)} |" for n in one)
 
 # ---------------------------------------------------------------- method.md, sections 9 onward
 sections = f'''## 9. Known limits
@@ -93,9 +102,8 @@ sections = f'''## 9. Known limits
 - Old and new fragments of one class are one population, so the catalogued share cannot differ
   between them.
 - The plate relations are used at one value each, not sampled over their ranges.
-- No explosions. Today's populations are held steady by constant sources, so a result is what
-  the fleet adds; a model that lets today's debris evolve finds it close to growing by itself
-  near 1,000 km (section 15).
+- No explicit explosions. Balancing terms act on the evolving populations. To isolate
+  the change attributable to a fleet, compare with a no-fleet control at the same time.
 - "Runaway" means the fragment population passes 30 times today's within 50 years. Slower
   growth below that line is reported separately, not as a ceiling.
 
@@ -168,7 +176,7 @@ and a run of weak ones would move the result towards the quiet row.
 
 `scripts/13_flux_geometry.py`, from GCAT (objects now in orbit: perigee, apogee,
 inclination; nodes and perigees taken as spread evenly), by the method of Kessler (1981).
-SpaceX has filed half of each band at 26-32 deg in 30 planes and half on sun-synchronous
+We approximate each band as half at 26-32 deg in 30 planes per shell and half on sun-synchronous
 orbits in 2 planes per shell. Against the tracked fragments in the same shell:
 
 | Group | Shell | Density met, times even mixing | Mean speed, km/s | Speed of impacts, km/s | Rate, times the model's | Plate facing the flight | facing sideways | lying flat |
@@ -183,7 +191,7 @@ the facing-the-flight value would be 1.42, and there a plate facing sideways is 
 than a tumbling one (1.3 against 1). Objects of 1 to 10 cm are in no public catalogue and
 are taken to follow the tracked fragments.
 
-A satellite at 30 deg never leaves the tropics, where steep orbits spend the least time: it
+A satellite at 30 deg stays within roughly 30 degrees of the equator, where steep orbits spend the least time: it
 meets 0.7 of the mixed density, at about the model's speed. A sun-synchronous one crosses the
 poles, where steep orbits converge: 1.35 times the density, and its impacts come at 12 to 13
 km/s, so a lighter fragment is enough to break it up. Ceilings in GW at 175 kW
@@ -256,8 +264,8 @@ The percentiles describe the spread over these ranges. They are not probabilitie
 | Median | {" | ".join(num(sm[s]["p50"]) for s in S)} |
 | 95th percentile | {" | ".join(num(sm[s]["p95"]) for s in S)} |
 | Lowest and highest draw | {" | ".join(num(sm[s]["min"]) + " - " + num(sm[s]["max"]) for s in S)} |
-| Power filed by SpaceX per 50 km, at 175 kW | {" | ".join(num(smp["filed_gw_per_50km"][s]) for s in S)} |
-| Draws in which the filed power fits | {" | ".join(f"{n} of {N}" for n in n_fit)} |
+| Reference at 175 kW scaled to 50 km | {" | ".join(num(smp["filed_gw_per_50km"][s]) for s in S)} |
+| Trials below 30× at reference power | {" | ".join(f"{n} of {N}" for n in n_fit)} |
 
 What moves the ceiling most (rank correlation with it):
 - 550-600 km: {top("575")}.
@@ -271,34 +279,33 @@ by the same author. `docs/compare-million.md` puts the two side by side. With th
 matched they agree within a factor of about three at 550-600 km. At 700-750 km they differ
 by a factor of 2 to 18, depending on the horizon and on which ended satellites stay in
 orbit. At 950-1,000 km they differ by two to three orders of magnitude: there the page lets
-today's debris evolve and finds it close to growing by itself, and this model holds it
-steady.
+today's debris evolve under different background assumptions. Our model includes balancing terms.
 
 ## 16. The published baseline
 
 The page {PAGE} and its interactive figure use one baseline for everything
 (`src/leocc/page.py`, scripts 16 to 18): the Sun as the 11-year cycle of section 11, the fleet
-on the filed orbits (half and half, section 12), and for the unmeasured inputs the baseline
+in two approximate inclination families (half and half, section 12), and for the unmeasured inputs the baseline
 values of section 7. Runs with a cycle are integrated with BDF and the exact Jacobian
 (`solver="bdf"`), which gives the populations of the default solver to 0.2% in a quarter of
 the time. Ceilings in GW per 50 km layer, 175 kW per satellite unless said otherwise:
 
 {page_table}
 
-One thing changed at a time from that baseline (`scripts/17_page_tables.py`):
+Sensitivity cases relative to that baseline (`scripts/17_page_tables.py`):
 
 | One change | 550-600 km | 700-750 km | 950-1,000 km |
 |---|---|---|---|
 {one_rows}
 
-The three bands filled at once hold {pt["together_share_of_own_ceilings"]:.2f} of their separate ceilings. Share of the
+The three bands filled at once hold {pt["together_share_of_own_ceilings"]:.2f} of their separate ceilings along one proportional allocation, using the middle layer impact speed. Share of the
 fleet lost to debris each year at 175 kW (`scripts/18_page_extras.py`), radiator edge-on to
 the debris / tumbling / across the flight: {" ; ".join(" / ".join(f"{100 * px['lost_share_per_year'][s][a]:.2f}%" for a in ("edge_on", "tumbling", "face_on")) for s in S)}
 for the three layers.
 
-The sweep by unit size of `scripts/03` (results in the README's last table) was run before
+The historical sweep by unit size of `scripts/03` was run before
 sections 11 and 12, with static air and even mixing. Its ceilings at 550-600 km are about
-twice those above; its shapes hold, its numbers are superseded.
+twice those above. Its numbers are superseded.
 '''
 
 p = ROOT / "docs" / "method.md"
@@ -358,8 +365,8 @@ floor of our search.
    slow debris and was withdrawn (method.md, section 5.1).
 5. **Today's debris.** Page: evolves; its growth number with no new satellite at all is
    {" / ".join(f"{x:.2f}" for x in rt)} for the six filed shells from the lowest, so at 967-1,002 km today's
-   debris already grows by itself and nothing fits by definition. Ours: held steady by
-   constant sources (as in Jing 2026), so a result is what the fleet adds.
+   the reproduction factor exceeds one for this particular shell. Our model uses
+   balancing terms and still allows the background to change.
 6. **Shells.** Page: the filed shells, two inclination families with their crossing speeds
    by latitude. Ours: one mixed shell at 10 km/s (method.md, section 12, gives the
    correction: a factor of 0.7 to 1.1 on the rate).
@@ -381,108 +388,34 @@ floor of our search.
   {ours[O_200][2]:,.0f} over 200; the page gives {page[P_ALL][2]:,.0f} to {page[P_BUS][2]:,.0f}, because there today's debris is at or near
   R = 1 before any satellite is added.
 
-The gap that grows with height has three named causes: the horizon (R < 1 is the limit of an
-endless one, and high up everything is slow), which ended satellites stay in orbit, and
-today's debris (difference 5). On the panels this repository's model is the corrected one.
-On today's debris the page's view, that the region near 1,000 km is at the edge of growing
-by itself, is the common one in the literature (Liou and Johnson 2006); holding today's
-debris steady, as here, isolates what the fleet adds at the price of hiding that. Above
-900 km neither model's number should be quoted without the other's beside it.
+The models differ in time horizon, treatment of dead spacecraft, shell widths,
+collision physics and background evolution. These comparisons do not isolate a
+single cause or establish a real-world bound. The values above describe the
+historical comparison runs. Section 16 of method.md documents the newer settings.
 '''
 write(ROOT / "docs" / "compare-million.md", doc)
 
 # ---------------------------------------------------------------- README.md
-OLD = ["10 times today's, 50 years", "100 times today's, 50 years", "30 times today's, 100 years", "30 times today's, 200 years",
-       "10 times today's, 200 years", "disposal 90%", "disposal 99.9%", "disposal 100%",
-       "fragments thrown upward stay where they were made", "all fragments stay where they were made", "thrown upward stay, 200 years"]
-span = lambda pairs: " | ".join(f"{num(a)} - {num(b)}" for a, b in pairs)
-w_pend = alone[PEND]
-upper = ("exceed the ceiling in every draw" if n_fit[1] == n_fit[2] == 0 else
-         f"fit in {n_fit[1]} and {n_fit[2]} of the {N} draws")
-if sum(n_fit) == 0:
-    verdict = (f"In this model the filed power is above the ceiling in all three bands: it fits in none of the {N} draws. "
-               f"In the lowest band it fits only with every unmeasured input at its kind end at once ({pcs(pc('kind', '575'))} GW); "
-               f"in the two upper bands the filed power is then still {over[1]:.1f} and {over[2]:.1f} times what they hold.")
-else:
-    verdict = (f"In this model the lowest band fits or not depending on inputs nobody has measured: the filed power fits in {n_fit[0]} of the {N} draws. "
-               f"The two upper bands {upper}; with every unknown set in their favour the filed power is still {over[1]:.1f} and {over[2]:.1f} times what they hold.")
-block = f'''How firm these ceilings are (docs/method.md, sections 10 to 15). Each row moves one thing the
-sweep held fixed, except the sampled rows, which move all the unmeasured inputs at once.
-Ceilings in GW at 175 kW per satellite:
-
-| | 550-600 km | 700-750 km | 950-1,000 km |
-|---|---|---|---|
-| Baseline of the sweep | {row(c["baseline"])} |
-| Definition of "runs away", disposal record, where fragments go | {span(rng(OLD))} |
-| The Sun as an 11-year cycle (the sweep's static air equals a fairly active Sun) | {row(CYC)} |
-| The Sun quiet throughout - active throughout | {two(sc["quiet Sun, F10.7 = 70"], sc["active Sun, F10.7 = 150"])} |
-| Fleet all sun-synchronous - all at 30 deg, against the catalogue's inclinations | {two(c["sun-synchronous fleet against the catalogue's inclinations"], c["fleet at 30 deg against the catalogue's inclinations"])} |
-| Other operators build everything they hold a licence for | {row(oc[LIC])} |
-| Sun as over a cycle and the filed mix of orbits together | {num(sz["575|175"])} | {num(sz["725|175"])} | {num(sz["975|175"])} |
-| Unmeasured inputs sampled together, Sun as over a cycle: 5th - 95th percentile of {N} draws | {" | ".join(f"{num(sm[s]['p5'])} - {num(sm[s]['p95'])}" for s in S)} |
-| the same, median | {" | ".join(num(sm[s]["p50"]) for s in S)} |
-| Power SpaceX has filed per 50 km, at 175 kW | {" | ".join(num(smp["filed_gw_per_50km"][s]) for s in S)} |
-| Draws in which the filed power fits | {" | ".join(f"{n} of {N}" for n in n_fit)} |
-
-The percentiles are the spread over ranges of ignorance, each taken as flat; they are not
-probabilities. The three bands filled at once hold {rob["together_share_of_own_ceilings"]:.2f} of their separate ceilings. The trend
-with size holds at 550-600 km with the Sun as over a cycle and the filed orbits ({num(sz["575|10"])} GW of
-10 kW units, {num(sz["575|175"])} GW of 175 kW units, {num(sz["575|1000"])} GW of 1 MW units), weakens at 700-750 km
-({num(sz["725|10"])}, {num(sz["725|175"])}, {num(sz["725|1000"])} GW) and is absent at 950-1,000 km ({num(sz["975|10"])}, {num(sz["975|175"])}, {num(sz["975|1000"])} GW). If the applications pending at
-the FCC were all built ({add_tot[PEND]:,.0f} more satellites, most of them other compute constellations,
-counted as satellites of today's kind), the model passes the runaway line in year {w_pend["runaway_year"]:.0f} with
-no Starmind at all.
-
-{verdict} The FCC has
-accepted the debris plan for the lowest band only, and Lewis (2026) finds Starmind above his
-runaway threshold. These are scenario outputs of one model with a well-mixed shell, not a
-forecast.
-
-Against the older model behind the Starlitics /million page (`docs/compare-million.md`): with
-the Sun matched the two agree within a factor of about three at 550-600 km, differ by a
-factor of 2 to 18 at 700-750 km, and by two to three orders of magnitude at 950-1,000 km,
-where the page lets today's debris evolve and finds it close to growing by itself.
-
-'''
 head = f'''## Results
 
 The write-up, with figures, an interactive replay of {sum(len(v) for v in grid["runs"].values()):,} stored runs and the list of what is not
-known: **{PAGE}**. Its numbers (the Sun as an 11-year cycle, the fleet on the filed orbits;
+known: **{PAGE}**. Its numbers (the Sun as an 11-year cycle, a 50/50 approximation to the inclination mix;
 docs/method.md, section 16), ceilings in GW per 50 km layer at 175 kW per satellite:
 
 {page_table}
 
-The percentiles are a spread over ranges of ignorance, each taken as flat; they are not
-probabilities. Above 900 km the older model behind the Starlitics /million page, which lets
-today's debris evolve, says that nothing fits (`docs/compare-million.md`).
+The six group maxima sum to 1,198,120 against a combined cap of 1,000,000.
+Each reference tests a separate pair at 175 kW per satellite scaled by 50 / max(50, width in km).
+The draws use one inclination group each and a log-uniform stripping coefficient.
+Zero successes in this sample do not rule out other settings. At 35 GW the Kind preset
+with disposal success reduced to 99% still finishes below 30×.
+The higher layers remain uncertain ([comparison](docs/compare-million.md)).
 
-### The earlier sweep by unit size (static air, even mixing; numbers superseded)
-
-`results/unit_size_sweep.json`: 1 GW held for 50 years in the 550-600 km shell, units from
-10 kW to 1 MW, 27 sets of assumptions, run before the Sun and the orbit planes were added.
-Its ceilings at 550-600 km are about twice those of the table above. The shapes hold.
+The historical static-atmosphere sweep is in `results/unit_size_sweep.json`.
+See [method](docs/method.md) for its settings. It predates the solar cycle and geometry corrections.
 
 '''
 p = ROOT / "README.md"
 s = p.read_text(encoding="utf-8")
-a = s.index("## Results")
-b = s.index("Baseline, 1 GW at 550-600 km:")
-s = s[:a] + head + s[b:]
-if "What SpaceX has filed, at 175 kW per satellite" in s:          # the plan against the superseded ceilings: gone
-    s = s[:s.index("What SpaceX has filed, at 175 kW per satellite")] + s[s.index("How firm these ceilings are"):]
-s = s[:s.index("How firm these ceilings are")] + block + s[s.index("## Roadmap"):]
-def rep(old, new):
-    global s
-    if new in s:
-        return
-    assert s.count(old) == 1, (s.count(old), old[:60])
-    s = s.replace(old, new)
-rep("- ESA Space Environment Report 2026, Figs 2.10-2.11 (curves read from the report).",
-    "- ESA Space Environment Report 2026, Figs 2.10-2.11 (curves read from the report)." + NL
-    + "- NRLMSISE-00 (Picone et al. 2002), orbit-mean densities by F10.7 and height, computed with the" + NL
-    + "  port used on the Starlitics site (`data/reference/nrlmsise00_orbit_mean.json`)." + NL
-    + "- Other operators' constellations: FCC orders and applications, ITU filings as reported, and" + NL
-    + "  J. McDowell's constellation pages; sources per row in" + NL
-    + "  `data/reference/other_constellations_2026-12.json`.")
-write(p, s)
+write(p, s[:s.index("## Results")] + head + s[s.index("## Roadmap"):])
 print("docs and README written")

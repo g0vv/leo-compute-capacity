@@ -52,8 +52,8 @@ floor of our search.
    slow debris and was withdrawn (method.md, section 5.1).
 5. **Today's debris.** Page: evolves; its growth number with no new satellite at all is
    0.02 / 0.05 / 0.10 / 0.19 / 0.71 / 1.44 for the six filed shells from the lowest, so at 967-1,002 km today's
-   debris already grows by itself and nothing fits by definition. Ours: held steady by
-   constant sources (as in Jing 2026), so a result is what the fleet adds.
+   the reproduction factor exceeds one for this particular shell. Our model uses
+   balancing terms and still allows the background to change.
 6. **Shells.** Page: the filed shells, two inclination families with their crossing speeds
    by latitude. Ours: one mixed shell at 10 km/s (method.md, section 12, gives the
    correction: a factor of 0.7 to 1.1 on the rate).
@@ -75,10 +75,7 @@ floor of our search.
   1,837 over 200; the page gives 4 to 16, because there today's debris is at or near
   R = 1 before any satellite is added.
 
-The gap that grows with height has three named causes: the horizon (R < 1 is the limit of an
-endless one, and high up everything is slow), which ended satellites stay in orbit, and
-today's debris (difference 5). On the panels this repository's model is the corrected one.
-On today's debris the page's view, that the region near 1,000 km is at the edge of growing
-by itself, is the common one in the literature (Liou and Johnson 2006); holding today's
-debris steady, as here, isolates what the fleet adds at the price of hiding that. Above
-900 km neither model's number should be quoted without the other's beside it.
+The models differ in time horizon, treatment of dead spacecraft, shell widths,
+collision physics and background evolution. These comparisons do not isolate a
+single cause or establish a real-world bound. The values above describe the
+historical comparison runs. Section 16 of method.md documents the newer settings.

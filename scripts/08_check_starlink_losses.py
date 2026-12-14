@@ -4,12 +4,12 @@ Observed (SpaceX's half-yearly reports to the FCC and McDowell's satellite log, 
 2026-12-10; sources in data/reference/starlink_losses_2025_2026.yaml):
     17,750 satellite-years; 5 sudden losses outside planned de-orbit; none attributed to debris
     (SpaceX: "suspected hardware failure"; LeoLabs on two of them: an internal source).
-    Zero events seen means fewer than 3.0 expected (95%, Poisson).
+    With complete attribution only, the 95% Poisson upper limit is about 3.0 events.
 
 The model: a hit by a piece of 1 cm or more on the lethal part of a satellite ends it. This
 script counts how many losses that predicts for the same satellite-years if the whole mean
 cross-section of a Starlink (36.964 m2, Lewis 2026) were lethal, and if only the bus is (what
-the model uses for today's satellites), and which lethal area the observation allows.
+the model uses for today's satellites), and a conditional area limit assuming perfect attribution and proxy flux.
 Writes results/check_starlink_losses.json.
 """
 import json
@@ -56,7 +56,7 @@ def main():
               f"{r['expected_in_the_observed_years']:.1f} expected in {SAT_YEARS:,.0f} satellite-years "
               f"(chance of seeing none: {100 * r['chance_of_seeing_none']:.1f}%)")
     print(f"seen: {SEEN_DEBRIS} attributed to debris, {SEEN_SUDDEN} sudden losses of any cause")
-    print(f"largest lethal area per Starlink that zero seen losses allows (95%): {allowed:.1f} m2")
+    print(f"conditional 95% area limit with complete attribution and proxy flux: {allowed:.1f} m2")
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "check_starlink_losses.json").write_text(json.dumps(out, indent=1))
 
